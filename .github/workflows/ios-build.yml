@@ -27,7 +27,7 @@ jobs:
       - name: Add iOS platform (only if ios folder is missing)
         run: |
           if [ ! -d "ios" ]; then
-            npm install @capacitor/ios
+            npm install @capacitor/ios@^8.6.0
             npx cap add ios
           fi
 
