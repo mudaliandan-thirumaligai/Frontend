@@ -84,7 +84,16 @@ function toSite(x: ApiEvent): SiteEvent {
   };
 }
 
-/** Events from the backend, loaded once and shared by every page. */
+/** The last events the backend sent, kept on this device. */
+const SAVED = 'nms_events';
+function readSaved(): ApiEvent[] | null {
+  try { const v = JSON.parse(localStorage.getItem(SAVED) || 'null'); return Array.isArray(v) ? v : null; } catch { return null; }
+}
+function save(list: ApiEvent[]) {
+  try { localStorage.setItem(SAVED, JSON.stringify(list)); } catch { /* storage full or blocked */ }
+}
+
+/** Events from the backend, loaded once and shared by every page. The saved ones show at once, until the backend answers. */
 @Injectable({ providedIn: 'root' })
 export class EventsStore {
   private api = inject(EventService);
@@ -94,14 +103,21 @@ export class EventsStore {
   constructor() { this.load(); }
 
   load() {
-    this.status.set('loading');
+    const saved = readSaved();
+    if (saved) this.show(saved); else this.status.set('loading');
     this.api.getAllEvents().subscribe({
       next: r => {
-        this.all.set((r as unknown as ApiEvent[]).map(toSite).sort((a, b) => +a.start! - +b.start!));
-        this.status.set('ok');
+        const list = r as unknown as ApiEvent[];
+        this.show(list);
+        save(list);
       },
-      error: () => this.status.set('error'),
+      error: () => { if (!saved) this.status.set('error'); },
     });
+  }
+
+  private show(list: ApiEvent[]) {
+    this.all.set(list.map(toSite).sort((a, b) => +a.start! - +b.start!));
+    this.status.set('ok');
   }
 
   /** On now or later, soonest first (an event on today comes first). */
