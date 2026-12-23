@@ -143,6 +143,9 @@
 .nms .verse{background:var(--card);border-radius:16px;padding:14px 16px;font-size:var(--vs,19px);line-height:1.75;flex:1;border:1px solid var(--line2);overflow:auto}
 .nms .verse h2{font-size:20px;line-height:1.3}
 .nms .verse .m{font-size:14px;color:var(--soft);margin-bottom:8px}
+.nms .verse.vpaged{display:flex;flex-direction:column;position:relative}
+.nms .vnext{margin-top:auto;align-self:flex-start;min-height:44px;font-size:16px;line-height:1.3;color:var(--deep);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.nms .vmeasure{position:absolute;left:16px;right:16px;top:0;height:0;overflow:hidden;visibility:hidden}
 .nms .steps{display:flex;gap:4px}
 .nms .steps i{flex:1;height:5px;border-radius:3px;background:var(--s2)}
 .nms .steps i.d{background:var(--deep)}
@@ -236,3 +239,13 @@
 /* narrower desktops: tighten the menu; below 1180px it moves to its own row under the name */
 @media (max-width:1279px){.nms .dnav :is(button,a){padding:0 8px;font-size:15px}.nms .dh{gap:10px}}
 @media (max-width:1179px){.nms .dh{flex-wrap:wrap;row-gap:6px}.nms .dnav{order:3;width:100%;justify-content:space-between}}
+.nms .clamp{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.nms .link.more{display:inline-flex;align-items:center;min-height:44px;font-size:16px}
+.nms dialog.sheet{border:0;padding:16px;margin:auto 0 0;width:100%;max-width:100%;max-height:86dvh;border-radius:16px 16px 0 0;background:var(--card);color:var(--ink)}
+.nms.d dialog.sheet{margin:auto;max-width:640px;border-radius:16px}
+.nms dialog.sheet[open]{display:flex;flex-direction:column;gap:10px}
+.nms dialog.sheet::backdrop{background:#0b253366}
+.nms dialog.sheet .sh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.nms dialog.sheet h2{font-size:22px}
+.nms dialog.sheet .sb{overflow:auto;font-size:17px;line-height:1.6;white-space:pre-line}
+@media (max-height:660px){.nms.m .g2 a.card .thumb{height:84px!important}}
