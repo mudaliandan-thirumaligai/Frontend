@@ -1,7 +1,12 @@
 /* Site content, copied 1:1 from docs/prototypes/review.html. Content will be replaced later (events, schedule, photos from the backend). */
 
-export type EventType = 't' | 'u' | 's' | 'm';
-export interface SiteEvent { id: string; dd: number; dy: string; type: EventType; name: string; place: string; star?: string; th?: string; ex?: number }
+export type EventType = 't' | 'u' | 's' | 'm' | 'o';
+export interface SiteEvent {
+ id: string; dd: number; dy: string; type: EventType; name: string; place: string; star?: string; th?: string; ex?: number;
+ /** Real events (from the backend) also carry these. */
+ mon?: string; start?: Date; end?: Date; startYmd?: string; endYmd?: string; when?: string;
+ details?: string; invite?: string; photos?: string; maps?: string;
+}
 export interface BankAccount { tab: string; desc: string; rows: (string | number)[][]; note: string }
 
 export const TH: Record<string, { n: string; s: string; t: string }> = {
@@ -84,7 +89,8 @@ export const TYPE: Record<EventType, string> = {
  "t": "Thirunakshatram",
  "u": "Utsavam",
  "s": "Swamy's travels",
- "m": "Samashrayanam"
+ "m": "Samashrayanam",
+ "o": "Other"
 };
 
 export const HOMES: [string, string, string, string][] = [

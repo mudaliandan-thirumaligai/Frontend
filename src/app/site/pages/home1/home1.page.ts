@@ -1,7 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { SiteService } from '../../site.service';
-import { EV, HOMES } from '../../data/content';
+import { HOMES } from '../../data/content';
+import { EventsStore, homeAt } from '../../data/events.store';
 import { IMG } from '../../data/site';
 import { IconComponent } from '../../ui/icon.component';
 import { EvRowComponent } from '../../ui/ev-row.component';
@@ -42,5 +43,7 @@ export class Home1Page {
   IMG = IMG;
   k = computed(() => homeOf(this.h_()));
   h = computed(() => HOMES[this.k()]);
-  ev = computed(() => (this.k() === 0 ? EV.filter(e => e.place.includes('Singaperumal')).slice(0, this.site.desktop() ? 3 : 2) : []));
+  store = inject(EventsStore);
+  /** Coming utsavams held at this Thirumaligai. */
+  ev = computed(() => this.store.upcoming().filter(e => homeAt(e.place) === this.k()).slice(0, this.site.desktop() ? 3 : 2));
 }

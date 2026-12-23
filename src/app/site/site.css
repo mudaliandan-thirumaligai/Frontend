@@ -105,6 +105,7 @@
 .nms .t-u{--c:var(--deep)}
 .nms .t-s{--c:var(--green)}
 .nms .t-m{--c:#7a4b0f}
+.nms .t-o{--c:var(--faint)}
 .nms .link{color:var(--deep);text-decoration:underline;text-underline-offset:3px;font-weight:500}
 .nms .who{display:flex;gap:12px;align-items:center;text-align:left}
 .nms .who img{width:50px;height:50px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #fff;flex:none}

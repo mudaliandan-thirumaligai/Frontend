@@ -2,7 +2,8 @@ import { Component, computed, inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { SiteService } from '../../site.service';
-import { DAILY, EV, TH } from '../../data/content';
+import { DAILY, TH } from '../../data/content';
+import { EventsStore, todayYmd } from '../../data/events.store';
 import { IMG, MUD_PT, MUD_VT } from '../../data/site';
 import { EvRowComponent } from '../../ui/ev-row.component';
 
@@ -29,7 +30,7 @@ import { EvRowComponent } from '../../ui/ev-row.component';
       }
     </ng-template>
     <ng-template #doors>
-      <a class="door" routerLink="/utsavams"><span class="t">Next utsavam</span><span class="x">{{ day() === 'big' ? 'All utsavams this year' : day() === 'star' ? 'Vaikunta Ekadasi · Sat 9 Jan' : 'Sat 2 Jan · in 10 days' }}</span></a>
+      <a class="door" routerLink="/utsavams"><span class="t">{{ next().title }}</span><span class="x" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ day() === 'big' ? 'All utsavams this year' : next().x }}</span></a>
       <a class="door" routerLink="/swamy"><span class="t">Where is Swamy</span><span class="x">@if (day() === 'big') {At the utsavam today} @else {Singaperumal Koil · till 15 Jan <span class="ex">example</span>}</span></a>
       <a class="door" routerLink="/prayers/today"><span class="t">Prayers</span><span class="x">Thaniyans, Vaazhi Thirunaamam</span></a>
       <a class="door" routerLink="/samashrayanam"><span class="t">Samashrayanam</span><span class="x">What it is, and how to ask</span></a>
@@ -41,7 +42,7 @@ import { EvRowComponent } from '../../ui/ev-row.component';
     <ng-template #isNew><a class="new" routerLink="/swamy" [queryParams]="{ tab: 1 }"><span>New here?</span><b>Start with Swamy →</b></a></ng-template>
 
     @if (site.desktop()) {
-      <div class="hgrid"><div style="display:flex;flex-direction:column;gap:14px"><ng-container [ngTemplateOutlet]="swamy" /><ng-container [ngTemplateOutlet]="ribbon" /><ng-container [ngTemplateOutlet]="today" /><ng-container [ngTemplateOutlet]="isNew" /></div><div style="display:flex;flex-direction:column;gap:12px"><h1 class="h1" tabindex="-1">What would you like to do?</h1><div class="doors"><ng-container [ngTemplateOutlet]="doors" /><a class="door" routerLink="/give"><span class="t">Give</span><span class="x">Sambhavanai</span></a><a class="door" routerLink="/thirumaligais"><span class="t">Our Thirumaligais</span><span class="x">Seven, with their stories</span></a><a class="door" routerLink="/1000-years"><span class="t">The 1000 years</span><span class="x">Mudaliandan's year, month by month</span></a></div><h2 style="font-size:20px;margin-top:4px">Coming up</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">@for (e of coming; track e.id) {<nm-ev-row [e]="e" />}</div></div></div>
+      <div class="hgrid"><div style="display:flex;flex-direction:column;gap:14px"><ng-container [ngTemplateOutlet]="swamy" /><ng-container [ngTemplateOutlet]="ribbon" /><ng-container [ngTemplateOutlet]="today" /><ng-container [ngTemplateOutlet]="isNew" /></div><div style="display:flex;flex-direction:column;gap:12px"><h1 class="h1" tabindex="-1">What would you like to do?</h1><div class="doors"><ng-container [ngTemplateOutlet]="doors" /><a class="door" routerLink="/give"><span class="t">Give</span><span class="x">Sambhavanai</span></a><a class="door" routerLink="/thirumaligais"><span class="t">Our Thirumaligais</span><span class="x">Seven, with their stories</span></a><a class="door" routerLink="/1000-years"><span class="t">The 1000 years</span><span class="x">Mudaliandan's year, month by month</span></a></div><h2 style="font-size:20px;margin-top:4px">{{ store.shown().recent ? 'Recent utsavams' : 'Coming up' }}</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">@for (e of coming(); track e.id) {<nm-ev-row [e]="e" />}</div></div></div>
     } @else {
       <h1 class="vh" tabindex="-1">Home</h1>
       <ng-container [ngTemplateOutlet]="swamy" />
@@ -62,5 +63,18 @@ export class HomePage {
   MUD_VT = MUD_VT;
   star = TH['24'];
   starStep = DAILY.indexOf('24');
-  coming = EV.slice(0, 3);
+  store = inject(EventsStore);
+  coming = computed(() => this.store.shown().list.slice(0, 3));
+  /** The Next utsavam door: the next event and how soon, or the latest one when nothing is scheduled. */
+  next = computed(() => {
+    if (this.store.status() === 'loading') return { title: 'Next utsavam', x: 'Loading…' };
+    if (this.store.status() === 'error') return { title: 'Utsavams', x: 'See all utsavams' };
+    const { recent, list } = this.store.shown();
+    const e = list[0];
+    if (!e) return { title: 'Utsavams', x: 'None scheduled yet' };
+    const date = `${e.dy} ${e.dd} ${e.mon}`;
+    if (recent) return { title: 'Latest utsavam', x: date + ' · ' + e.name };
+    const days = Math.round((Date.parse(e.startYmd!) - Date.parse(todayYmd())) / 864e5);
+    return { title: 'Next utsavam', x: days <= 0 ? 'On now · ' + e.name : date + ' · in ' + days + (days === 1 ? ' day' : ' days') };
+  });
 }
