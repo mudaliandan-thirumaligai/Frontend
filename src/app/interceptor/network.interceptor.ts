@@ -5,11 +5,15 @@ import {
   HttpInterceptor,
   HttpRequest,
   HttpResponse,
-  HttpErrorResponse
+  HttpErrorResponse,
+  HttpContextToken
 } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 
 import { ToastService } from '../shared/services/toast.service';
+
+/** Set on a request to skip these debug toasts (the public site shows its own messages). */
+export const QUIET = new HttpContextToken<boolean>(() => false);
 
 @Injectable()
 export class RequestLogger implements HttpInterceptor {
@@ -17,6 +21,7 @@ export class RequestLogger implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     console.log('Interceptor hit:', req.method, req.url);
+    if (req.context.get(QUIET)) return next.handle(req);
     return next.handle(req).pipe(
       tap({
         next: (event) => {

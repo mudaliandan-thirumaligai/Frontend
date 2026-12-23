@@ -3,6 +3,8 @@ layer(base);
 
 @import "tailwindcss";
 @import "swiper/css/bundle";
+@import "./app/site/site.css";
+@import "./app/admin/admin.css";
 
 @custom-variant dark (&:is(.dark *));
 

@@ -1,6 +1,6 @@
 import { ApplicationConfig, Injectable, inject, isDevMode, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideTransloco, Translation, TranslocoLoader } from '@jsverse/transloco';
 
 import { routes } from './app.routes';
@@ -18,7 +18,7 @@ export class TranslocoHttpLoader implements TranslocoLoader {
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes),
+    provideRouter(routes, withComponentInputBinding()),
     provideTransloco({
       config: {
         availableLangs: ['en', 'ta'],
