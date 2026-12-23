@@ -36,10 +36,11 @@ export const SITE_ROUTES: Routes = [{
     { path: 'give', data: { key: 'give' }, loadComponent: () => import('./pages/give/give.page').then(m => m.GivePage) },
     { path: 'photos', data: { key: 'photos' }, loadComponent: () => import('./pages/photos/photos.page').then(m => m.PhotosPage) },
     { path: 'photos/:alb', data: { key: 'album' }, loadComponent: () => import('./pages/album/album.page').then(m => m.AlbumPage) },
+    { path: 'photos/old/:ph', redirectTo: '/photos' }, // old photos are hidden until the backend has them
     { path: 'photos/:alb/:ph', data: { key: 'photo' }, loadComponent: () => import('./pages/photo/photo.page').then(m => m.PhotoPage) },
     { path: 'videos', data: { key: 'videos' }, loadComponent: () => import('./pages/videos/videos.page').then(m => m.VideosPage) },
     { path: 'documents', data: { key: 'docs' }, loadComponent: () => import('./pages/docs/docs.page').then(m => m.DocsPage) },
-    { path: 'all-pages', data: { key: 'pages' }, loadComponent: () => import('./pages/pages/pages.page').then(m => m.PagesPage) },
+    // /all-pages (the review-only index of every screen) is off for going live; pages/pages is kept for review builds.
     // Old addresses from today's site, so shared links keep working.
     { path: 'calendar', redirectTo: '/utsavams' },
     { path: 'gallery', redirectTo: '/photos' },

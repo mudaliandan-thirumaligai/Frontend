@@ -69,6 +69,9 @@ export class GalleryStore {
       error: () => { if (!saved) this.status.set('error'); },
     });
   }
+
+  /** The albums of events that start in a month ('YYYY-MM'), with k, their place in albums() for /photos/<k>. */
+  inMonth(key: string) { return this.albums().map((a, k) => ({ a, k })).filter(x => x.a.month === key); }
 }
 
 /** A video as GET /media/videos returns it. */

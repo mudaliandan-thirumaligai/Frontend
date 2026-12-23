@@ -5,12 +5,14 @@ import { SiteService } from '../../site.service';
 import { EventType, TYPE } from '../../data/content';
 import { IMG, num } from '../../data/site';
 import { EventsStore, monthLabel, monthName, todayYmd } from '../../data/events.store';
+import { GalleryStore, thumb } from '../../data/media.store';
 import { EvRowComponent } from '../../ui/ev-row.component';
 import { SegTabsComponent } from '../../ui/seg-tabs.component';
 import { IconComponent } from '../../ui/icon.component';
 import { PagerComponent, pageOf } from '../../ui/pager.component';
 
-const THUMBS = ['perumal_08.jpg', 'perumal_10.jpg', 'perumal_12.jpg', 'perumal_15.jpg', 'perumal_18.jpg', 'perumal_04.jpg'];
+/** Only a fallback, for a month that has no photos yet: a sample picture, not one of that month. */
+const FALLBACK = IMG + 'perumal_08.jpg';
 
 /** utsavams() in docs/prototypes/review.html (page key 'cal'; 'past' is tab 2), with events from the backend. */
 @Component({
@@ -48,7 +50,7 @@ const THUMBS = ['perumal_08.jpg', 'perumal_10.jpg', 'perumal_12.jpg', 'perumal_1
     <ng-template #past>
       <ng-container [ngTemplateOutlet]="state" />
       @if (store.status() === 'ok') {
-        <p class="sub">Each month's utsavams with their photos. Tap a month.</p><div class="g2">@for (p of pastPage(); track p.key) {<a class="card" style="padding:0;overflow:hidden;text-align:left" [routerLink]="'/utsavams/month/' + p.key"><span class="thumb" style="display:block" [style.height.px]="site.desktop() ? 110 : 96"><img [src]="IMG + thumb(p.key)" alt=""></span><span style="display:block;padding:6px 10px"><b style="font-weight:600;font-size:15px">{{ monthLabel(p.key) }}</b><span class="x" style="display:block;font-size:15px;color:var(--soft)">{{ p.events.length }} {{ p.events.length === 1 ? 'utsavam' : 'utsavams' }} · <span class="ph">‹n›</span> photos</span></span></a>}</div>
+        <p class="sub">Each month's utsavams with their photos. Tap a month.</p><div class="g2">@for (p of pastPage(); track p.key) {<a class="card" style="padding:0;overflow:hidden;text-align:left" [routerLink]="'/utsavams/month/' + p.key"><span class="thumb" style="display:block" [style.height.px]="site.desktop() ? 108 : 96"><img [src]="thumb(p.key)" alt=""></span><span style="display:block;padding:6px 10px"><b style="font-weight:600;font-size:15px">{{ monthLabel(p.key) }}</b><span class="x" style="display:block;font-size:15px;color:var(--soft)">{{ store.inMonth(p.key).length }} {{ store.inMonth(p.key).length === 1 ? 'utsavam' : 'utsavams' }}@if (gallery.status() === 'ok') { · {{ photos(p.key) }} {{ photos(p.key) === 1 ? 'photo' : 'photos' }}}</span></span></a>}</div>
         <nm-pager [total]="store.pastMonths().length" [per]="4" [page]="ppage()" param="ppage" prev="Newer" next="Older" />
       }
     </ng-template>
@@ -75,6 +77,7 @@ const THUMBS = ['perumal_08.jpg', 'perumal_10.jpg', 'perumal_12.jpg', 'perumal_1
 export class UtsavamsPage {
   site = inject(SiteService);
   store = inject(EventsStore);
+  gallery = inject(GalleryStore);
   private router = inject(Router);
   tab = input(0, { transform: num });
   page = input(0, { transform: num });
@@ -83,7 +86,6 @@ export class UtsavamsPage {
   /** The calendar month, 'YYYY-MM'; this month when missing. */
   month = input<string | undefined>(undefined);
   TYPE = TYPE;
-  IMG = IMG;
   monthLabel = monthLabel;
   monthName = monthName;
   types: EventType[] = ['t', 'u', 'o'];
@@ -116,5 +118,7 @@ export class UtsavamsPage {
     this.router.navigate([], { queryParams: { month: key === this.thisMonth ? null : key }, queryParamsHandling: 'merge', replaceUrl: true });
   }
   names(e: { name: string }[]) { return e.map(x => x.name).join('; '); }
-  thumb(key: string) { return THUMBS[(+key.slice(5, 7)) % THUMBS.length]; }
+  /** The month's first album cover, or the sample fallback. */
+  thumb(key: string) { const a = this.gallery.inMonth(key)[0]?.a; return a?.images[0] ? thumb(a.images[0]) : FALLBACK; }
+  photos(key: string) { return this.gallery.inMonth(key).reduce((n, x) => n + x.a.images.length, 0); }
 }

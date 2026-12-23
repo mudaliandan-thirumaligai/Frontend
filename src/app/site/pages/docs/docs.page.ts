@@ -28,14 +28,14 @@ interface Row { t: string; tph?: boolean; x: string; xph?: boolean; ex?: boolean
     </ng-template>
     <h1 class="h1" tabindex="-1">Documents</h1>
     @if (site.desktop()) {
-      <div class="cols3">
+      <div class="cols">
         @for (g of G(); track $index) {
           <div style="display:flex;flex-direction:column;gap:8px;min-height:0"><h2 style="font-size:20px">{{ g.h }}</h2><ng-container *ngTemplateOutlet="rows; context: { $implicit: g }" /></div>
         }
       </div>
     } @else {
-      <nm-tabs [names]="['Invitations', 'Books', 'Old papers']" [sel]="tab()" />
-      <ng-container *ngTemplateOutlet="rows; context: { $implicit: G()[tab() === 1 || tab() === 2 ? tab() : 0] }" />
+      <nm-tabs [names]="['Invitations', 'Books']" [sel]="tab()" />
+      <ng-container *ngTemplateOutlet="rows; context: { $implicit: G()[tab() === 1 ? 1 : 0] }" />
     }`,
 })
 export class DocsPage {
@@ -52,12 +52,11 @@ export class DocsPage {
   G = computed(() => {
     const inv: Row[] = [...this.events.upcoming(), ...this.events.past()].filter(e => e.invite).map(e => ({ t: e.name, x: `${e.dy} ${e.dd} ${e.mon} ${e.startYmd!.slice(0, 4)} · invitation`, url: e.invite, b: '' }));
     const books: Row[] = this.docs.all().map(d => ({ t: d.title.trim(), x: d.language ? d.language[0].toUpperCase() + d.language.slice(1) : 'Book', url: d.url, b: '' }));
-    const old: Row[] = ['Old photos of the Acharyas', 'Yatiraja Paduka', 'Sadabhisheka Vaibhava Patrikai', 'Mudaliandan Vaibhavam'].map(t => ({ t, x: 'what it is, year', xph: true, b: 'This opens here, not in Drive' }));
     const group = (h: string, sub: string, rows: Row[], status?: string, param?: string, p = 0) => ({ h, sub, rows, status, param, p, page: param ? pageOf(rows, this.PER, p) : rows });
     return [
       group('Invitations', 'An invitation is added with each utsavam.', inv, this.events.status(), 'ip', this.ip()),
       group('Books', 'Books to read at any time. In Google Drive today.', books, this.docs.status(), 'bp', this.bp()),
-      group('Old papers', 'Old papers from the About Thirumaligai page. In Google Drive today.', old),
+      // Old papers are hidden until the backend has a list of them.
     ];
   });
   go(url: string) { window.open(url, '_blank', 'noopener'); }

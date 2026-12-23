@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { SiteService } from '../../site.service';
@@ -7,11 +7,12 @@ import { IMG, num } from '../../data/site';
 import { ScheduleStore } from '../../data/schedule.store';
 import { IconComponent } from '../../ui/icon.component';
 import { SegTabsComponent } from '../../ui/seg-tabs.component';
+import { PagerComponent, pageOf } from '../../ui/pager.component';
 
 /** swamy() in docs/prototypes/review.html. */
 @Component({
   selector: 'nm-swamy-page',
-  imports: [NgTemplateOutlet, RouterLink, IconComponent, SegTabsComponent],
+  imports: [NgTemplateOutlet, RouterLink, IconComponent, SegTabsComponent, PagerComponent],
   host: { style: 'display:contents' },
   template: `
     <ng-template #where>
@@ -44,9 +45,10 @@ import { SegTabsComponent } from '../../ui/seg-tabs.component';
     </ng-template>
     <ng-template #ach>
       <p class="sub">The Acharyas of this house, in order. Separate from the great guru parampara.</p>
-      @for (a of achs; track a.k; let i = $index) {
+      @for (a of achPage(); track a.k; let i = $index) {
         <div class="ev"><a style="display:flex;gap:12px;align-items:center;flex:1;text-align:left" [routerLink]="['/acharyas-of-our-house', a.ha]"><span class="date"><b [style.font-size.px]="a.id.length > 3 ? 17 : 22">{{ a.id }}</b><small>Acharya</small></span><span><span class="t">{{ a.n }}</span><span class="x">Thirunakshatram: {{ a.s }}</span></span></a><a class="copy" style="display:inline-flex;align-items:center" routerLink="/prayers/today" [queryParams]="{ step: i || null }">Thaniyan</a></div>
       }
+      <nm-pager [total]="achs.length" [per]="achPer()" [page]="page()" />
       <a class="link" style="font-size:15px;align-self:flex-start" routerLink="/acharyas-of-our-house">All earlier Acharyas</a>
     </ng-template>
 
@@ -62,7 +64,11 @@ export class SwamyPage {
   site = inject(SiteService);
   sched = inject(ScheduleStore);
   tab = input(0, { transform: num });
+  page = input(0, { transform: num });
   d = this.site.desktop;
   IMG = IMG;
   achs = DAILY.map(k => { const id = k.replace('A', '(A)'); return { k, id, ha: HA.findIndex(x => x[0] === id), n: TH[k].n, s: TH[k].s }; });
+  /** 3 per page on phones, where 4 rows of long names did not fit; all 4 on desktop. */
+  achPer = computed(() => (this.site.desktop() ? 4 : 3));
+  achPage = computed(() => pageOf(this.achs, this.achPer(), this.page()));
 }

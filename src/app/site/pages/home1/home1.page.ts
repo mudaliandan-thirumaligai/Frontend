@@ -3,6 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { SiteService } from '../../site.service';
 import { HOMES } from '../../data/content';
 import { EventsStore, homeAt } from '../../data/events.store';
+import { ScheduleStore } from '../../data/schedule.store';
 import { IMG } from '../../data/site';
 import { IconComponent } from '../../ui/icon.component';
 import { EvRowComponent } from '../../ui/ev-row.component';
@@ -24,10 +25,10 @@ function homeOf(v: unknown): number {
   host: { style: 'display:contents' },
   template: `
     <ng-template #top><div class="thumb" [attr.style]="site.desktop() ? 'height:260px' : 'height:120px'"><img [src]="IMG + h()[3]" [alt]="h()[0]"></div></ng-template>
-    <ng-template #now><div class="today"><div class="eyebrow"><span class="tag t-s">Swamy</span></div><p style="font-size:16px">@if (k() === 0) {Swamy is here now, till Fri 15 Jan <span class="ex">example</span>} @else if (k() === 3) {Swamy comes here 16 to 19 Jan <span class="ex">example</span>} @else {No visit planned yet}</p></div></ng-template>
+    <ng-template #now><div class="today"><div class="eyebrow"><span class="tag t-s">Swamy</span></div><p style="font-size:16px">@if (sched.status() === 'loading') {Loading Swamy's schedule…} @else if (sched.status() === 'error') {Swamy's schedule could not be loaded.} @else if (here(); as s) {Swamy is here now, till {{ s.till }}} @else if (comes(); as s) {Swamy comes here {{ s.short }}} @else {No visit planned yet}</p></div></ng-template>
     <ng-template #story><div class="card"><h2 style="font-size:18px">The story of this Thirumaligai</h2><p class="sub">{{ h()[1] }} <span class="ph">‹its story and what to remember›</span></p></div></ng-template>
     <ng-template #evs>@if (ev().length) {<div class="eyebrow"><span>Utsavams here</span></div>@for (e of ev(); track e.id) {<nm-ev-row [e]="e" />}}</ng-template>
-    <ng-template #addr><div class="card" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span class="sub" style="font-size:15px">{{ h()[2] }}</span><button class="btn sec" (click)="site.say('Opens directions in Maps')"><nm-icon name="pin" />Directions</button></div></ng-template>
+    <ng-template #addr><div class="card" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span class="sub" style="font-size:15px">{{ h()[2] }}</span><a class="btn sec" [href]="maps()" target="_blank" rel="noopener"><nm-icon name="pin" />Directions</a></div></ng-template>
     <h1 class="h1" tabindex="-1">{{ h()[0] }} Thirumaligai</h1>
     @if (site.desktop()) {
       <div class="cols"><div style="display:flex;flex-direction:column;gap:10px"><ng-container [ngTemplateOutlet]="top" /><ng-container [ngTemplateOutlet]="addr" /></div><div style="display:flex;flex-direction:column;gap:8px"><ng-container [ngTemplateOutlet]="now" /><ng-container [ngTemplateOutlet]="story" /><ng-container [ngTemplateOutlet]="evs" /></div></div>
@@ -46,4 +47,10 @@ export class Home1Page {
   store = inject(EventsStore);
   /** Coming utsavams held at this Thirumaligai. */
   ev = computed(() => this.store.upcoming().filter(e => homeAt(e.place) === this.k()).slice(0, this.site.desktop() ? 3 : 2));
+  sched = inject(ScheduleStore);
+  /** His stay today, when it is at this Thirumaligai. */
+  here = computed(() => { const s = this.sched.now(); return s?.home === this.k() ? s : undefined; });
+  /** His next planned stay at this Thirumaligai. */
+  comes = computed(() => this.sched.next().find(s => s.home === this.k()));
+  maps = computed(() => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(this.h()[2]));
 }

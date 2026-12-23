@@ -2,7 +2,7 @@
 import { GA, HA, HT, PT, VT } from './content';
 
 /** Preview-only pieces (the "All pages" index and the day switch in the menu). Set to false before going live. */
-export const PREVIEW = true;
+export const PREVIEW = false;
 
 export const IMG = 'images/site/';
 

@@ -20,7 +20,6 @@ export class RequestLogger implements HttpInterceptor {
   constructor(private toast: ToastService) {}
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    console.log('Interceptor hit:', req.method, req.url);
     if (req.context.get(QUIET)) return next.handle(req);
     return next.handle(req).pipe(
       tap({

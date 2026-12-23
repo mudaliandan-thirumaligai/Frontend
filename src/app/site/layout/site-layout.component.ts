@@ -59,7 +59,7 @@ export class SiteLayoutComponent {
   }
 
   lang(l: 'ta' | 'en') {
-    if (l === 'ta') this.site.say('The Tamil page comes after this design is agreed');
+    if (l === 'ta') this.site.say('The Tamil pages are coming soon');
   }
 
   toggleMenu() {
