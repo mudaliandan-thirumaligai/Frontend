@@ -29,7 +29,7 @@ export function dayEvent(kind: 'star' | 'big', events: AdEvent[]) {
         }
       </div>
       @if (none('star') || none('big')) { <a class="link more" style="align-self:flex-start" routerLink="/admin/utsavams/new">Add an utsavam for today</a> }
-      <p class="sub">Your choice lasts for today. Tomorrow the calendar decides again.</p>
+      <p class="sub">Your choice lasts for today. Tomorrow it is a normal day again.</p>
     </ad-state>`,
 })
 export class DayPage {
@@ -38,13 +38,13 @@ export class DayPage {
   private api = inject(AdminApi);
   kind = computed(() => this.data.day.value()?.kind);
   options = computed<[DayKind, string, string][]>(() => [
-    ['auto', 'Let the calendar decide', 'For now this always shows a normal day'],
     ['norm', 'A normal day', "Shows today's prayers"],
     ['star', 'A thirunakshatram', this.shows('star')],
     ['big', 'A great day', this.shows('big')],
+    ['auto', 'Let the calendar decide', 'For now this always shows a normal day'],
   ]);
   /** The option the Tab key reaches. */
-  at = linkedSignal(() => ['auto', 'norm', 'star', 'big'].indexOf(this.kind() ?? 'auto'));
+  at = linkedSignal(() => ['norm', 'star', 'big', 'auto'].indexOf(this.kind() ?? 'norm'));
   saving = signal<DayKind | ''>('');
 
   constructor() { this.data.day.load(); this.data.events.load(); }

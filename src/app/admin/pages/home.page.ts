@@ -84,7 +84,7 @@ export class AdminHomePage {
   /** What visitors see: a thirunakshatram or great day needs an event listed for today. */
   private kind = computed(() => {
     const k = this.data.day.value()?.kind, events = this.data.events.value();
-    if (k !== 'star' && k !== 'big') return { t: 'A normal day', s: k === 'norm' ? 'Chosen for today' : 'Chosen by the calendar' };
+    if (k !== 'star' && k !== 'big') return { t: 'A normal day', s: k === 'auto' ? 'Chosen by the calendar' : "Shows today's prayers" };
     const t = k === 'star' ? 'A thirunakshatram' : 'A great day';
     if (!events) return { t, s: 'Chosen for today' };
     const e = dayEvent(k, events);
