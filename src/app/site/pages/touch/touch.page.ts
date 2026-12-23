@@ -19,7 +19,8 @@ import { ContactSender, mobileOf, problemOf } from '../../data/contact';
     } @else {
       <nm-tabs [names]="['Join the group', 'Write to Swamy']" [sel]="tab()" />
       <ng-container *ngTemplateOutlet="tab() === 1 ? write : join" />
-    }`,
+    }
+    <p class="sub">Follow the Thirumaligai: <a class="link" href="https://www.instagram.com/mudaliandanswamithirumaligai/" target="_blank" rel="noopener">Instagram</a> · <a class="link" href="https://www.facebook.com/Mudaliandanswamithirumaligai/" target="_blank" rel="noopener">Facebook</a></p>`,
 })
 export class TouchPage {
   site = inject(SiteService);

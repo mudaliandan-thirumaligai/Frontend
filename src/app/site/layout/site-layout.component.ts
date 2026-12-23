@@ -7,9 +7,9 @@ import { IconComponent } from '../ui/icon.component';
 import { MENU, PREVIEW, TITLES, IMG } from '../data/site';
 
 /** Phone tab for each page (the prototype's TABMAP); pages not listed light no tab. */
-const TABMAP: Record<string, string> = { home: 'home', cal: 'cal', past: 'cal', event: 'cal', month: 'cal', year: 'home', swamy: 'swamy', bio: 'swamy', wedding: 'swamy', travels: 'swamy', lineage: 'swamy', hach: 'swamy', pray: 'pray', prayers: 'pray', reader: 'pray' };
+const TABMAP: Record<string, string> = { home: 'home', whatsnew: 'home',cal: 'cal', past: 'cal', event: 'cal', month: 'cal', year: 'home', swamy: 'swamy', bio: 'swamy', wedding: 'swamy', travels: 'swamy', lineage: 'swamy', hach: 'swamy', pray: 'pray', prayers: 'pray', reader: 'pray' };
 /** Desktop menu word for each page (the prototype's cur map). */
-const CUR: Record<string, string> = { past: 'cal', event: 'cal', month: 'cal', home1: 'homes', thirumaligai: 'homes', year: 'home', bio: 'swamy', wedding: 'swamy', travels: 'swamy', lineage: 'swamy', hach: 'swamy', prayers: 'pray', reader: 'pray' };
+const CUR: Record<string, string> = { whatsnew: 'home', past: 'cal',event: 'cal', month: 'cal', home1: 'homes', thirumaligai: 'homes', year: 'home', bio: 'swamy', wedding: 'swamy', travels: 'swamy', lineage: 'swamy', hach: 'swamy', prayers: 'pray', reader: 'pray' };
 
 /** The shell of the public site: shell() in docs/prototypes/review.html. */
 @Component({
@@ -59,7 +59,7 @@ export class SiteLayoutComponent {
   }
 
   lang(l: 'ta' | 'en') {
-    if (l === 'ta') this.site.say('The Tamil page comes after this design is agreed');
+    if (l === 'ta') this.site.say('The Tamil pages are coming soon');
   }
 
   toggleMenu() {

@@ -1,34 +1,41 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { SiteService } from '../../site.service';
 import { DAILY, HA, TH } from '../../data/content';
-import { StaysStore, dayNo, monOf, range, short } from '../../data/stays.store';
 import { IMG, num } from '../../data/site';
+import { ScheduleStore } from '../../data/schedule.store';
 import { IconComponent } from '../../ui/icon.component';
 import { SegTabsComponent } from '../../ui/seg-tabs.component';
+import { PagerComponent, pageOf } from '../../ui/pager.component';
 
 /** swamy() in docs/prototypes/review.html. */
 @Component({
   selector: 'nm-swamy-page',
-  imports: [NgTemplateOutlet, RouterLink, IconComponent, SegTabsComponent],
+  imports: [NgTemplateOutlet, RouterLink, IconComponent, SegTabsComponent, PagerComponent],
   host: { style: 'display:contents' },
   template: `
     <ng-template #where>
-      @if (stays.now(); as s) {
-        <div class="dark"><div class="eyebrow"><span>Now</span><span>till {{ short(s.b) }}</span></div><h2>{{ s.place }}</h2>@if (s.address && s.address !== s.place) {<p>{{ s.address }}</p>}@if (s.info) {<p>{{ s.info }}</p>}@if (s.contact) {<p>To meet him: {{ s.contact }}</p>}</div>
-      } @else {
-        <div class="dark"><div class="eyebrow"><span>Now</span></div><h2>{{ stays.status() === 'loading' ? 'Loading…' : 'Please call and ask' }}</h2>@if (stays.status() !== 'loading') {<p>{{ stays.status() === 'error' ? 'His travels could not be loaded.' : 'His place for today is not listed yet.' }}</p>}</div>
+      @if (sched.status() === 'loading') {<p class="sub">Loading Swamy's travels…</p>}
+      @if (sched.status() === 'error') {<p class="sub">Swamy's travels could not be loaded. Please try again later.</p>}
+      @if (sched.status() === 'ok') {
+        @if (sched.now(); as s) {
+          <div class="dark"><div class="eyebrow"><span>Now</span><span>till {{ s.till }}</span></div><h2>{{ s.place }}</h2>@if (s.address) {<p>{{ s.address }}</p>}@if (s.info) {<p>{{ s.info }}</p>}@if (s.contact) {<p>To meet him: {{ s.contact }}</p>}</div>
+        } @else {
+          <div class="dark"><div class="eyebrow"><span>Now</span></div><h2>No travel listed for today</h2><p>His travels show here when they are planned.</p></div>
+        }
       }
       <div class="card"><h2 style="font-size:19px">Planning to see Swamy?</h2><p class="sub">Call first to check his plans, then come.</p><div class="row" style="margin-top:8px"><a class="btn kum" href="#" (click)="$event.preventDefault(); site.say('This would call the visit contact')"><nm-icon name="phone" />Call <span class="ph">‹visit contact›</span></a></div></div>
-      <div class="eyebrow"><span>Next</span></div>
-      @for (s of stays.next().slice(0, 2); track s.id) {
-        @if (s.home >= 0) {
-          <a class="ev" [routerLink]="'/thirumaligais/' + s.home"><span class="date"><b>{{ dayNo(s.a) }}</b><small>{{ monOf(s.a) }}</small></span><span><span class="t">{{ s.place }}</span><span class="x">{{ range(s) }} · about this home</span></span></a>
-        } @else {
-          <div class="ev"><span class="date"><b>{{ dayNo(s.a) }}</b><small>{{ monOf(s.a) }}</small></span><span><span class="t">{{ s.place }}</span><span class="x">{{ range(s) }}</span></span></div>
-        }
-      } @empty { <p class="sub">No travels are listed yet.</p> }
+      @if (sched.status() === 'ok') {
+        <div class="eyebrow"><span>Next</span></div>
+        @for (s of sched.next().slice(0, 2); track s.id) {
+          @if (s.home >= 0) {
+            <a class="ev" [routerLink]="['/thirumaligais', s.home]"><span class="date"><b>{{ s.dd }}</b><small>{{ s.mon }}</small></span><span><span class="t">{{ s.place }}</span><span class="x">{{ s.short }} · about this home</span></span></a>
+          } @else {
+            <div class="ev"><span class="date"><b>{{ s.dd }}</b><small>{{ s.mon }}</small></span><span><span class="t">{{ s.place }}</span><span class="x">{{ s.short }}</span></span></div>
+          }
+        } @empty {<p class="sub">No travels planned yet.</p>}
+      }
       <a class="link" style="font-size:15px;align-self:flex-start" routerLink="/swamy/travels">Earlier travels</a>
     </ng-template>
     <ng-template #about>
@@ -38,9 +45,10 @@ import { SegTabsComponent } from '../../ui/seg-tabs.component';
     </ng-template>
     <ng-template #ach>
       <p class="sub">The Acharyas of this house, in order. Separate from the great guru parampara.</p>
-      @for (a of achs; track a.k; let i = $index) {
+      @for (a of achPage(); track a.k; let i = $index) {
         <div class="ev"><a style="display:flex;gap:12px;align-items:center;flex:1;text-align:left" [routerLink]="['/acharyas-of-our-house', a.ha]"><span class="date"><b [style.font-size.px]="a.id.length > 3 ? 17 : 22">{{ a.id }}</b><small>Acharya</small></span><span><span class="t">{{ a.n }}</span><span class="x">Thirunakshatram: {{ a.s }}</span></span></a><a class="copy" style="display:inline-flex;align-items:center" routerLink="/prayers/today" [queryParams]="{ step: i || null }">Thaniyan</a></div>
       }
+      <nm-pager [total]="achs.length" [per]="achPer()" [page]="page()" />
       <a class="link" style="font-size:15px;align-self:flex-start" routerLink="/acharyas-of-our-house">All earlier Acharyas</a>
     </ng-template>
 
@@ -54,13 +62,13 @@ import { SegTabsComponent } from '../../ui/seg-tabs.component';
 })
 export class SwamyPage {
   site = inject(SiteService);
+  sched = inject(ScheduleStore);
   tab = input(0, { transform: num });
+  page = input(0, { transform: num });
   d = this.site.desktop;
   IMG = IMG;
-  stays = inject(StaysStore);
-  short = short;
-  range = range;
-  dayNo = dayNo;
-  monOf = monOf;
   achs = DAILY.map(k => { const id = k.replace('A', '(A)'); return { k, id, ha: HA.findIndex(x => x[0] === id), n: TH[k].n, s: TH[k].s }; });
+  /** 3 per page on phones, where 4 rows of long names did not fit; all 4 on desktop. */
+  achPer = computed(() => (this.site.desktop() ? 4 : 3));
+  achPage = computed(() => pageOf(this.achs, this.achPer(), this.page()));
 }

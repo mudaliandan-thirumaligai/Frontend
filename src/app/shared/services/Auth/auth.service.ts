@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, throwError, tap, catchError } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { QUIET } from '../../../interceptor/network.interceptor';
 import { Router } from '@angular/router';
 import { environment } from '../../../environment/environment';
 
@@ -37,7 +38,7 @@ export class AuthService {
 
 
   login(username: string, password: string): Observable<any> {
-    return this.http.post(`${environment.apiUrl}/auth/signin`, { username, password }).pipe(
+    return this.http.post(`${environment.apiUrl}/auth/signin`, { username, password }, { context: new HttpContext().set(QUIET, true) }).pipe(
       tap((res: any) => {
 
         // FIX 2: store values in sessionStorage
@@ -64,11 +65,11 @@ export class AuthService {
   }
 
   forgotPassword(username: string): Observable<any> {
-    return this.http.post(`${environment.apiUrl}/auth/forgot-password`, { username });
+    return this.http.post(`${environment.apiUrl}/auth/forgot-password`, { username }, { context: new HttpContext().set(QUIET, true) });
   }
 
   resetPassword(token: string, newPassword: string): Observable<any> {
-    return this.http.post(`${environment.apiUrl}/auth/reset-password`, { token, newPassword });
+    return this.http.post(`${environment.apiUrl}/auth/reset-password`, { token, newPassword }, { context: new HttpContext().set(QUIET, true) });
   }
 
   changePassword(payload: { oldPassword: string; newPassword: string }) {

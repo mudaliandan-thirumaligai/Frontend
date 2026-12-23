@@ -2,7 +2,7 @@
 import { GA, HA, HT, PT, VT } from './content';
 
 /** Preview-only pieces (the "All pages" index and the day switch in the menu). Set to false before going live. */
-export const PREVIEW = true;
+export const PREVIEW = false;
 
 export const IMG = 'images/site/';
 
@@ -25,12 +25,13 @@ export const HT_COUNT = HT.length;
 export const lines = (t: string) => t.split('\n');
 
 /** Page titles: the phone top bar and the desktop "Back to ..." button. */
-export const TITLES: Record<string, string> = { home: 'Home', swamy: 'Swamy', pray: "Today's prayers", cal: 'Utsavams', past: 'Utsavams', event: 'Utsavam', year: '1000 years', sam: 'Samashrayanam', homes: 'Our Thirumaligais', home1: 'Our Thirumaligais', touch: 'Stay in touch', give: 'Give', thirumaligai: 'The Thirumaligai', lineage: 'Our Acharyas', hach: 'Our Acharyas', azhwars: 'Azhwargal', azhwar: 'Azhwargal', acharyas: 'Aacharyas', gach: 'Aacharyas', prayers: 'Prayers', reader: 'Prayers', photos: 'Photos', album: 'Photos', photo: 'Photo', videos: 'Videos', docs: 'Documents', wedding: "Swamy's wedding", month: 'Round-up', bio: 'His life', travels: 'Earlier travels', notfound: 'Not found', pages: 'All pages' };
+export const TITLES: Record<string, string> = { home: 'Home', signin: 'Admin login', forgot: 'Forgot password', reset: 'New password', swamy: 'Swamy', pray: "Today's prayers", cal: 'Utsavams', past: 'Utsavams', event: 'Utsavam', year: '1000 years', sam: 'Samashrayanam', homes: 'Our Thirumaligais', home1: 'Our Thirumaligais', touch: 'Stay in touch', give: 'Give', thirumaligai: 'The Thirumaligai', lineage: 'Our Acharyas', hach: 'Our Acharyas', azhwars: 'Azhwargal', azhwar: 'Azhwargal', acharyas: 'Aacharyas', gach: 'Aacharyas', prayers: 'Prayers', reader: 'Prayers', photos: 'Photos', album: 'Photos', photo: 'Photo', videos: 'Videos', docs: 'Documents', wedding: "Swamy's wedding", month: 'Round-up', bio: 'His life', travels: 'Earlier travels', notfound: 'Not found', pages: 'All pages', whatsnew: "What's new" };
 
 /** A link: router path plus optional query params. */
 export interface SiteLink { label: string; path: string; q?: Record<string, string | number> }
 
 export const MENU: [string, SiteLink[]][] = [
+  ["What's new", [{ label: "What's new", path: '/whats-new' }]],
   ['Swamy', [{ label: 'Where he is', path: '/swamy' }, { label: 'About Swamy', path: '/swamy', q: { tab: 1 } }, { label: 'His life', path: '/swamy/biography' }, { label: "Swamy's wedding", path: '/swamy/wedding' }, { label: 'Acharyas of our house', path: '/acharyas-of-our-house' }]],
   ['Our Thirumaligais', [{ label: 'The Thirumaligai', path: '/thirumaligai' }, { label: 'The seven Thirumaligais', path: '/thirumaligais' }, { label: 'Singaperumal Koil', path: '/thirumaligais/0' }]],
   ['Utsavams', [{ label: 'Coming up', path: '/utsavams' }, { label: 'This month', path: '/utsavams', q: { tab: 1 } }, { label: 'Past, with photos', path: '/utsavams', q: { tab: 2 } }, { label: 'The 1000 years', path: '/1000-years' }]],
