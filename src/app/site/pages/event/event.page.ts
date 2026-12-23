@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { SiteService } from '../../site.service';
 import { DAILY, TH, TYPE } from '../../data/content';
 import { MUD_PT } from '../../data/site';
-import { EventsStore, homeAt } from '../../data/events.store';
+import { EventsStore, homeAt, todayYmd } from '../../data/events.store';
 import { IconComponent } from '../../ui/icon.component';
 import { NotfoundPage } from '../notfound/notfound.page';
 
@@ -29,9 +29,9 @@ import { NotfoundPage } from '../notfound/notfound.page';
       </ng-template>
       <ng-template #th>
         @if (e.th === 'mud') {
-          <div class="today hi"><div class="eyebrow"><span class="tag t-t">Learn before you go</span></div><h2 style="font-size:18px">Sri Mudaliandan's thaniyan</h2><a class="btn kum" [routerLink]="'/prayers/p/' + MUD_PT">Recite his thaniyan</a></div>
+          <div class="today hi"><div class="eyebrow"><span class="tag t-t">{{ over() ? 'His thaniyan' : 'Learn before you go' }}</span></div><h2 style="font-size:18px">Sri Mudaliandan's thaniyan</h2><a class="btn kum" [routerLink]="'/prayers/p/' + MUD_PT">Recite his thaniyan</a></div>
         } @else if (e.th) {
-          <div class="today hi"><div class="eyebrow"><span class="tag t-t">Learn before you go</span></div><h2 style="font-size:18px">{{ TH[e.th].n }}'s thaniyan</h2><a class="btn kum" routerLink="/prayers/today" [queryParams]="{ step: DAILY.indexOf(e.th) || null }">Recite his thaniyan</a></div>
+          <div class="today hi"><div class="eyebrow"><span class="tag t-t">{{ over() ? 'His thaniyan' : 'Learn before you go' }}</span></div><h2 style="font-size:18px">{{ TH[e.th].n }}'s thaniyan</h2><a class="btn kum" routerLink="/prayers/today" [queryParams]="{ step: DAILY.indexOf(e.th) || null }">Recite his thaniyan</a></div>
         }
       </ng-template>
       <ng-template #after>
@@ -61,6 +61,8 @@ export class EventPage {
   ev = input('');
   e = computed(() => this.store.byId(this.ev()));
   home = computed(() => homeAt(this.e()?.place || ''));
+  /** The utsavam has ended, so "before you go" no longer fits. */
+  over = computed(() => (this.e()?.endYmd || '9') < todayYmd());
   /** Indian mobile numbers written in the description, to tap and call (not digits inside a longer number, like a bank account). */
   calls = computed(() => [...new Set(((this.e()?.details || '').match(/(?<![\d\w])(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)/g) || []).map(x => x.replace(/\D/g, '').slice(-10)))]
     .map(d => ({ tel: '+91' + d, show: d.slice(0, 5) + ' ' + d.slice(5) })));

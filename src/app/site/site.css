@@ -249,3 +249,6 @@
 .nms dialog.sheet h2{font-size:22px}
 .nms dialog.sheet .sb{overflow:auto;font-size:17px;line-height:1.6;white-space:pre-line}
 @media (max-height:660px){.nms.m .g2 a.card .thumb{height:84px!important}}
+
+.nms .today-ring{outline:2.5px solid var(--deep);outline-offset:-2px;font-weight:700}
+.nms .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

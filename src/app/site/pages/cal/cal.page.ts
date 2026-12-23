@@ -38,8 +38,12 @@ const THUMBS = ['perumal_08.jpg', 'perumal_10.jpg', 'perumal_12.jpg', 'perumal_1
       </div>
     </ng-template>
     <ng-template #grid>
-      <div class="card" style="padding:10px"><div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:13px;color:var(--soft)">@for (x of wk; track x) {<span>{{ x }}</span>}</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:4px">@for (c of days(); track $index) {@if (!c.x) {<span></span>} @else if (c.e.length) {<a [routerLink]="['/utsavams', c.e[0].id]" [attr.aria-label]="c.x + ' ' + monthName(m()) + ', ' + names(c.e)" style="border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;background:var(--s1);font-weight:600" [style.height.px]="site.desktop() ? 54 : 42">{{ c.x }}<span class="tag" [class]="'t-' + c.e[0].type" style="font-size:0;gap:0"></span></a>} @else {<button tabindex="-1" aria-hidden="true" style="border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;" [style.height.px]="site.desktop() ? 54 : 42">{{ c.x }}</button>}}</div></div>
-      <div class="row" style="gap:4px 14px">@for (k of types; track k) {<span class="tag" [class]="'t-' + k">{{ TYPE[k] }}</span>}</div>
+      <div class="card" style="padding:10px"><div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:13px;color:var(--soft)">@for (x of wk; track x) {<span>{{ x }}</span>}</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:4px">@for (c of days(); track $index) {@if (!c.x) {<span></span>} @else if (c.e.length) {<a [routerLink]="['/utsavams', c.e[0].id]" [class.today-ring]="c.t" [attr.aria-current]="c.t ? 'date' : null" [attr.aria-label]="c.x + ' ' + monthName(m()) + (c.t ? ', today' : '') + ', ' + names(c.e)" style="border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;background:var(--s1);font-weight:600" [style.height.px]="site.desktop() ? 54 : 42">{{ c.x }}<span class="tag" [class]="'t-' + c.e[0].type" style="font-size:0;gap:0"></span></a>} @else if (c.t) {<span class="today-ring" aria-current="date" style="border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;" [style.height.px]="site.desktop() ? 54 : 42">{{ c.x }}<span class="sr">today</span></span>} @else {<button tabindex="-1" aria-hidden="true" style="border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;" [style.height.px]="site.desktop() ? 54 : 42">{{ c.x }}</button>}}</div></div>
+      @if (store.status() === 'ok' && !store.inMonth(m()).length) {
+        <div class="today" style="padding:10px 12px"><p style="font-size:16px">No utsavams in {{ monthName(m()) }}{{ m() >= thisMonth ? ' yet' : '' }}.</p><a class="link more" routerLink="/utsavams">See the latest utsavams</a></div>
+      } @else {
+        <div class="row" style="gap:4px 14px">@for (k of types; track k) {<span class="tag" [class]="'t-' + k">{{ TYPE[k] }}</span>}</div>
+      }
     </ng-template>
     <ng-template #past>
       <ng-container [ngTemplateOutlet]="state" />
@@ -60,7 +64,7 @@ const THUMBS = ['perumal_08.jpg', 'perumal_10.jpg', 'perumal_12.jpg', 'perumal_1
           }
         </div></div>
     } @else {
-      <nm-tabs [names]="[shown().recent ? 'Recent' : 'Coming up', monthName(m()), 'Past']" [sel]="tab()" />
+      <nm-tabs [names]="[shown().recent ? 'Recent' : 'Coming up', 'Calendar', 'Past']" [sel]="tab()" />
       @switch (tab()) {
         @case (1) {<ng-container [ngTemplateOutlet]="monthBar" /><ng-container [ngTemplateOutlet]="grid" />}
         @case (2) {<ng-container [ngTemplateOutlet]="past" />}
@@ -82,7 +86,8 @@ export class UtsavamsPage {
   monthName = monthName;
   types: EventType[] = ['t', 'u', 'o'];
   wk = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  thisMonth = todayYmd().slice(0, 7);
+  today = todayYmd();
+  thisMonth = this.today.slice(0, 7);
 
   shown = this.store.shown;
   listPage = computed(() => (this.shown().recent ? this.shown().list.slice(0, 4) : pageOf(this.shown().list, 4, this.page())));
@@ -94,7 +99,8 @@ export class UtsavamsPage {
     const n = new Date(Date.UTC(y, mo, 0)).getUTCDate();
     this.store.all(); // recompute when events arrive
     return [...Array(lead).fill(0), ...Array.from({ length: n }, (_, i) => i + 1)]
-      .map(x => ({ x, e: x ? this.store.onDay(`${this.m()}-${String(x).padStart(2, '0')}`) : [] }));
+      // t: today, ringed and read out as "today".
+      .map(x => { const d = `${this.m()}-${String(x).padStart(2, '0')}`; return { x, t: !!x && d === this.today, e: x ? this.store.onDay(d) : [] }; });
   });
 
   private shift(k: number) {
