@@ -2,16 +2,19 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { AdminUi } from '../admin-ui.service';
 import { AdminApi, ApiError } from '../data/admin-api';
 import { AdminData } from '../data/admin-data';
+import { AdminText } from '../data/admin-text';
 import { Photo } from '../data/types';
 import { CloudinaryResult, GalleryAdminService, SignatureResponse } from '../../service/gallery-admin.service';
 import { nPhotos } from './photos.page';
+import { LocalizedText } from '../../shared/i18n/localized';
+import { text } from '../data/lang';
 
 const AT_ONCE = 3;
 const RETRIES = 2; // so up to 3 tries for each photo
 
 export interface Pick { id: number; file: File; url: string }
 export interface Job extends Pick { stage: 'waiting' | 'shrinking' | 'sending' | 'sent' | 'done' | 'failed'; pct: number; why: string }
-export interface UploadMeta { utsavamName: string; year: number; location: string; takenOn?: string; about?: string; eventId?: string }
+export interface UploadMeta { utsavamName: LocalizedText; year: number; location: LocalizedText; takenOn?: string; about?: LocalizedText; eventId?: string }
 
 /**
  * Puts photos in the gallery: make smaller, send to Cloudinary (3 at a time), save them all in one call,
@@ -23,6 +26,7 @@ export class PhotoUpload {
   private images = inject(GalleryAdminService); // only its image functions
   private data = inject(AdminData);
   private ui = inject(AdminUi);
+  private t = inject(AdminText).t;
 
   readonly jobs = signal<Job[]>([]);
   readonly busy = signal<'' | 'send' | 'save' | 'link'>('');
@@ -80,7 +84,7 @@ export class PhotoUpload {
     this.busy.set('');
     this.guard(false);
     const bad = this.failed().length;
-    this.ui.say(bad ? `${nPhotos(bad)} could not be added` : this.linkError() ? 'The photos are saved, but not linked to the utsavam' : `${nPhotos(this.added())} added`);
+    this.ui.say(bad ? this.t('upload.couldNot', { photos: nPhotos(this.t, bad) }) : this.linkError() ? this.t('upload.notLinked') : this.t('upload.added', { photos: nPhotos(this.t, this.added()) }));
     this.data.photos.load();
   }
 
@@ -91,7 +95,7 @@ export class PhotoUpload {
         this.sig = null; // it may have gone stale
         const status = (e as { status?: number }).status;
         const hopeless = status === 401 || status === 403 || (e instanceof ApiError && status === 400);
-        if (n >= RETRIES || hopeless) return this.patch(id, { stage: 'failed', pct: 0, why: (e as Error).message || 'This photo could not be sent.' });
+        if (n >= RETRIES || hopeless) return this.patch(id, { stage: 'failed', pct: 0, why: (e as Error).message || this.t('upload.notSent') });
         this.patch(id, { stage: 'waiting', pct: 0 });
         await new Promise(r => setTimeout(r, 1000 * (n + 1)));
       }
@@ -106,7 +110,7 @@ export class PhotoUpload {
     }
     if (!this.sent.has(id)) {
       this.patch(id, { stage: 'sending', pct: 30 });
-      this.sig ??= this.api.post<SignatureResponse>('/gallery/admin/upload-signature', { utsavamName: this.meta.utsavamName, year: this.meta.year });
+      this.sig ??= this.api.post<SignatureResponse>('/gallery/admin/upload-signature', { utsavamName: text(this.meta.utsavamName), year: this.meta.year });
       this.sent.set(id, await this.images.uploadToCloudinary(this.small.get(id)!, await this.sig, p => this.patch(id, { pct: 30 + Math.round(p * 0.7) })));
     }
     this.patch(id, { stage: 'sent', pct: 100 });
@@ -115,7 +119,7 @@ export class PhotoUpload {
   private async save(jobs: Job[]) {
     this.busy.set('save');
     const { eventId, ...meta } = this.meta;
-    const photos = jobs.map(j => { const c = this.sent.get(j.id)!; return { name: j.file.name.replace(/\.[^.]+$/, ''), url: c.secure_url, publicId: c.public_id }; });
+    const photos = jobs.map(j => { const c = this.sent.get(j.id)!; return { name: { en: j.file.name.replace(/\.[^.]+$/, '') }, url: c.secure_url, publicId: c.public_id }; });
     try {
       const res = await this.api.post<{ photos?: Photo[] }>('/gallery/admin/bulk', { ...meta, photos });
       jobs.forEach(j => this.patch(j.id, { stage: 'done' }));
@@ -135,7 +139,7 @@ export class PhotoUpload {
         // The answer to the save had no ids: find the photos in the gallery by their address
         const all = await this.api.get<Photo[]>('/gallery');
         ids = [...this.toLink.keys()].map(url => all.find(p => p.url === url)?._id);
-        if (ids.includes(undefined)) throw new Error('The new photos are not in the list yet. Please try again.');
+        if (ids.includes(undefined)) throw new Error(this.t('upload.notInList'));
       }
       await this.api.post('/gallery/admin/link', { photoIds: ids, eventId: this.meta.eventId });
       this.toLink.clear();

@@ -1,1 +1,128 @@
-{}
+{
+  "titles": {
+    "brand": "Sri Mudaliandan Swami Thirumaligai",
+    "home": "Home",
+    "signin": "Admin login",
+    "forgot": "Forgot password",
+    "reset": "New password",
+    "swamy": "Swamy",
+    "pray": "Today's prayers",
+    "cal": "Utsavams",
+    "past": "Utsavams",
+    "event": "Utsavam",
+    "year": "1000 years",
+    "sam": "Samashrayanam",
+    "homes": "Our Thirumaligais",
+    "home1": "Our Thirumaligais",
+    "touch": "Stay in touch",
+    "give": "Give",
+    "thirumaligai": "The Thirumaligai",
+    "lineage": "Our Acharyas",
+    "hach": "Our Acharyas",
+    "azhwars": "Azhwargal",
+    "azhwar": "Azhwargal",
+    "acharyas": "Aacharyas",
+    "gach": "Aacharyas",
+    "prayers": "Prayers",
+    "reader": "Prayers",
+    "photos": "Photos",
+    "album": "Photos",
+    "photo": "Photo",
+    "videos": "Videos",
+    "docs": "Documents",
+    "wedding": "Swamy's wedding",
+    "month": "Round-up",
+    "bio": "His life",
+    "travels": "Earlier travels",
+    "notfound": "Not found",
+    "pages": "All pages",
+    "whatsnew": "What's new"
+  },
+  "nav": {
+    "home": "Home",
+    "swamy": "Swamy",
+    "cal": "Utsavams",
+    "pray": "Prayers",
+    "sam": "Samashrayanam",
+    "homes": "Our Thirumaligais",
+    "touch": "Stay in touch",
+    "give": "Give",
+    "more": "More",
+    "menu": "Menu"
+  },
+  "layout": {
+    "place": "Singaperumal Koil",
+    "main": "Main",
+    "back": "Back",
+    "backTo": "Back to %p",
+    "closeMenu": "Close menu",
+    "follow": "Follow and sign in",
+    "language": "Language",
+    "trust": "Sri Dasarathy Trust",
+    "address": "4/345, Sannadhi Street, Singaperumal Koil 603 204"
+  },
+  "menu": {
+    "0": {
+      "0": "What's new",
+      "t": "What's new"
+    },
+    "1": {
+      "0": "Where he is",
+      "1": "About Swamy",
+      "2": "His life",
+      "3": "Swamy's wedding",
+      "4": "Acharyas of our house",
+      "t": "Swamy"
+    },
+    "2": {
+      "0": "The Thirumaligai",
+      "1": "The seven Thirumaligais",
+      "2": "Singaperumal Koil",
+      "t": "Our Thirumaligais"
+    },
+    "3": {
+      "0": "Coming up",
+      "1": "This month",
+      "2": "Past, with photos",
+      "3": "The 1000 years",
+      "t": "Utsavams"
+    },
+    "4": {
+      "0": "Photos",
+      "1": "Videos",
+      "2": "Documents",
+      "t": "Photos and more"
+    },
+    "5": {
+      "0": "Today's prayers",
+      "1": "Our house",
+      "2": "Pothu Thaniyans",
+      "3": "Vaazhi Thirunaamam",
+      "t": "Prayers"
+    },
+    "6": {
+      "0": "Azhwargal",
+      "1": "Aacharyas",
+      "t": "The great lineage"
+    },
+    "7": {
+      "0": "What it is",
+      "1": "Ask for it",
+      "t": "Samashrayanam"
+    },
+    "8": {
+      "0": "Join the group",
+      "1": "Write to Swamy",
+      "2": "Give",
+      "t": "Stay close"
+    }
+  },
+  "contact": {
+    "name": "Please write your name",
+    "write": "Please write your {{what}}",
+    "short": "A {{what}} has 10 digits. This one has {{n}}.",
+    "check": "Please check the {{what}}. It should be 10 digits.",
+    "mobile": "mobile number",
+    "whatsapp": "WhatsApp number"
+  }
+}

@@ -1,10 +1,15 @@
-import { Component, ElementRef, HostListener, effect, inject, viewChild, computed } from '@angular/core';
+import { Component, ElementRef, HostListener, effect, inject, viewChild, computed, afterNextRender } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
 import { filter } from 'rxjs';
 import { SiteService, DayType } from '../site.service';
 import { IconComponent } from '../ui/icon.component';
 import { MENU, PREVIEW, TITLES, IMG } from '../data/site';
+import { TranslocoPipe, translateObjectSignal } from '@jsverse/transloco';
+import { LanguageService } from '../../shared/services/language.service';
+
+/** Set once the first-visit language question is answered (D4, mock-up 1B). */
+const ASKED = 'langAsked';
 
 /** Phone tab for each page (the prototype's TABMAP); pages not listed light no tab. */
 const TABMAP: Record<string, string> = { home: 'home', whatsnew: 'home',cal: 'cal', past: 'cal', event: 'cal', month: 'cal', year: 'home', swamy: 'swamy', bio: 'swamy', wedding: 'swamy', travels: 'swamy', lineage: 'swamy', hach: 'swamy', pray: 'pray', prayers: 'pray', reader: 'pray' };
@@ -14,11 +19,14 @@ const CUR: Record<string, string> = { whatsnew: 'home', past: 'cal',event: 'cal'
 /** The shell of the public site: shell() in docs/prototypes/review.html. */
 @Component({
   selector: 'nm-site-layout',
-  imports: [RouterOutlet, RouterLink, IconComponent, NgTemplateOutlet],
+  imports: [RouterOutlet, RouterLink, IconComponent, NgTemplateOutlet, TranslocoPipe],
   templateUrl: './site-layout.component.html',
 })
 export class SiteLayoutComponent {
   site = inject(SiteService);
+  language = inject(LanguageService);
+  private titles = translateObjectSignal('titles');
+  notice = viewChild<ElementRef<HTMLDialogElement>>('notice');
   private router = inject(Router);
   private host = inject(ElementRef<HTMLElement>);
   main = viewChild<ElementRef<HTMLElement>>('main');
@@ -27,13 +35,18 @@ export class SiteLayoutComponent {
   PREVIEW = PREVIEW;
   MENU = MENU;
   TITLES = TITLES;
-  nav: [string, string, string][] = [['Home', '/', 'home'], ['Swamy', '/swamy', 'swamy'], ['Utsavams', '/utsavams', 'cal'], ['Prayers', '/prayers/today', 'pray'], ['Samashrayanam', '/samashrayanam', 'sam'], ['Our Thirumaligais', '/thirumaligais', 'homes'], ['Stay in touch', '/stay-in-touch', 'touch']];
-  tabs: [string, string, string][] = [['Home', '/', 'home'], ['Utsavams', '/utsavams', 'cal'], ['Swamy', '/swamy', 'swamy'], ['Prayers', '/prayers/today', 'pray']];
+  /** [path, key]: the label is nav.<key> in i18n. */
+  nav: [string, string][] = [['/', 'home'], ['/swamy', 'swamy'], ['/utsavams', 'cal'], ['/prayers/today', 'pray'], ['/samashrayanam', 'sam'], ['/thirumaligais', 'homes'], ['/stay-in-touch', 'touch']];
+  tabs: [string, string][] = [['/', 'home'], ['/utsavams', 'cal'], ['/swamy', 'swamy'], ['/prayers/today', 'pray']];
   days: [DayType, string][] = [['norm', 'A normal day'], ['star', 'A thirunakshatram'], ['big', 'A great day']];
 
   cur = computed(() => CUR[this.site.page()] || this.site.page());
   tab = computed(() => TABMAP[this.site.page()]);
-  title = computed(() => TITLES[this.site.page()] || TITLES['notfound']);
+  title = computed(() => {
+    const t = this.titles() as Record<string, string>, k = this.site.page();
+    return t?.[k] || TITLES[k] || t?.['notfound'] || TITLES['notfound'];
+  });
+  brand = computed(() => (this.titles() as Record<string, string>)?.['brand'] || 'Sri Mudaliandan Swami Thirumaligai');
 
   private lastPath = '';
 
@@ -55,11 +68,21 @@ export class SiteLayoutComponent {
         });
       }
     });
-    effect(() => document.title = this.site.page() === 'home' ? 'Sri Mudaliandan Swami Thirumaligai' : this.title() + ' · Sri Mudaliandan Swami Thirumaligai');
+    effect(() => document.title = this.site.page() === 'home' ? this.brand() : this.title() + ' · ' + this.brand());
+    // First visit: offer Tamil once (D4). The site stays English until the visitor chooses.
+    afterNextRender(() => {
+      if (!localStorage.getItem(ASKED) && this.language.lang() === 'en') this.notice()?.nativeElement.showModal();
+    });
   }
 
   lang(l: 'ta' | 'en') {
-    if (l === 'ta') this.site.say('The Tamil pages are coming soon');
+    this.language.setLang(l);
+    localStorage.setItem(ASKED, '1');
+  }
+  /** The first-visit sheet's answer; closing it any other way (Esc) counts as Keep English. */
+  answer(l: 'ta' | 'en') {
+    this.lang(l);
+    this.notice()?.nativeElement.close();
   }
 
   toggleMenu() {

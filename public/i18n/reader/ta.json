@@ -1,0 +1,16 @@
+{
+  "lib_h": "நம் திருமாளிகைத் தனியன்கள்",
+  "lib_p": "பொதுத் தனியன்கள்",
+  "lib_v": "வாழித் திருநாமம்",
+  "count": "{{i}} / {{n}}",
+  "textSize": "எழுத்து அளவு",
+  "textSizeSuffix": "எழுத்து அளவு",
+  "namePlaceholder": "‹ஆசார்யர் {{no}} திருநாமம்›",
+  "acharya": "ஆசார்யர் {{no}}",
+  "prayerText": "ஸ்தோத்ர பாடம்",
+  "missing": "[TA] This thaniyan is not with us yet. If you have it, please share it with the Thirumaligai.",
+  "play": "ஒலிப்பதிவைக் கேட்க",
+  "pause": "ஒலிப்பதிவை நிறுத்த",
+  "recording": "‹ஒலிப்பதிவு›",
+  "playing": "[TA] Playing. The real recordings come from you"
+}

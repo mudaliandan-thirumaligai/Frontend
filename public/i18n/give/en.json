@@ -1,0 +1,9 @@
+{
+  "accounts": "Accounts",
+  "copy": "Copy",
+  "title": "Give · Sambhavanai",
+  "receipts": "Receipts and questions",
+  "call": "Call {{number}}",
+  "upi": "Scan to pay by UPI. The QR code is coming.",
+  "copied": "{{label}} copied"
+}

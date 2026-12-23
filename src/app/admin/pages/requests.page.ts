@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, input, linkedSignal, signal, untracked } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { SiteService } from '../../site/site.service';
@@ -6,6 +7,7 @@ import { PagerComponent } from '../../site/ui/pager.component';
 import { AdminUi } from '../admin-ui.service';
 import { AdminApi } from '../data/admin-api';
 import { AdminData, Res } from '../data/admin-data';
+import { AdminText } from '../data/admin-text';
 import { dayOf, fmt } from '../data/dates';
 import { Paged, Person, RequestKind } from '../data/types';
 import { AdIconComponent } from '../ui/ad-icon.component';
@@ -13,10 +15,10 @@ import { StateComponent } from '../ui/state.component';
 import { KINDS, RequestRowComponent, requestWhen, requestsChanged } from './request-row.component';
 
 const TIP: Record<RequestKind, string> = {
-  samashrayanam: 'Call them about the date and place, then mark it done.',
-  group: 'Add this number to the WhatsApp group, then mark it done.',
-  message: 'Reply by phone or WhatsApp, then mark it done.',
-  other: 'Reply to them, then mark it done.',
+  samashrayanam: 'requests.tipSamashrayanam',
+  group: 'requests.tipGroup',
+  message: 'requests.tipMessage',
+  other: 'requests.tipOther',
 };
 /** Digits with the country code, for tel: and wa.me. A plain 10-digit number is Indian. */
 const intl = (s = '') => { const d = s.replace(/\D/g, '').replace(/^0+/, ''); return d.length === 10 ? '91' + d : d; };
@@ -24,13 +26,13 @@ const intl = (s = '') => { const d = s.replace(/\D/g, '').replace(/^0+/, ''); re
 /** What people asked for: list and details side by side on a computer, one after the other on a phone. req() in docs/prototypes/admin.html. */
 @Component({
   selector: 'ad-requests',
-  imports: [NgTemplateOutlet, RouterLink, PagerComponent, AdIconComponent, StateComponent, RequestRowComponent],
+  imports: [NgTemplateOutlet, RouterLink, PagerComponent, AdIconComponent, StateComponent, RequestRowComponent, TranslocoPipe],
   host: { style: 'display:contents' },
   template: `
     <ng-template #listing>
-      <div class="seg" role="group" aria-label="Which requests" style="display:grid">
-        <button type="button" style="min-height:44px" [attr.aria-pressed]="!done()" (click)="show(false)">Waiting{{ total() === undefined ? '' : ' (' + total() + ')' }}</button>
-        <button type="button" style="min-height:44px" [attr.aria-pressed]="done()" (click)="show(true)">Done</button>
+      <div class="seg" role="group" [attr.aria-label]="('admin.requests.which' | transloco)" style="display:grid">
+        <button type="button" style="min-height:44px" [attr.aria-pressed]="!done()" (click)="show(false)">{{ (total() === undefined ? 'admin.requests.waiting' : 'admin.requests.waitingN') | transloco:{ n: total() } }}</button>
+        <button type="button" style="min-height:44px" [attr.aria-pressed]="done()" (click)="show(true)">{{ 'admin.requests.done' | transloco }}</button>
       </div>
       <ad-state [of]="list()">
         <div class="col" style="gap:8px;flex:none">
@@ -38,7 +40,7 @@ const intl = (s = '') => { const d = s.replace(/\D/g, '').replace(/^0+/, ''); re
             @if (ui.desktop()) { <button class="ev" type="button" [class.sel]="r()?._id === x._id" [attr.aria-pressed]="r()?._id === x._id" (click)="sel.set(x._id)"><ad-request-row [r]="x" /></button> }
             @else { <a class="ev" [routerLink]="['/admin/requests', x._id]" [queryParams]="place()"><ad-request-row [r]="x" /></a> }
           } @empty {
-            <div class="card">@if (done()) { <b>Nothing here yet.</b><p class="sub">Requests marked as done show here.</p> } @else { <b>All requests are done.</b><p class="sub">New ones will show here.</p> }</div>
+            <div class="card">@if (done()) { <b>{{ 'admin.requests.nothingYet' | transloco }}</b><p class="sub">{{ 'admin.requests.doneShowHere' | transloco }}</p> } @else { <b>{{ 'admin.home.allDone' | transloco }}</b><p class="sub">{{ 'admin.home.newHere' | transloco }}</p> }</div>
           }
         </div>
         <nm-pager [total]="list().value()?.total ?? 0" [per]="per()" [page]="page()" />
@@ -47,21 +49,21 @@ const intl = (s = '') => { const d = s.replace(/\D/g, '').replace(/^0+/, ''); re
     <ng-template #detail>
       @if (r(); as r) {
         <div class="card col" style="flex:none">
-          <div class="row sp"><span [class]="'tag ' + KINDS[r.kind ?? 'other'][1]">{{ KINDS[r.kind ?? 'other'][0] }}</span><span class="stepn">{{ when(r) }}{{ r.status === 'done' && r.doneBy ? ' by ' + r.doneBy : '' }}</span></div>
+          <div class="row sp"><span [class]="'tag ' + KINDS[r.kind ?? 'other'][1]">{{ 'admin.' + KINDS[r.kind ?? 'other'][0] | transloco }}</span><span class="stepn">{{ when(r, t) }}@if (r.status === 'done' && r.doneBy) {{{ 'admin.requests.by' | transloco:{ name: r.doneBy } }}}</span></div>
           <h2 id="ad-req" tabindex="-1" style="font-size:26px;overflow-wrap:anywhere">{{ r.name }}</h2>
           @if (words(r); as q) { <p class="serif" style="font-size:19px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere">{{ q }}</p> }
           <dl class="kv" style="background:var(--s1);overflow-wrap:anywhere">
-            @for (d of facts(r); track d[0]) { <div style="font-size:15px"><dt>{{ d[0] }}</dt><dd style="min-width:0">{{ d[1] }}</dd></div> }
+            @for (d of facts(r); track d[0]) { <div style="font-size:15px"><dt>{{ 'admin.' + d[0] | transloco }}</dt><dd style="min-width:0">{{ d[1] }}</dd></div> }
           </dl>
           <div class="g2">
-            @if (intl(r.mobile); as n) { <a class="btn sec" [href]="'tel:+' + n"><ad-icon name="phone" />Call</a> }
-            @if (intl(r.whatsappNumber || r.mobile); as n) { <a class="btn sec" [href]="'https://wa.me/' + n" target="_blank" rel="noopener"><ad-icon name="chat" />WhatsApp</a> }
+            @if (intl(r.mobile); as n) { <a class="btn sec" [href]="'tel:+' + n"><ad-icon name="phone" />{{ 'admin.common.call' | transloco }}</a> }
+            @if (intl(r.whatsappNumber || r.mobile); as n) { <a class="btn sec" [href]="'https://wa.me/' + n" target="_blank" rel="noopener"><ad-icon name="chat" />{{ 'admin.common.whatsapp' | transloco }}</a> }
           </div>
           <!-- detail > 1: the second tap of a double tap must not land on the next request -->
-          @if (r.status === 'done') { <button class="btn sec" type="button" [disabled]="busy()" (click)="$event.detail < 2 && mark(r, 'open')">{{ busy() ? 'Saving…' : 'Put back to waiting' }}</button> }
+          @if (r.status === 'done') { <button class="btn sec" type="button" [disabled]="busy()" (click)="$event.detail < 2 && mark(r, 'open')">{{ (busy() ? 'admin.common.saving' : 'admin.requests.putBack') | transloco }}</button> }
           @else {
-            <p class="sub">{{ TIP[r.kind ?? 'other'] }}</p>
-            <button class="btn pri big" type="button" [disabled]="busy()" (click)="$event.detail < 2 && mark(r, 'done')">@if (busy()) { Saving… } @else { <ad-icon name="ok" />Mark as done }</button>
+            <p class="sub">{{ 'admin.' + TIP[r.kind ?? 'other'] | transloco }}</p>
+            <button class="btn pri big" type="button" [disabled]="busy()" (click)="$event.detail < 2 && mark(r, 'done')">@if (busy()) { {{ 'admin.common.saving' | transloco }} } @else { <ad-icon name="ok" />{{ 'admin.requests.markDone' | transloco }} }</button>
           }
         </div>
       } @else if (one(); as o) { <ad-state [of]="o" /> }
@@ -78,6 +80,7 @@ export class RequestsPage {
   private api = inject(AdminApi);
   private router = inject(Router);
   private site = inject(SiteService);
+  t = inject(AdminText).t;
   KINDS = KINDS;
   TIP = TIP;
   intl = intl;
@@ -113,7 +116,7 @@ export class RequestsPage {
     return new Res(() => this.api.get<Person>('/contact/' + id));
   });
   r = computed(() => this.listed() ?? this.one()?.value());
-  title = computed(() => { const r = this.r(); return this.ui.desktop() || !this.id() ? 'Requests' : r ? KINDS[r.kind ?? 'other'][0] : 'Request'; });
+  title = computed(() => { const r = this.r(); return this.t(this.ui.desktop() || !this.id() ? 'requests.title' : r ? KINDS[r.kind ?? 'other'][0] : 'requests.one'); });
 
   constructor() {
     effect(() => { requestsChanged(); if (!this.ui.desktop() && this.id()) return; const l = this.list(); untracked(() => l.load()); });
@@ -127,7 +130,7 @@ export class RequestsPage {
   /** Their own words, without what the site's forms put in front. */
   words(r: Person) { return (r.query ?? '').replace(/^Message to Swamy:\s*/, '').replace(/^Samashrayanam request( · .*)?$/, '').trim(); }
   facts(r: Person) {
-    return [['Mobile', r.mobile], ['WhatsApp', r.whatsappNumber], ['Town', r.postalAddress], ['Email', r.email], ['Asked on', fmt(dayOf(r.createdAt))]].filter(d => d[1]);
+    return [['common.mobile', r.mobile], ['common.whatsapp', r.whatsappNumber], ['requests.town', r.postalAddress], ['common.email', r.email], ['requests.askedOn', fmt(dayOf(r.createdAt))]].filter(d => d[1]);
   }
 
   async mark(r: Person, status: 'open' | 'done') {
@@ -136,7 +139,7 @@ export class RequestsPage {
     const ok = await this.save(r, status);
     this.busy.set(false);
     if (!ok) return;
-    this.ui.say(r.name + (status === 'done' ? ': marked as done' : ' is waiting again'), status === 'done' ? () => this.undo(r) : undefined);
+    this.ui.say(this.t(status === 'done' ? 'requests.markedDone' : 'requests.waitingAgain', { name: r.name }), status === 'done' ? () => this.undo(r) : undefined);
     if (this.id()) {
       // Unless they have gone elsewhere meanwhile
       if (this.router.url.split('?')[0] === '/admin/requests/' + this.id()) this.router.navigate(['/admin/requests'], { queryParams: this.place() });
@@ -146,7 +149,7 @@ export class RequestsPage {
     this.list().value.update(v => v && { ...v, total: v.total - 1, data: v.data.filter(x => x._id !== r._id) });
     setTimeout(() => ((document.getElementById('ad-req') ?? document.querySelector('.nms.ad h1')) as HTMLElement | null)?.focus({ preventScroll: true }));
   }
-  private async undo(r: Person) { if (await this.save(r, 'open')) this.ui.say(r.name + ' is waiting again'); }
+  private async undo(r: Person) { if (await this.save(r, 'open')) this.ui.say(this.t('requests.waitingAgain', { name: r.name })); }
 
   /** Tell the server, then let every list and the number in the menu load again. */
   private async save(r: Person, status: 'open' | 'done') {

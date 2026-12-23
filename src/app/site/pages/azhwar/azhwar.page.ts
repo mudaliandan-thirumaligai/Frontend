@@ -1,36 +1,38 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { SiteService } from '../../site.service';
-import { AZ } from '../../data/content';
+import { ContentService } from '../../data/content.service';
 import { IMG, lines, num } from '../../data/site';
 import { PnavComponent } from '../../ui/pnav.component';
 import { SegTabsComponent } from '../../ui/seg-tabs.component';
 import { VerseComponent } from '../../ui/verse.component';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 /** azhwar() in docs/prototypes/review.html. /azhwars/:az?tab=0..2 */
 @Component({
   selector: 'nm-azhwar-page',
-  imports: [NgTemplateOutlet, PnavComponent, SegTabsComponent, VerseComponent],
+  imports: [NgTemplateOutlet, PnavComponent, SegTabsComponent, VerseComponent, TranslocoPipe],
+  providers: [provideTranslocoScope('azhwar')],
   host: { style: 'display:contents' },
   template: `
-    <ng-template #about><div class="card" style="display:flex;gap:12px;align-items:center"><span class="thumb" [style.width.px]="site.desktop() ? 140 : 88" [style.height.px]="site.desktop() ? 170 : 108"><img [src]="IMG + 'lin/az-' + a()[2] + '.jpg'" [alt]="a()[0]"></span><dl class="kv" style="flex:1;border:0;padding:0"><div><dt>Born in</dt><dd>{{ a()[3] }}</dd></div><div><dt>Star</dt><dd>{{ a()[4] }}</dd></div><div><dt>Amsam</dt><dd>{{ a()[5] }}</dd></div></dl></div></ng-template>
-    <ng-template #story><div class="card"><h2 style="font-size:18px">His story</h2><p class="sub">{{ a()[6] }}</p><p class="sub" style="margin-top:6px">The full story from today's site goes here.</p></div></ng-template>
-    <ng-template #th><nm-verse [lines]="lines(a()[7])" meta="Thaniyan" label="Thaniyan text" /></ng-template>
-    <div><h1 class="h1" tabindex="-1">{{ a()[0] }}</h1><p class="serif" lang="ta" style="color:var(--deep);font-size:17px">{{ a()[1] }}</p></div>
+    <ng-template #about><div class="card" style="display:flex;gap:12px;align-items:center"><span class="thumb" [style.width.px]="site.desktop() ? 140 : 88" [style.height.px]="site.desktop() ? 170 : 108"><img [src]="IMG + 'lin/az-' + a().key + '.jpg'" [alt]="a().name"></span><dl class="kv" style="flex:1;border:0;padding:0"><div><dt>{{ 'azhwar.bornIn' | transloco }}</dt><dd>{{ a().place }}</dd></div><div><dt>{{ 'azhwar.star' | transloco }}</dt><dd>{{ a().star }}</dd></div><div><dt>{{ 'azhwar.amsam' | transloco }}</dt><dd>{{ a().amsam }}</dd></div></dl></div></ng-template>
+    <ng-template #story><div class="card"><h2 style="font-size:18px">{{ 'azhwar.story' | transloco }}</h2><p class="sub">{{ a().about }}</p><p class="sub" style="margin-top:6px">{{ 'azhwar.fullStory' | transloco }}</p></div></ng-template>
+    <ng-template #th><nm-verse [lines]="lines(a().thaniyan)" [meta]="'azhwar.thaniyan' | transloco" [label]="'azhwar.thaniyanText' | transloco" /></ng-template>
+    <div><h1 class="h1" tabindex="-1">{{ a().name }}</h1><p class="serif" lang="ta" style="color:var(--deep);font-size:17px">{{ a().tamilName }}</p></div>
     @if (site.desktop()) {
       <div class="cols"><div style="display:flex;flex-direction:column;gap:10px;min-height:0"><ng-container *ngTemplateOutlet="about" /><ng-container *ngTemplateOutlet="story" /></div><div style="display:flex;flex-direction:column;gap:10px;min-height:0"><ng-container *ngTemplateOutlet="th" /></div></div>
     } @else {
-      <nm-tabs [names]="['About', 'His story', 'Thaniyan']" [sel]="tab()" /><ng-container *ngTemplateOutlet="[about, story, th][tab()] || about" />
+      <nm-tabs [names]="[('azhwar.about' | transloco), ('azhwar.story' | transloco), ('azhwar.thaniyan' | transloco)]" [sel]="tab()" /><ng-container *ngTemplateOutlet="[about, story, th][tab()] || about" />
     }
-    <nm-pnav base="/azhwars/" [i]="i()" [n]="AZ.length" [q]="{ tab: tab() || null }" />`,
+    <nm-pnav base="/azhwars/" [i]="i()" [n]="c.az().length" [q]="{ tab: tab() || null }" />`,
 })
 export class AzhwarPage {
   site = inject(SiteService);
   az = input(0, { transform: num });
   tab = input(0, { transform: num });
-  AZ = AZ;
+  c = inject(ContentService);
   IMG = IMG;
   lines = lines;
-  i = computed(() => Math.max(0, Math.min(this.az(), AZ.length - 1)));
-  a = computed(() => AZ[this.i()]);
+  i = computed(() => Math.max(0, Math.min(this.az(), this.c.az().length - 1)));
+  a = computed(() => this.c.az()[this.i()]);
 }

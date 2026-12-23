@@ -7,6 +7,16 @@
 .nms.ad .tabs .badge{position:absolute;top:4px;left:calc(50% + 8px)}
 .nms.ad .dnav a{gap:7px}
 .nms.ad .dnav .see{border:1.5px solid #ffffff90;margin-left:8px}
+.nms.ad .dh .lang{margin-left:auto}
+/* Tamil words are longer: the menu takes its own line on a computer, and a phone page with Back leaves out the name */
+.nms.ad[lang=ta] .dh{flex-wrap:wrap;row-gap:6px}
+.nms.ad[lang=ta] .dnav{order:3;width:100%;flex-wrap:wrap}
+.nms.ad.m[lang=ta] .top .ttl{min-width:0;font-size:15px}
+.nms.ad.m[lang=ta] .top button.ib~.ttl{visibility:hidden;overflow:hidden;white-space:nowrap}
+.nms.ad.m[lang=ta] .top a.ib{max-width:76px;text-align:center;line-height:1.2}
+.nms.ad.m[lang=ta] .tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.nms.ad.m[lang=ta] .tabs a{min-width:0;overflow-wrap:anywhere;text-align:center;line-height:1.15}
+.nms.ad.m[lang=ta] .ev .end{flex:0 1 40%}
 .nms.ad .flags{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
 .nms.ad .flag{font-size:15px;font-weight:600;color:var(--kum);background:#fbeceb;border-radius:7px;padding:1px 8px;line-height:1.5;display:inline-block}
 .nms.ad .flag.good{color:var(--green);background:#e9f3ea}
@@ -23,6 +33,11 @@
 .nms.ad .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .nms.ad .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .nms.ad .seg button{min-height:44px}
+/* "This entry is in" picker (multi-language mock-up, section 3) */
+.nms.ad .pick{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1.5px solid var(--deep);border-radius:10px;overflow:hidden;background:#fff}
+.nms.ad .pick button{min-height:48px;padding:2px 10px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:16px;line-height:1.2;color:var(--deep);min-width:0}
+.nms.ad .pick button+button{border-left:1px solid #0b4f6c55}
+.nms.ad .pick [aria-pressed=true]{background:var(--deep);color:#fff;font-weight:600}
 .nms.ad .chips{display:flex;flex-wrap:wrap;gap:6px}
 .nms.ad .chips button{min-height:44px;padding:2px 14px;border-radius:22px;border:1.5px solid #0b253355;background:#fff;font-size:15px;font-weight:500;line-height:1.25}
 .nms.ad .chips [aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}

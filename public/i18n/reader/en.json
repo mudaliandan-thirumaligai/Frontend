@@ -1,0 +1,16 @@
+{
+  "lib_h": "Thaniyans of our house",
+  "lib_p": "Pothu Thaniyans",
+  "lib_v": "Vaazhi Thirunaamam",
+  "count": "{{i}} of {{n}}",
+  "textSize": "Text size",
+  "textSizeSuffix": "text size",
+  "namePlaceholder": "‹name of Acharya {{no}}›",
+  "acharya": "Acharya {{no}}",
+  "prayerText": "Prayer text",
+  "missing": "This thaniyan is not with us yet. If you have it, please share it with the Thirumaligai.",
+  "play": "Play recording",
+  "pause": "Pause recording",
+  "recording": "‹recording›",
+  "playing": "Playing. The real recordings come from you"
+}

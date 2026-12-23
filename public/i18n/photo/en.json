@@ -1,0 +1,12 @@
+{
+  "heading": "Photo {{i}} of {{n}}",
+  "old": "Old photos",
+  "photos": "Photos",
+  "count": "{{i}} of {{n}}",
+  "loading": "Loading the photos…",
+  "error": "The photos could not be loaded. Please try again later.",
+  "alt": "Photo {{i}}",
+  "altFrom": "Photo {{i}} from {{name}}",
+  "downloadNote": "The photo downloads to your phone",
+  "download": "Download this photo"
+}

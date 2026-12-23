@@ -3,20 +3,23 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { environment } from '../../environment/environment';
 import { QUIET } from '../../interceptor/network.interceptor';
 import { DayType } from '../site.service';
-import { HA, PT } from './content';
+import { CONTENT_EN } from './content.en';
 import { todayYmd } from './events.store';
+import { LocalizedText, pick } from '../../shared/i18n/localized';
+import { LanguageService } from '../../shared/services/language.service';
 
 interface Name { en: string; ta: string }
 /** An Acharya of our house by his number in HA, or one of the guru parampara by his name in PT. */
-interface Acharya { list: 'house' | 'pothu'; id: string; name: string }
+interface Acharya { list: 'house' | 'pothu'; id: string; name: LocalizedText }
 /** The part of GET /today the site uses. */
 interface Today { date: string; kind: DayType; tamil: { month: Name; day: number; star: Name }; thirunakshatrams: Acharya[] }
 
 /** An Acharya whose thirunakshatram it is, with the pages about him. */
-export interface Star { name: string; house: boolean; thaniyan: string; about?: string }
+export interface Star { name: LocalizedText; house: boolean; thaniyan: string; about?: string }
 
 function toStar(a: Acharya): Star {
-  const house = a.list === 'house', i = house ? HA.findIndex(x => x[0] === a.id) : PT.findIndex(x => x[0] === a.id);
+  // Matched on the English list: the ids are English. HA is HT oldest first.
+  const house = a.list === 'house', i = house ? CONTENT_EN.HT.slice().reverse().findIndex(x => x.no === a.id) : CONTENT_EN.PT.findIndex(x => x.name === a.id);
   return { name: a.name, house, thaniyan: i < 0 ? '/prayers' : `/prayers/${house ? 'h' : 'p'}/${i}`, about: house && i >= 0 ? '/acharyas-of-our-house/' + i : undefined };
 }
 
@@ -29,9 +32,10 @@ function readSaved(): Today | null {
 @Injectable({ providedIn: 'root' })
 export class TodayStore {
   private info = signal(readSaved());
+  private lang = inject(LanguageService).lang;
   readonly kind = computed<DayType>(() => this.info()?.kind ?? 'norm');
   /** "Margazhi 7 · Rohini" */
-  readonly tamil = computed(() => { const t = this.info()?.tamil; return t ? `${t.month.en} ${t.day} · ${t.star.en}` : ''; });
+  readonly tamil = computed(() => { const t = this.info()?.tamil; return t ? `${pick(t.month, this.lang()).text} ${t.day} · ${pick(t.star, this.lang()).text}` : ''; });
   readonly stars = computed(() => (this.info()?.thirunakshatrams ?? []).map(toStar));
 
   constructor() {

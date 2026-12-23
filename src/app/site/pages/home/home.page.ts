@@ -3,74 +3,90 @@ import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SiteService } from '../../site.service';
-import { DAILY, TH } from '../../data/content';
+import { DAILY } from '../../data/content';
+import { ContentService } from '../../data/content.service';
 import { EventsStore, todayYmd } from '../../data/events.store';
 import { ScheduleStore } from '../../data/schedule.store';
 import { IMG, MUD_PT, MUD_VT } from '../../data/site';
 import { TodayStore } from '../../data/today.store';
 import { EvRowComponent } from '../../ui/ev-row.component';
 import { IconComponent } from '../../ui/icon.component';
+import { LocalizedPipe, LocalizedText, pick } from '../../../shared/i18n/localized';
+import { LanguageService } from '../../../shared/services/language.service';
+import { LangTagComponent } from '../../ui/lang-tag.component';
+import { TranslocoPipe, provideTranslocoScope, TranslocoService, translateObjectSignal } from '@jsverse/transloco';
 
 /** home() in docs/prototypes/review.html. */
 @Component({
   selector: 'nm-home-page',
-  imports: [RouterLink, NgTemplateOutlet, EvRowComponent, IconComponent],
+  imports: [RouterLink, NgTemplateOutlet, EvRowComponent, IconComponent, LocalizedPipe, LangTagComponent, TranslocoPipe],
   host: { style: 'display:contents' },
+  providers: [provideTranslocoScope('home')],
   template: `
-    <ng-template #swamy><a class="who" routerLink="/swamy" [queryParams]="{ tab: 1 }"><img [src]="IMG + 'aachariyan.jpg'" alt=""><span><span class="n"><span class="ph">‹Swamy's name›</span></span><span class="s" style="display:block">Our Acharya · <span class="ph">‹his place in the line›</span></span></span></a></ng-template>
-    <ng-template #ribbon><a class="ribbon wn" routerLink="/whats-new"><nm-icon name="news" /><span class="wt"><b>What's new</b><span>1000th year, latest photos</span></span><span class="go">See →</span></a></ng-template>
+    <ng-template #swamy><a class="who" routerLink="/swamy" [queryParams]="{ tab: 1 }"><img [src]="IMG + 'aachariyan.jpg'" alt=""><span><span class="n"><span class="ph">{{ 'home.swamyName' | transloco }}</span></span><span class="s" style="display:block">{{ 'home.ourAcharya' | transloco }} · <span class="ph">{{ 'home.placeInLine' | transloco }}</span></span></span></a></ng-template>
+    <ng-template #ribbon><a class="ribbon wn" routerLink="/whats-new"><nm-icon name="news" /><span class="wt"><b>{{ 'home.whatsNew' | transloco }}</b><span>{{ 'home.ribbonText' | transloco }}</span></span><span class="go">{{ 'home.see' | transloco }} →</span></a></ng-template>
+    <ng-template #learn><div class="today"><div class="eyebrow"><span class="tag t-t">{{ 'home.learnBefore' | transloco }}</span></div><h2>{{ 'home.hisThaniyanVaazhi' | transloco }}</h2><div class="row"><a class="btn pri" [routerLink]="'/prayers/p/' + MUD_PT">{{ 'home.thaniyan' | transloco }}</a><a class="btn sec" [routerLink]="'/prayers/v/' + MUD_VT">{{ 'home.vaazhi' | transloco }}</a></div></div></ng-template>
     <ng-template #today>
       @switch (day()) {
         @case ('star') {
           @if (event(); as e) {
-            <div class="today hi"><div class="eyebrow"><span class="tag t-t">Thirunakshatram today</span><span>{{ e.dy }} {{ e.dd }} {{ e.mon }}</span></div><h2>{{ e.name }}</h2><p class="sub" style="margin-bottom:8px">{{ e.place }}</p><div class="row">@if (step(e.th); as s) {<a class="btn kum" routerLink="/prayers/today" [queryParams]="{ step: s === 1 ? null : s - 1 }">Recite his thaniyan</a>} @else if (e.th === 'mud') {<a class="btn kum" [routerLink]="'/prayers/p/' + MUD_PT">Recite his thaniyan</a>}<a class="btn sec" [routerLink]="'/utsavams/' + e.id">About the day</a></div></div>
+            <div class="today hi"><div class="eyebrow"><span class="tag t-t">{{ 'home.starToday' | transloco }}</span><span>{{ e.dy }} {{ e.dd }} {{ e.mon }}</span></div><h2 [attr.lang]="pick(e.name, lang()).lang">{{ e.name | localized }}</h2><nm-lang-tag [of]="e.name" /><p class="sub" style="margin-bottom:8px" [attr.lang]="pick(e.place, lang()).lang">{{ e.place | localized }}</p><div class="row">@if (step(e.th); as s) {<a class="btn kum" routerLink="/prayers/today" [queryParams]="{ step: s === 1 ? null : s - 1 }">{{ 'home.reciteHis' | transloco }}</a>} @else if (e.th === 'mud') {<a class="btn kum" [routerLink]="'/prayers/p/' + MUD_PT">{{ 'home.reciteHis' | transloco }}</a>}<a class="btn sec" [routerLink]="'/utsavams/' + e.id">{{ 'home.aboutDay' | transloco }}</a></div></div>
           } @else if (stars()[0]; as a) {
-            <div class="today hi"><div class="eyebrow"><span class="tag t-t">Thirunakshatram today</span><span>{{ dateText }}@if (site.desktop()) { · {{ now.tamil() }}}</span></div><h2>{{ a.name }}</h2><p class="sub" style="margin-bottom:8px">{{ a.house ? 'An Acharya of our house.' : 'One of our guru parampara.' }} @if (stars().length > 1) {Today is also the thirunakshatram of @for (o of stars().slice(1); track o.name) {<a class="link" style="display:inline" [routerLink]="o.thaniyan">{{ o.name }}</a>{{ $last ? '.' : $index === stars().length - 3 ? ' and ' : ', ' }}}} @else {Recite the thaniyan today.}</p><div class="row"><a class="btn kum" [routerLink]="a.thaniyan">Recite the thaniyan</a>@if (a.about) {<a class="btn sec" [routerLink]="a.about">Who was he?</a>}</div></div>
+            <div class="today hi"><div class="eyebrow"><span class="tag t-t">{{ 'home.starToday' | transloco }}</span><span>{{ dateText }}@if (site.desktop()) { · {{ now.tamil() }}}</span></div><h2 [attr.lang]="pick(a.name, lang()).lang">{{ a.name | localized }}</h2><nm-lang-tag [of]="a.name" /><p class="sub" style="margin-bottom:8px">{{ (a.house ? 'home.houseAcharya' : 'home.guruParampara') | transloco }} @if (stars().length > 1) {{{ 'home.alsoBefore' | transloco }} @for (o of stars().slice(1); track o.name) {<a class="link" style="display:inline" [routerLink]="o.thaniyan" [attr.lang]="pick(o.name, lang()).lang">{{ o.name | localized }}</a>{{ $last ? ('home.alsoAfter' | transloco) : $index === stars().length - 3 ? ('home.and' | transloco) : ', ' }}}} @else {{{ 'home.reciteToday' | transloco }}}</p><div class="row"><a class="btn kum" [routerLink]="a.thaniyan">{{ 'home.reciteThe' | transloco }}</a>@if (a.about) {<a class="btn sec" [routerLink]="a.about">{{ 'home.whoWasHe' | transloco }}</a>}</div></div>
           } @else {
-            <div class="today hi"><div class="eyebrow"><span class="tag t-t">Thirunakshatram today</span><span>Sat 2 Jan · {{ star.s }}</span></div><h2>{{ star.n }}</h2><p class="sub" style="margin-bottom:8px">An Acharya of our house. Recite his thaniyan today.</p><div class="row"><a class="btn kum" routerLink="/prayers/today" [queryParams]="{ step: starStep || null }">Recite his thaniyan</a><a class="btn sec" routerLink="/swamy" [queryParams]="{ tab: 2 }">Who was he?</a></div></div>
+            <div class="today hi"><div class="eyebrow"><span class="tag t-t">{{ 'home.starToday' | transloco }}</span><span>Sat 2 Jan · {{ star().star }}</span></div><h2>{{ star().name }}</h2><p class="sub" style="margin-bottom:8px">{{ 'home.sampleStarText' | transloco }}</p><div class="row"><a class="btn kum" routerLink="/prayers/today" [queryParams]="{ step: starStep || null }">{{ 'home.reciteHis' | transloco }}</a><a class="btn sec" routerLink="/swamy" [queryParams]="{ tab: 2 }">{{ 'home.whoWasHe' | transloco }}</a></div></div>
           }
         }
         @case ('big') {
           @if (event(); as e) {
-            <div class="dark"><div class="eyebrow"><span>Today</span><span>{{ e.dy }} {{ e.dd }} {{ e.mon }}</span></div><h2>{{ e.name }}</h2><p>{{ e.place }}</p><div class="row" style="margin-top:8px"><a class="btn wht" [routerLink]="'/utsavams/' + e.id">Agenda, invitation</a></div></div>
+            <div class="dark"><div class="eyebrow"><span>{{ 'home.today' | transloco }}</span><span>{{ e.dy }} {{ e.dd }} {{ e.mon }}</span></div><h2 [attr.lang]="pick(e.name, lang()).lang">{{ e.name | localized }}</h2><nm-lang-tag [of]="e.name" /><p [attr.lang]="pick(e.place, lang()).lang">{{ e.place | localized }}</p><div class="row" style="margin-top:8px"><a class="btn wht" [routerLink]="'/utsavams/' + e.id">{{ 'home.agendaInvitation' | transloco }}</a></div></div>
           } @else {
-          <div class="dark"><div class="eyebrow"><span>Chithirai Punarpusam 2027</span><span>1000th year</span></div><h2>Mudaliandan's 1000th Thirunakshatram</h2><p><span class="ph">‹date›</span> · Singaperumal Koil · <span class="ph">‹time›</span></p><div class="row" style="margin-top:8px"><a class="btn wht" routerLink="/1000-years">The 1000 years</a><button class="btn out" (click)="site.say('The agenda and invitation appear here once they are ready')">Agenda, invitation</button></div></div>
-          <div class="today"><div class="eyebrow"><span class="tag t-t">Learn before you go</span></div><h2>His thaniyan and Vaazhi Thirunaamam</h2><div class="row"><a class="btn pri" [routerLink]="'/prayers/p/' + MUD_PT">Thaniyan</a><a class="btn sec" [routerLink]="'/prayers/v/' + MUD_VT">Vaazhi Thirunaamam</a></div></div>
+          <div class="dark"><div class="eyebrow"><span>{{ 'home.chithirai2027' | transloco }}</span><span>{{ 'home.year1000th' | transloco }}</span></div><h2>{{ 'home.mud1000th' | transloco }}</h2><p><span class="ph">{{ 'home.date' | transloco }}</span> · {{ 'home.koil' | transloco }} · <span class="ph">{{ 'home.time' | transloco }}</span></p><div class="row" style="margin-top:8px"><a class="btn wht" routerLink="/1000-years">{{ 'home.the1000Years' | transloco }}</a><button class="btn out" (click)="agendaSoon()">{{ 'home.agendaInvitation' | transloco }}</button></div></div>
+          @if (!taD()) {<ng-container [ngTemplateOutlet]="learn" />}
           }
         }
         @default {
-          <div class="today"><div class="eyebrow"><span>{{ dateText }}@if (now.tamil(); as t) { · {{ t }}}</span><span>About 3 min</span></div><h2>Today's prayers</h2>@if (stars().length) {<p class="sub" style="margin-bottom:8px">Thirunakshatram today: @for (a of stars(); track a.name) {<a class="link" style="display:inline" [routerLink]="a.thaniyan">{{ a.name }}</a>{{ $last ? '' : ', ' }}}</p>}<div class="row"><a class="btn pri" routerLink="/prayers/today">Recite now</a><a class="btn sec" routerLink="/prayers/today" [queryParams]="{ play: 1 }">Listen</a></div></div>
+          <div class="today"><div class="eyebrow"><span>{{ dateText }}@if (now.tamil(); as t) { · {{ t }}}</span><span>{{ 'home.about3Min' | transloco }}</span></div><h2>{{ 'home.todaysPrayers' | transloco }}</h2>@if (stars().length) {<p class="sub" style="margin-bottom:8px">{{ 'home.starToday' | transloco }}: @for (a of stars(); track a.name) {<a class="link" style="display:inline" [routerLink]="a.thaniyan" [attr.lang]="pick(a.name, lang()).lang">{{ a.name | localized }}</a>{{ $last ? '' : ', ' }}}</p>}<div class="row"><a class="btn pri" routerLink="/prayers/today">{{ 'home.reciteNow' | transloco }}</a><a class="btn sec" routerLink="/prayers/today" [queryParams]="{ play: 1 }">{{ 'home.listen' | transloco }}</a></div></div>
         }
       }
     </ng-template>
     <ng-template #doors>
-      <a class="door" routerLink="/utsavams"><span class="t">{{ next().title }}</span><span class="x" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ day() === 'big' ? 'All utsavams this year' : next().x }}</span></a>
-      <a class="door" routerLink="/swamy"><span class="t">Where is Swamy</span><span class="x">@if (day() === 'big') {At the utsavam today} @else { {{ where() }} }</span></a>
-      <a class="door" routerLink="/prayers/today"><span class="t">Prayers</span><span class="x">Thaniyans, Vaazhi Thirunaamam</span></a>
-      <a class="door" routerLink="/samashrayanam"><span class="t">Samashrayanam</span><span class="x">What it is, and how to ask</span></a>
-      @if (day() !== 'big') {
-        <a class="door" routerLink="/photos"><span class="t">Photos and videos</span><span class="x">December 2026 · <span class="ph">‹n›</span> photos</span></a>
-        <a class="door" routerLink="/stay-in-touch"><span class="t">Stay in touch</span><span class="x">Join the group, write to Swamy</span></a>
+      <a class="door" routerLink="/utsavams"><span class="t">{{ next().title }}</span><span class="x" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ day() === 'big' ? ('home.allThisYear' | transloco) : next().x }}</span>@if (day() !== 'big') {<nm-lang-tag [of]="next().of" />}</a>
+      <a class="door" routerLink="/swamy"><span class="t">{{ 'home.whereIsSwamy' | transloco }}</span><span class="x">@if (day() === 'big') {{{ 'home.atUtsavam' | transloco }}} @else { {{ where().x }} }</span>@if (day() !== 'big') {<nm-lang-tag [of]="where().of" />}</a>
+      <a class="door" routerLink="/prayers/today"><span class="t">{{ 'home.prayers' | transloco }}</span><span class="x">{{ 'home.prayersSub' | transloco }}</span></a>
+      <a class="door" routerLink="/samashrayanam"><span class="t">{{ 'home.samashrayanam' | transloco }}</span><span class="x">{{ 'home.samashrayanamSub' | transloco }}</span></a>
+      @if (day() !== 'big' && (site.desktop() || lang() !== 'ta')) {
+        <a class="door" routerLink="/photos"><span class="t">{{ 'home.photosVideos' | transloco }}</span><span class="x">{{ 'home.december2026' | transloco }} · <span class="ph">‹n›</span> {{ 'home.photosWord' | transloco }}</span></a>
+        <a class="door" routerLink="/stay-in-touch"><span class="t">{{ 'home.stayInTouch' | transloco }}</span><span class="x">{{ 'home.stayInTouchSub' | transloco }}</span></a>
       }
     </ng-template>
-    <ng-template #isNew><a class="new" routerLink="/swamy" [queryParams]="{ tab: 1 }"><span>New here?</span><b>Start with Swamy →</b></a></ng-template>
+    <ng-template #isNew><a class="new" routerLink="/swamy" [queryParams]="{ tab: 1 }"><span>{{ 'home.newHere' | transloco }}</span><b>{{ 'home.startWithSwamy' | transloco }} →</b></a></ng-template>
 
     @if (site.desktop()) {
-      <div class="hgrid"><div style="display:flex;flex-direction:column;gap:14px"><ng-container [ngTemplateOutlet]="swamy" /><ng-container [ngTemplateOutlet]="ribbon" /><ng-container [ngTemplateOutlet]="today" /><ng-container [ngTemplateOutlet]="isNew" /></div><div style="display:flex;flex-direction:column;gap:12px"><h1 class="h1" tabindex="-1">What would you like to do?</h1><div class="doors"><ng-container [ngTemplateOutlet]="doors" /><a class="door" routerLink="/give"><span class="t">Give</span><span class="x">Sambhavanai</span></a><a class="door" routerLink="/thirumaligais"><span class="t">Our Thirumaligais</span><span class="x">Seven, with their stories</span></a><a class="door" routerLink="/1000-years"><span class="t">The 1000 years</span><span class="x">Mudaliandan's year, month by month</span></a></div><h2 style="font-size:20px;margin-top:4px">{{ store.shown().recent ? 'Recent utsavams' : 'Coming up' }}</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">@for (e of coming(); track e.id) {<nm-ev-row [e]="e" />}</div></div></div>
+      <div class="hgrid"><div style="display:flex;flex-direction:column;gap:14px"><ng-container [ngTemplateOutlet]="swamy" /><ng-container [ngTemplateOutlet]="ribbon" /><ng-container [ngTemplateOutlet]="today" />@if (!(taD() && day() === 'big')) {<ng-container [ngTemplateOutlet]="isNew" />}</div><div style="display:flex;flex-direction:column;gap:12px"><h1 class="h1" tabindex="-1">{{ 'home.whatToDo' | transloco }}</h1><div class="doors"><ng-container [ngTemplateOutlet]="doors" /><a class="door" routerLink="/give"><span class="t">{{ 'home.give' | transloco }}</span><span class="x">{{ 'home.sambhavanai' | transloco }}</span></a><a class="door" routerLink="/thirumaligais"><span class="t">{{ 'home.ourThirumaligais' | transloco }}</span><span class="x">{{ 'home.thirumaligaisSub' | transloco }}</span></a><a class="door" routerLink="/1000-years"><span class="t">{{ 'home.the1000Years' | transloco }}</span><span class="x">{{ 'home.yearSub' | transloco }}</span></a></div>@if (taD() && day() === 'big' && !event()) {<ng-container [ngTemplateOutlet]="learn" />} @else {<h2 style="font-size:20px;margin-top:4px">{{ (store.shown().recent ? 'home.recentUtsavams' : 'home.comingUp') | transloco }}</h2><div style="display:grid;gap:12px" [style.grid-template-columns]="'repeat(' + (taD() ? 2 : 3) + ',1fr)'">@for (e of coming(); track e.id) {<nm-ev-row [e]="e" />}</div>}</div></div>
     } @else {
-      <h1 class="vh" tabindex="-1">Home</h1>
+      <h1 class="vh" tabindex="-1">{{ 'home.home' | transloco }}</h1>
       <ng-container [ngTemplateOutlet]="swamy" />
       @if (day() !== 'big') {<ng-container [ngTemplateOutlet]="ribbon" />}
       <ng-container [ngTemplateOutlet]="today" />
       <div class="doors"><ng-container [ngTemplateOutlet]="doors" /></div>
       @if (day() === 'norm') {
-        <div class="row" style="font-size:15px;gap:4px 16px"><a class="link" routerLink="/give">Give</a><a class="link" routerLink="/thirumaligais">Our Thirumaligais</a><a class="link" routerLink="/documents">Documents</a></div>
+        <div class="row" style="font-size:15px;gap:4px 16px"><a class="link" routerLink="/give">{{ 'home.give' | transloco }}</a><a class="link" routerLink="/thirumaligais">{{ 'home.ourThirumaligais' | transloco }}</a><a class="link" routerLink="/documents">{{ 'home.documents' | transloco }}</a></div>
         <ng-container [ngTemplateOutlet]="isNew" />
       }
     }`,
 })
 export class HomePage {
   site = inject(SiteService);
+  lang = inject(LanguageService).lang;
+  pick = pick;
+  private i18n = inject(TranslocoService);
+  private tsKeys = translateObjectSignal('ts');
+  /** A string built here; reading tsKeys() redoes it when the translations load or the language changes. */
+  private t(key: string, params?: Record<string, unknown>): string {
+    return Object.keys(this.tsKeys()).length ? this.i18n.translate<string>('home.ts.' + key, params) : '';
+  }
+  agendaSoon() { this.site.say(this.i18n.translate('home.agendaSoon')); }
   /** ?day= in the address, or the menu's preview: show the sample content of that kind of day. */
   private params = toSignal(inject(ActivatedRoute).queryParamMap);
   private preview = computed(() => !!this.params()?.has('day'));
@@ -93,30 +109,38 @@ export class HomePage {
   IMG = IMG;
   MUD_PT = MUD_PT;
   MUD_VT = MUD_VT;
-  star = TH['24'];
+  c = inject(ContentService);
+  star = computed(() => this.c.th()['24']);
   starStep = DAILY.indexOf('24');
   store = inject(EventsStore);
-  coming = computed(() => this.store.shown().list.slice(0, 3));
+  /**
+   * Tamil text is longer, so Tamil splits Home where it did not fit one screen:
+   * on desktop 2 coming events, not 3, and on a great day the "learn before" card takes their place
+   * (no "New here?" bar); on phones the Photos and Stay in touch doors go (they are in the menu).
+   */
+  taD = computed(() => this.site.desktop() && this.lang() === 'ta');
+  coming = computed(() => this.store.shown().list.slice(0, this.taD() ? 2 : 3));
   /** The Next utsavam door: the next event and how soon, or the latest one when nothing is scheduled. */
-  next = computed(() => {
-    if (this.store.status() === 'loading') return { title: 'Next utsavam', x: 'Loading…' };
-    if (this.store.status() === 'error') return { title: 'Utsavams', x: 'See all utsavams' };
+  next = computed((): { title: string; x: string; of?: LocalizedText } => {
+    if (this.store.status() === 'loading') return { title: this.t('nextUtsavam'), x: this.t('loading') };
+    if (this.store.status() === 'error') return { title: this.t('utsavams'), x: this.t('seeAll') };
     const { recent, list } = this.store.shown();
     const e = list[0];
-    if (!e) return { title: 'Utsavams', x: 'None scheduled yet' };
+    if (!e) return { title: this.t('utsavams'), x: this.t('noneScheduled') };
     const date = `${e.dy} ${e.dd} ${e.mon}`;
-    if (recent) return { title: 'Latest utsavam', x: date + ' · ' + e.name };
+    const name = pick(e.name, this.lang()).text, of = e.name;
+    if (recent) return { title: this.t('latestUtsavam'), x: date + ' · ' + name, of };
     const days = Math.round((Date.parse(e.startYmd!) - Date.parse(todayYmd())) / 864e5);
-    return { title: 'Next utsavam', x: days <= 0 ? 'On now · ' + e.name : date + ' · in ' + days + (days === 1 ? ' day' : ' days') };
+    return { title: this.t('nextUtsavam'), x: days <= 0 ? this.t('onNow', { name }) : this.t(days === 1 ? 'inDay' : 'inDays', { date, n: days }), of: days <= 0 ? of : undefined };
   });
   sched = inject(ScheduleStore);
   /** The Where is Swamy door: where he is now, or his next stop. */
-  where = computed(() => {
-    if (this.sched.status() === 'loading') return 'Loading…';
-    if (this.sched.status() === 'error') return 'See where he is';
+  where = computed((): { x: string; of?: LocalizedText } => {
+    if (this.sched.status() === 'loading') return { x: this.t('loading') };
+    if (this.sched.status() === 'error') return { x: this.t('seeWhere') };
     const now = this.sched.now(), nx = this.sched.next()[0];
-    if (now) return `${now.place} · till ${now.till}`;
-    if (nx) return `Next: ${nx.place} · from ${nx.dd} ${nx.mon}`;
-    return 'No travel listed for today';
+    if (now) return { x: this.t('till', { place: pick(now.place, this.lang()).text, till: now.till }), of: now.place };
+    if (nx) return { x: this.t('nextFrom', { place: pick(nx.place, this.lang()).text, date: `${nx.dd} ${nx.mon}` }), of: nx.place };
+    return { x: this.t('noTravel') };
   });
 }

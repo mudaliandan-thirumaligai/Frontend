@@ -1,0 +1,11 @@
+{
+  "title": "Photos",
+  "count": "{{n}} photos",
+  "photoN": "Photo {{n}}",
+  "downloadNote": "All photos of this month download as one file",
+  "downloadAll": "Download all",
+  "monthUtsavams": "This month's utsavams",
+  "loading": "Loading the photos…",
+  "error": "The photos could not be loaded. Please try again later.",
+  "gone": "This album is not here any more."
+}

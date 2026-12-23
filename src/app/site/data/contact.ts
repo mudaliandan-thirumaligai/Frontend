@@ -24,12 +24,18 @@ export function mobileOf(v: string): string {
   return /^[6-9]\d{9}$/.test(d) ? d : '';
 }
 
+/** Words for the toast; the pages pass Transloco's translate for the root `contact.*` keys. English if none is given. */
+type T = (key: string, params?: Record<string, unknown>) => string;
+const EN: Record<string, string> = { name: 'Please write your name', write: 'Please write your {{what}}', short: 'A {{what}} has 10 digits. This one has {{n}}.', check: 'Please check the {{what}}. It should be 10 digits.', mobile: 'mobile number', whatsapp: 'WhatsApp number' };
+const en: T = (k, p = {}) => EN[k].replace(/\{\{(\w+)\}\}/g, (_, x) => String(p[x]));
+
 /** The first problem with a name and mobile number, in words for the toast, or '' when both are fine. */
-export function problemOf(name: string, mobile: string, what = 'mobile number'): string {
-  if (!name.trim()) return 'Please write your name';
-  if (!mobile.trim()) return `Please write your ${what}`;
+export function problemOf(name: string, mobile: string, kind: 'mobile' | 'whatsapp' = 'mobile', t: T = en): string {
+  const what = t(kind);
+  if (!name.trim()) return t('name');
+  if (!mobile.trim()) return t('write', { what });
   const d = mobile.replace(/\D/g, '');
-  if (!mobileOf(mobile)) return d.length && d.length < 10 ? `A ${what} has 10 digits. This one has ${d.length}.` : `Please check the ${what}. It should be 10 digits.`;
+  if (!mobileOf(mobile)) return d.length && d.length < 10 ? t('short', { what, n: d.length }) : t('check', { what });
   return '';
 }
 

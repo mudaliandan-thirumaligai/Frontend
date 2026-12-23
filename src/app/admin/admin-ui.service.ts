@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { SiteService } from '../site/site.service';
+import { AdminText } from './data/admin-text';
 
 interface Ask { text: string; yes: string; no: string; done: (ok: boolean) => void }
 
@@ -11,15 +12,16 @@ export class AdminUi {
   readonly toast = signal<{ text: string; undo?: () => void } | null>(null);
   readonly live = signal('');
   readonly asking = signal<Ask | null>(null);
-  private t?: ReturnType<typeof setTimeout>;
+  private timer?: ReturnType<typeof setTimeout>;
+  private t = inject(AdminText).t;
 
   /** Show a short message and tell screen readers. It stays longer when it is long, or has an Undo button. */
   say(text: string, undo?: () => void) {
     this.toast.set({ text, undo });
     this.live.set(text);
-    clearTimeout(this.t);
-    this.t = setTimeout(() => this.toast.set(null), undo ? 8000 : Math.max(4000, text.length * 80));
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.toast.set(null), undo ? 8000 : Math.max(4000, text.length * 80));
   }
   /** Ask before something that can't be undone: if (await ui.ask('Delete this video?', 'Delete')) … */
-  ask(text: string, yes: string, no = 'Keep it') { return new Promise<boolean>(done => this.asking.set({ text, yes, no, done })); }
+  ask(text: string, yes: string, no = this.t('common.keepIt')) { return new Promise<boolean>(done => this.asking.set({ text, yes, no, done })); }
 }

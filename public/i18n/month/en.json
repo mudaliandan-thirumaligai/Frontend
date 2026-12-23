@@ -1,0 +1,12 @@
+{
+  "loading": "Loading the utsavams…",
+  "loadError": "The utsavams could not be loaded. Please try again later.",
+  "noUtsavams": "No utsavams this month.",
+  "noPhotos": "No photos for this month yet.",
+  "photoN": "Photo {{n}}",
+  "roundUp": "Round-up",
+  "utsavams": "utsavams",
+  "photos": "photos",
+  "videos": "videos",
+  "allPhotosOf": "All photos of {{month}}"
+}

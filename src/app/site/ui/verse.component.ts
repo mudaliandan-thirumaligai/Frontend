@@ -1,4 +1,5 @@
 import { Component, ElementRef, OnDestroy, computed, effect, input, signal, untracked, viewChild } from '@angular/core';
+import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
 
 /**
  * A verse card that never hides text behind a scroll: when the lines do not fit the card,
@@ -9,13 +10,15 @@ import { Component, ElementRef, OnDestroy, computed, effect, input, signal, untr
  */
 @Component({
   selector: 'nm-verse',
+  imports: [TranslocoPipe],
+  viewProviders: [provideTranslocoScope('ui')],
   host: { style: 'display:contents' },
   template: `
-    <div class="verse vpaged" #box tabindex="0" role="region" [attr.aria-label]="label()" [style.--vs]="vs()">
+    <div class="verse vpaged" #box tabindex="0" role="region" [attr.aria-label]="label() || ('ui.verse' | transloco)" [style.--vs]="vs()">
       <ng-content />
-      @if (meta() || n() > 1) {<div class="m">{{ meta() }}@if (n() > 1) {{{ meta() ? ' · ' : '' }}part {{ p() + 1 }} of {{ n() }}}</div>}
+      @if (meta() || n() > 1) {<div class="m">{{ meta() }}@if (n() > 1) {{{ meta() ? ' · ' : '' }}{{ 'ui.partOf' | transloco: { part: p() + 1, total: n() } }}}</div>}
       <div #shown>@for (l of shownLines(); track $index) {<div>{{ l }}</div>}</div>
-      @if (hasNext()) {<button class="vnext" (click)="next()">Next: part {{ p() + 2 }} of {{ n() }}</button>}
+      @if (hasNext()) {<button class="vnext" (click)="next()">{{ 'ui.nextPart' | transloco: { part: p() + 2, total: n() } }}</button>}
       <div class="vmeasure" #meas aria-hidden="true">@for (l of lines(); track $index) {<div>{{ l }}</div>}</div>
     </div>`,
 })
@@ -23,7 +26,7 @@ export class VerseComponent implements OnDestroy {
   lines = input.required<string[]>();
   meta = input('');
   vs = input('19px');
-  label = input('Verse');
+  label = input('');
 
   private box = viewChild.required<ElementRef<HTMLElement>>('box');
   private shown = viewChild.required<ElementRef<HTMLElement>>('shown');

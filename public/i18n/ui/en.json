@@ -1,0 +1,11 @@
+{
+  "example": "example",
+  "earlier": "Earlier",
+  "more": "More",
+  "pageOf": "Page {{page}} of {{total}}",
+  "previous": "Previous",
+  "next": "Next",
+  "verse": "Verse",
+  "partOf": "part {{part}} of {{total}}",
+  "nextPart": "Next: part {{part}} of {{total}}"
+}

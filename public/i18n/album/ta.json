@@ -1,0 +1,11 @@
+{
+  "title": "படங்கள்",
+  "count": "{{n}} படங்கள்",
+  "photoN": "படம் {{n}}",
+  "downloadNote": "[TA] All photos of this month download as one file",
+  "downloadAll": "அனைத்தையும் பதிவிறக்க",
+  "monthUtsavams": "இம்மாத உத்ஸவங்கள்",
+  "loading": "படங்கள் ஏற்றப்படுகின்றன…",
+  "error": "[TA] The photos could not be loaded. Please try again later.",
+  "gone": "[TA] This album is not here any more."
+}

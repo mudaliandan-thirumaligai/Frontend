@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { environment } from '../../environment/environment';
 import { QUIET } from '../../interceptor/network.interceptor';
+import { AdminText } from './admin-text';
 
 /** A failed request, with a message fit to show as it is. */
 export class ApiError extends Error {
@@ -15,6 +16,7 @@ export class ApiError extends Error {
 export class AdminApi {
   private http = inject(HttpClient);
   private router = inject(Router);
+  private t = inject(AdminText).t;
 
   get<T>(path: string, params: Record<string, string | number> = {}) { return this.call<T>(this.http.get<T>(environment.apiUrl + path, { ...this.quiet(), params })); }
   post<T>(path: string, body: unknown) { return this.call<T>(this.http.post<T>(environment.apiUrl + path, body, this.quiet())); }
@@ -37,12 +39,12 @@ export class AdminApi {
   }
 
   private words(err: HttpErrorResponse): string {
-    if (!err.status) return "Can't reach the server. Please check the internet and try again.";
-    if (err.status === 401) return 'Your sign-in ended. Please sign in again.';
-    if (err.status === 429) return 'Too many tries. Please wait a minute and try again.';
-    if (err.status === 403) return 'This account is not allowed to do that.';
-    if (err.status >= 500 && err.status !== 503) return 'Something went wrong on the server. Please try again.';
+    if (!err.status) return this.t('api.offline');
+    if (err.status === 401) return this.t('api.ended');
+    if (err.status === 429) return this.t('api.tooMany');
+    if (err.status === 403) return this.t('api.forbidden');
+    if (err.status >= 500 && err.status !== 503) return this.t('api.server');
     const m = err.error?.message;
-    return (Array.isArray(m) ? m.join('. ') : m) || 'That did not work. Please try again.';
+    return (Array.isArray(m) ? m.join('. ') : m) || this.t('api.failed');
   }
 }

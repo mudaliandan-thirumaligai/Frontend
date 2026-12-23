@@ -1,0 +1,9 @@
+{
+  "title": "Videos",
+  "intro": "Videos are on YouTube today. Adding them here directly comes later.",
+  "loading": "Loading the videos…",
+  "error": "The videos could not be loaded. Please try again later.",
+  "video": "Video",
+  "on": "On {{site}}",
+  "web": "the web"
+}

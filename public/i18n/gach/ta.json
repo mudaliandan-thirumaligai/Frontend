@@ -1,0 +1,19 @@
+{
+  "lived": "வாழ்ந்த காலம்",
+  "bornIn": "அவதரித்த இடம்",
+  "star": "திருநக்ஷத்திரம்",
+  "houseBegins": "நம் திருமாளிகை இவரிடமிருந்து தொடங்குகிறது",
+  "firstAcharya": "[TA] Acharya 1 of our house. Swamy is from his line.",
+  "houseAcharyas": "நம் திருமாளிகையின் ஆசார்யர்கள்",
+  "story": "அவரது சரிதம்",
+  "aboutPlaceholder": "[TA] ‹a few lines about him›",
+  "fullStory": "[TA] The full story and his writings from today's site go here.",
+  "hisPrayers": "அவரது ஸ்தோத்ரங்கள்",
+  "thaniyan": "அவரது தனியன்",
+  "vaazhi": "அவரது வாழித் திருநாமம்",
+  "noPrayers": "[TA] Not in the prayer pages yet.",
+  "parampara": "குரு பரம்பரை",
+  "count": "{{i}} / {{n}}",
+  "about": "அறிமுகம்",
+  "prayers": "ஸ்தோத்ரங்கள்"
+}

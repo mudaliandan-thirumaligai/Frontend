@@ -3,7 +3,8 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { catchError, forkJoin, of } from 'rxjs';
 import { environment } from '../../environment/environment';
 import { QUIET } from '../../interceptor/network.interceptor';
-import { ymd } from './events.store';
+import { LocalizedText } from '../../shared/i18n/localized';
+import { enText, mapText, ymd } from './events.store';
 
 /** Photos, videos and documents from the backend, the way EventsStore loads events: the last answer is kept on this device and shows at once. */
 
@@ -18,12 +19,12 @@ function save(key: string, list: unknown[]) {
 }
 
 /** A photo as GET /gallery returns it. */
-interface ApiPhoto { url: string; utsavamName: string; year?: number; location?: string; eventId?: string | { _id: string } | null }
+interface ApiPhoto { url: string; utsavamName: LocalizedText; year?: number; location?: LocalizedText; eventId?: string | { _id: string } | null }
 /** The part of GET /events the albums need. */
-interface ApiEventRef { _id: string; name: string; startDate: string }
+interface ApiEventRef { _id: string; name: LocalizedText; startDate: string }
 
 /** One album: the photos of one event, or (not linked to an event) of one utsavam name and year. month is 'YYYY-MM' for linked ones. */
-export interface Album { name: string; year: number | null; month?: string; images: string[]; sort: number }
+export interface Album { name: LocalizedText; year: number | null; month?: string; images: string[]; sort: number }
 
 /** Small Cloudinary copy for the grids (as the admin gallery does); falls back to the original URL. */
 export const thumb = (url: string) => (url.includes('/upload/') ? url.replace('/upload/', '/upload/w_400,h_400,c_fill,q_auto,f_auto/') : url);
@@ -36,12 +37,12 @@ function toAlbums(photos: ApiPhoto[], events: ApiEventRef[] | null): Album[] {
     const id = !p.eventId ? null : typeof p.eventId === 'string' ? p.eventId : p.eventId._id;
     const ev = id ? byId.get(id) : undefined;
     const linked = !!id && (ev !== undefined || events === null);
-    const key = linked ? 'event:' + id : `name:${p.utsavamName}|${Number(p.year) || ''}`;
+    const key = linked ? 'event:' + id : `name:${enText(p.utsavamName)}|${Number(p.year) || ''}`;
     let a = map.get(key);
     if (!a) {
       const start = ev ? new Date(ev.startDate) : null;
       const ok = !!start && !isNaN(+start);
-      a = { name: (ev?.name ?? p.utsavamName).trim(), year: ok ? +ymd(start!).slice(0, 4) : Number(p.year) || null, month: ok ? ymd(start!).slice(0, 7) : undefined, images: [], sort: ok ? +start! : 0 };
+      a = { name: mapText(ev?.name ?? p.utsavamName), year: ok ? +ymd(start!).slice(0, 4) : Number(p.year) || null, month: ok ? ymd(start!).slice(0, 7) : undefined, images: [], sort: ok ? +start! : 0 };
       map.set(key, a);
     }
     a.images.push(p.url);
@@ -75,7 +76,7 @@ export class GalleryStore {
 }
 
 /** A video as GET /media/videos returns it. */
-export interface ApiVideo { _id?: string; eventName?: string; description?: string; youtubeLink?: string }
+export interface ApiVideo { _id?: string; eventName?: LocalizedText; description?: LocalizedText; youtubeLink?: string }
 
 @Injectable({ providedIn: 'root' })
 export class VideosStore {
@@ -94,7 +95,7 @@ export class VideosStore {
 }
 
 /** A document as GET /documents returns it. */
-export interface ApiDocument { _id: string; title: string; language?: string; url: string }
+export interface ApiDocument { _id: string; title: LocalizedText; language?: string; url: string }
 
 @Injectable({ providedIn: 'root' })
 export class DocumentsStore {

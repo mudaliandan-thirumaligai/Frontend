@@ -1,17 +1,19 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router } from '@angular/router';
 import { AdminUi } from '../admin-ui.service';
 import { AdminApi } from '../data/admin-api';
 import { AdminData, Res } from '../data/admin-data';
-import { dayOf, fmt } from '../data/dates';
+import { dayOf, fmt, tamil } from '../data/dates';
+import { AdminText } from '../data/admin-text';
 import { Paged, Person } from '../data/types';
 import { AdIconComponent } from '../ui/ad-icon.component';
 import { ChipsComponent } from '../ui/chips.component';
 import { FieldComponent } from '../ui/field.component';
 import { Errors, focusFirstError, hasErrors } from '../ui/form';
 import { StateComponent } from '../ui/state.component';
-import { mobileOf, problemOf } from '../../site/data/contact';
+import { mobileOf } from '../../site/data/contact';
 import { num } from '../../site/data/site';
 import { SegTabsComponent } from '../../site/ui/seg-tabs.component';
 import { exportToExcel } from '../../pages/Admin/Shishya-List/excel.utils';
@@ -19,40 +21,40 @@ import { exportToExcel } from '../../pages/Admin/Shishya-List/excel.utils';
 /** People: the list from the server, the chosen person (?id=), and one form to add or change. On a phone these take turns. */
 @Component({
   selector: 'ad-people',
-  imports: [NgTemplateOutlet, AdIconComponent, ChipsComponent, FieldComponent, StateComponent, SegTabsComponent],
+  imports: [NgTemplateOutlet, AdIconComponent, ChipsComponent, FieldComponent, StateComponent, SegTabsComponent, TranslocoPipe],
   host: { style: 'display:contents' },
   template: `
-    <h1 class="h1" tabindex="-1">People</h1>
+    <h1 class="h1" tabindex="-1">{{ 'admin.people.title' | transloco }}</h1>
     @if (ui.desktop()) {
-      <p class="sub">Shishyas and abhimanis who have written to us.</p>
+      <p class="sub">{{ 'admin.people.intro' | transloco }}</p>
       <div class="cols"><div class="col" style="gap:8px"><ng-container *ngTemplateOutlet="rows" /></div><div class="card"><ng-container *ngTemplateOutlet="cur() && !editing() ? details : form" /></div></div>
     } @else if (cur()) {
-      @if (!editing()) { <button class="btn sec" type="button" style="align-self:flex-start" [disabled]="busy()" (click)="close()"><ad-icon name="back" />All people</button> }
+      @if (!editing()) { <button class="btn sec" type="button" style="align-self:flex-start" [disabled]="busy()" (click)="close()"><ad-icon name="back" />{{ 'admin.people.all' | transloco }}</button> }
       <ng-container *ngTemplateOutlet="editing() ? form : details" />
     } @else {
-      <nm-tabs [names]="['People', 'Add']" [sel]="tab()" label="People" />
+      <nm-tabs [names]="[('admin.people.title' | transloco), ('admin.common.add' | transloco)]" [sel]="tab()" [label]="('admin.people.title' | transloco)" />
       <ng-container *ngTemplateOutlet="tab() ? form : rows" />
     }
 
     <ng-template #rows>
-      <ad-field label="Search by name or email" type="search" [value]="typed()" (valueChange)="search($event)" />
+      <ad-field [label]="('admin.people.searchBy' | transloco)" type="search" [value]="typed()" (valueChange)="search($event)" />
       <div class="row sp">
-        <div class="chips" role="group" aria-label="Who">
-          @for (t of TYPES; track t[0]) { <button type="button" [attr.aria-pressed]="type() === t[0]" (click)="type.set(t[0]); page.set(0)">{{ t[1] }}</button> }
+        <div class="chips" role="group" [attr.aria-label]="('admin.people.who' | transloco)">
+          @for (t of TYPES; track t[0]) { <button type="button" [attr.aria-pressed]="type() === t[0]" (click)="type.set(t[0]); page.set(0)">{{ 'admin.' + t[1] | transloco }}</button> }
         </div>
-        <button class="btn sec" type="button" [disabled]="busy() || !list.value()?.total" (click)="excel()">{{ busy() === 'excel' ? 'Wait…' : 'Excel' }}<span class="vh"> file of these people</span></button>
+        <button class="btn sec" type="button" [disabled]="busy() || !list.value()?.total" (click)="excel()">{{ (busy() === 'excel' ? 'admin.people.wait' : 'admin.people.excel') | transloco }}<span class="vh">{{ 'admin.people.excelSub' | transloco }}</span></button>
       </div>
       <ad-state [of]="list">
         @for (p of list.value()?.data; track p._id) {
           <button class="ev" type="button" [class.sel]="p._id === cur()?._id" [attr.data-id]="p._id" [attr.aria-pressed]="ui.desktop() ? p._id === cur()?._id : null" style="min-height:56px" (click)="open(p)">
             <span style="min-width:0;overflow-wrap:anywhere"><span class="t">{{ p.name }}</span><span class="x">{{ typeName(p) }}@if (p.mobile) { · {{ p.mobile }} }</span></span>
           </button>
-        } @empty { <p class="sub">{{ q() || type() !== 'all' ? 'No one matches.' : 'No people yet.' }}</p> }
+        } @empty { <p class="sub">{{ (q() || type() !== 'all' ? 'admin.people.noMatch' : 'admin.people.none') | transloco }}</p> }
         @if (pages() > 1) {
           <div class="pgr">
-            <button class="btn sec" type="button" [disabled]="page() === 0" (click)="page.set(page() - 1)"><ad-icon name="back" />Earlier</button>
-            <span>Page {{ page() + 1 }} of {{ pages() }}</span>
-            <button class="btn sec" type="button" [disabled]="page() >= pages() - 1" (click)="page.set(page() + 1)">More<ad-icon name="fwd" /></button>
+            <button class="btn sec" type="button" [disabled]="page() === 0" (click)="page.set(page() - 1)"><ad-icon name="back" />{{ 'admin.people.earlier' | transloco }}</button>
+            <span>{{ 'admin.people.pageOf' | transloco:{ page: page() + 1, pages: pages() } }}</span>
+            <button class="btn sec" type="button" [disabled]="page() >= pages() - 1" (click)="page.set(page() + 1)">{{ 'admin.people.more' | transloco }}<ad-icon name="fwd" /></button>
           </div>
         }
       </ad-state>
@@ -63,48 +65,48 @@ import { exportToExcel } from '../../pages/Admin/Shishya-List/excel.utils';
         <div class="col">
           <h2 id="ad-form" tabindex="-1" style="font-size:20px;overflow-wrap:anywhere">{{ p.name }}</h2>
           <dl class="kv" style="overflow-wrap:anywhere">
-            <div><dt>Who</dt><dd>{{ typeName(p) }}</dd></div>
-            <div><dt>Mobile</dt><dd>{{ p.mobile || 'Not given' }}</dd></div>
-            @if (p.whatsappNumber) { <div><dt>WhatsApp</dt><dd>{{ p.whatsappNumber }}</dd></div> }
-            @if (p.email) { <div><dt>Email</dt><dd><a class="link" [href]="'mailto:' + p.email">{{ p.email }}</a></dd></div> }
-            @if (p.postalAddress) { <div><dt>Address</dt><dd style="white-space:pre-line">{{ p.postalAddress }}</dd></div> }
-            @if (p.query) { <div><dt>Wrote</dt><dd style="white-space:pre-line">{{ p.query }}</dd></div> }
-            @if (p.createdAt) { <div><dt>Since</dt><dd>{{ since(p) }}</dd></div> }
+            <div><dt>{{ 'admin.people.who' | transloco }}</dt><dd>{{ typeName(p) }}</dd></div>
+            <div><dt>{{ 'admin.common.mobile' | transloco }}</dt><dd>{{ p.mobile || ('admin.people.notGiven' | transloco) }}</dd></div>
+            @if (p.whatsappNumber) { <div><dt>{{ 'admin.common.whatsapp' | transloco }}</dt><dd>{{ p.whatsappNumber }}</dd></div> }
+            @if (p.email) { <div><dt>{{ 'admin.common.email' | transloco }}</dt><dd><a class="link" [href]="'mailto:' + p.email">{{ p.email }}</a></dd></div> }
+            @if (p.postalAddress) { <div><dt>{{ 'admin.people.address' | transloco }}</dt><dd style="white-space:pre-line">{{ p.postalAddress }}</dd></div> }
+            @if (p.query) { <div><dt>{{ 'admin.people.wrote' | transloco }}</dt><dd style="white-space:pre-line">{{ p.query }}</dd></div> }
+            @if (p.createdAt) { <div><dt>{{ 'admin.people.since' | transloco }}</dt><dd>{{ since(p) }}</dd></div> }
           </dl>
           @if (call(p) || chat(p)) {
             <div class="g2">
-              @if (call(p); as n) { <a class="btn pri" [href]="'tel:+91' + n"><ad-icon name="phone" />Call</a> }
-              @if (chat(p); as n) { <a class="btn pri" [href]="'https://wa.me/' + n" target="_blank" rel="noopener"><ad-icon name="chat" />WhatsApp</a> }
+              @if (call(p); as n) { <a class="btn pri" [href]="'tel:+91' + n"><ad-icon name="phone" />{{ 'admin.common.call' | transloco }}</a> }
+              @if (chat(p); as n) { <a class="btn pri" [href]="'https://wa.me/' + n" target="_blank" rel="noopener"><ad-icon name="chat" />{{ 'admin.common.whatsapp' | transloco }}</a> }
             </div>
           }
           <div class="g2">
-            <button class="btn sec" type="button" [disabled]="busy()" (click)="change(p)">Change</button>
-            <button class="btn sec bad" type="button" [disabled]="busy()" (click)="remove(p)">{{ busy() === 'delete' ? 'Deleting…' : 'Delete' }}</button>
+            <button class="btn sec" type="button" [disabled]="busy()" (click)="change(p)">{{ 'admin.common.change' | transloco }}</button>
+            <button class="btn sec bad" type="button" [disabled]="busy()" (click)="remove(p)">{{ (busy() === 'delete' ? 'admin.common.deleting' : 'admin.common.delete') | transloco }}</button>
           </div>
-          @if (ui.desktop()) { <button class="btn sec" type="button" [disabled]="busy()" (click)="close()"><ad-icon name="plus" />Add a person instead</button> }
+          @if (ui.desktop()) { <button class="btn sec" type="button" [disabled]="busy()" (click)="close()"><ad-icon name="plus" />{{ 'admin.people.addInstead' | transloco }}</button> }
         </div>
       }
     </ng-template>
 
     <ng-template #form>
       <form class="col" [style.gap.px]="ui.desktop() ? 12 : 6" novalidate (submit)="$event.preventDefault(); save()">
-        @if (ui.desktop() || cur()) { <h2 id="ad-form" tabindex="-1" style="font-size:20px">{{ cur() ? 'Change this person' : 'Add a person' }}</h2> }
+        @if (ui.desktop() || cur()) { <h2 id="ad-form" tabindex="-1" style="font-size:20px">{{ (cur() ? 'admin.people.changeThis' : 'admin.people.add') | transloco }}</h2> }
         <div [class]="ui.desktop() ? 'g2' : 'col'">
-          <ad-field label="Name" [(value)]="name" [error]="err()['name']" />
-          <ad-chips label="Who are they?" [options]="[['shishya', 'Shishya'], ['abhimani', 'Abhimani']]" [(value)]="kind" [error]="err()['kind']" />
+          <ad-field [label]="('admin.common.name' | transloco)" [(value)]="name" [error]="err()['name']" />
+          <ad-chips [label]="('admin.people.whoAre' | transloco)" [options]="[['shishya', ('admin.enums.person.shishya' | transloco)], ['abhimani', ('admin.enums.person.abhimani' | transloco)]]" [(value)]="kind" [error]="err()['kind']" />
         </div>
         <div class="g2">
-          <ad-field label="Mobile" type="tel" inputmode="tel" [(value)]="mobile" [error]="err()['mobile']" />
-          <ad-field label="WhatsApp (optional)" type="tel" inputmode="tel" [(value)]="whatsapp" [error]="err()['whatsapp']" />
+          <ad-field [label]="('admin.common.mobile' | transloco)" type="tel" inputmode="tel" [(value)]="mobile" [error]="err()['mobile']" />
+          <ad-field [label]="('admin.people.whatsappOpt' | transloco)" type="tel" inputmode="tel" [(value)]="whatsapp" [error]="err()['whatsapp']" />
         </div>
         <div [class]="ui.desktop() ? 'g2' : 'col'">
-          <ad-field label="Email (optional)" type="email" inputmode="email" [(value)]="email" [error]="err()['email']" />
-          <ad-field label="Address (optional)" [area]="long(cur()?.postalAddress)" [(value)]="address" />
+          <ad-field [label]="('admin.people.emailOpt' | transloco)" type="email" inputmode="email" [(value)]="email" [error]="err()['email']" />
+          <ad-field [label]="('admin.people.addressOpt' | transloco)" [area]="long(cur()?.postalAddress)" [(value)]="address" />
         </div>
-        <ad-field label="What they wrote (optional)" [area]="ui.desktop() || long(cur()?.query)" [(value)]="wrote" />
+        <ad-field [label]="('admin.people.wroteOpt' | transloco)" [area]="ui.desktop() || long(cur()?.query)" [(value)]="wrote" />
         @if (cur()) {
-          <div class="g2"><button class="btn sec" type="button" [disabled]="busy()" (click)="editing.set(false); focus('#ad-form')">Cancel</button><button class="btn pri" [disabled]="busy()">{{ busy() === 'save' ? 'Saving…' : 'Save' }}</button></div>
-        } @else { <button class="btn pri" [disabled]="busy()">{{ busy() === 'save' ? 'Adding…' : 'Add a person' }}</button> }
+          <div class="g2"><button class="btn sec" type="button" [disabled]="busy()" (click)="editing.set(false); focus('#ad-form')">{{ 'admin.common.cancel' | transloco }}</button><button class="btn pri" [disabled]="busy()">{{ (busy() === 'save' ? 'admin.common.saving' : 'admin.common.save') | transloco }}</button></div>
+        } @else { <button class="btn pri" [disabled]="busy()">{{ (busy() === 'save' ? 'admin.common.adding' : 'admin.people.add') | transloco }}</button> }
       </form>
     </ng-template>`,
 })
@@ -113,9 +115,10 @@ export class PeoplePage {
   private api = inject(AdminApi);
   private data = inject(AdminData);
   private router = inject(Router);
+  private t = inject(AdminText).t;
   id = input<string>();
   tab = input(0, { transform: num });
-  TYPES = [['all', 'All'], ['shishya', 'Shishyas'], ['abhimani', 'Abhimanis']];
+  TYPES = [['all', 'common.all'], ['shishya', 'people.shishyas'], ['abhimani', 'people.abhimanis']];
 
   typed = signal('');
   /** What is searched for: follows typed after a short pause. */
@@ -161,7 +164,7 @@ export class PeoplePage {
 
   /** Needs more than one line, also on a phone. */
   long = (s?: string) => (s ?? '').length > 60 || (s ?? '').includes('\n');
-  typeName = (p: Person) => (p.type === 'shishya' ? 'Shishya' : 'Abhimani');
+  typeName = (p: Person) => this.t(p.type === 'shishya' ? 'enums.person.shishya' : 'enums.person.abhimani');
   since = (p: Person) => fmt(dayOf(p.createdAt));
   call = (p: Person) => mobileOf(p.mobile ?? '');
   /** The number for wa.me with its country code: the WhatsApp number, else the mobile. */
@@ -186,11 +189,11 @@ export class PeoplePage {
     // Older entries can hold numbers the server would refuse now; what was not touched is not checked and not sent.
     const sameM = !!cur && m === (cur.mobile ?? ''), sameW = w === (cur?.whatsappNumber ?? ''), sameE = mail === (cur?.email ?? '');
     const e: Errors = {
-      name: name ? '' : 'Please write the name',
-      kind: this.kind() ? '' : 'Please choose one',
-      mobile: sameM ? '' : m ? problemOf('x', m) : 'Please write the mobile number',
-      whatsapp: sameW || !w || /^[0-9+\-\s()]{6,20}$/.test(w) ? '' : 'Please check this number',
-      email: sameE || !mail || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail) ? '' : 'Please check the email address',
+      name: name ? '' : this.t('common.writeName'),
+      kind: this.kind() ? '' : this.t('people.chooseOne'),
+      mobile: sameM ? '' : m ? this.mobileProblem(m) : this.t('people.writeMobile'),
+      whatsapp: sameW || !w || /^[0-9+\-\s()]{6,20}$/.test(w) ? '' : this.t('people.badNumber'),
+      email: sameE || !mail || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail) ? '' : this.t('people.badEmail'),
     };
     this.err.set(e);
     if (hasErrors(e)) return focusFirstError();
@@ -205,14 +208,14 @@ export class PeoplePage {
         const saved = await this.api.put<Person>('/contact/' + cur._id, body);
         this.picked.set(saved);
         this.editing.set(false);
-        this.ui.say('Saved');
+        this.ui.say(this.t('common.saved'));
         this.focus('#ad-form');
       } else {
         const added = await this.api.post<Person>('/contact', body);
         // The server treats every new person as a request; this one is not waiting for anything.
         const done = await this.api.patch(`/contact/${added._id}/status`, { status: 'done' }).then(() => true, () => false);
         this.data.waiting.load();
-        this.ui.say(done ? 'Added' : `${name} was added, but also shows under Requests. Please mark it done there.`);
+        this.ui.say(done ? this.t('common.added') : this.t('people.addedRequest', { name }));
         this.fill();
         this.typed.set(''); this.q.set(''); this.type.set('all'); this.page.set(0);
         this.go({ tab: null });
@@ -224,11 +227,11 @@ export class PeoplePage {
   }
 
   async remove(p: Person) {
-    if (this.busy() || !(await this.ui.ask(`Delete ${p.name}? What they wrote is deleted too.`, 'Delete'))) return;
+    if (this.busy() || !(await this.ui.ask(this.t('people.confirmDelete', { name: p.name }), this.t('common.delete')))) return;
     this.busy.set('delete');
     try {
       await this.api.delete('/contact/' + p._id);
-      this.ui.say('Deleted');
+      this.ui.say(this.t('common.deleted'));
       this.data.waiting.load();
       if (this.list.value()?.data.length === 1 && this.page()) this.page.set(this.page() - 1);
       else this.list.load();
@@ -244,15 +247,23 @@ export class PeoplePage {
     try {
       const { data } = await this.api.get<Paged<Person & { updatedAt?: string }>>('/contact', { page: 1, limit: 10000, search: this.q(), type: this.type() });
       const at = (d?: string) => (d ? new Date(d).toLocaleString() : '');
+      const h = (k: string) => this.t('excel.' + k);
+      // English keeps the stored words (shishya, open), as the old admin page wrote them
+      const word = (key: string, raw: string) => (tamil() ? this.t(key) : raw);
       await exportToExcel(data.map(c => ({
-        'Name': c.name, 'Type': c.type, 'Email': c.email, 'Mobile': c.mobile || '', 'WhatsApp Number': c.whatsappNumber || '', 'Postal Address': c.postalAddress || '',
-        'Query / Message': c.query || '', 'Status': c.status || 'open', 'Created At': at(c.createdAt), 'Updated At': at(c.updatedAt),
+        [h('name')]: c.name, [h('type')]: word('enums.person.' + c.type, c.type), [h('email')]: c.email, [h('mobile')]: c.mobile || '', [h('whatsapp')]: c.whatsappNumber || '', [h('address')]: c.postalAddress || '',
+        [h('query')]: c.query || '', [h('status')]: word('enums.status.' + (c.status || 'open'), c.status || 'open'), [h('created')]: at(c.createdAt), [h('updated')]: at(c.updatedAt),
       })), `shishya-list-${new Date().toISOString().split('T')[0]}`);
-      this.ui.say(`The Excel file has ${data.length} ${data.length === 1 ? 'person' : 'people'}`);
+      this.ui.say(this.t(data.length === 1 ? 'people.excelOne' : 'people.excelMany', { n: data.length }));
     } catch (x) { this.ui.say((x as Error).message); }
     finally { this.busy.set(''); }
   }
 
+  private mobileProblem(m: string) {
+    if (mobileOf(m)) return '';
+    const n = m.replace(/\D/g, '').length;
+    return this.t(n && n < 10 ? 'people.shortMobile' : 'people.badMobile', { n });
+  }
   private fill(p?: Person) {
     this.name.set(p?.name ?? '');
     this.kind.set(p?.type ?? '');

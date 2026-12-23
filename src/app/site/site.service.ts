@@ -3,6 +3,8 @@ import { Location } from '@angular/common';
 import { NavigationEnd, NavigationStart, Router, ActivatedRouteSnapshot } from '@angular/router';
 import { filter } from 'rxjs';
 import { TITLES } from './data/site';
+import { translateObjectSignal } from '@jsverse/transloco';
+import { LanguageService } from '../shared/services/language.service';
 
 export type DayType = 'norm' | 'star' | 'big';
 interface Entry { depth: number; page: string; backTo: string | null }
@@ -20,8 +22,11 @@ export class SiteService {
   /** Desktop layout from 1000px wide, as in the prototype. */
   readonly desktop = signal(typeof window !== 'undefined' && window.innerWidth >= 1000);
   readonly height = signal(typeof window !== 'undefined' ? window.innerHeight : 800);
-  /** Rows per page in paged lists: 10 on desktop; 5 on short phones, else 6. */
-  readonly per = computed(() => (this.desktop() ? 10 : this.height() < 700 ? 5 : 6));
+  private lang = inject(LanguageService).lang;
+  /** Tamil on a short desktop (under 800px high): its menu takes a second row, so lists page sooner. */
+  readonly taShort = computed(() => this.desktop() && this.lang() === 'ta' && this.height() < 800);
+  /** Rows per page in paged lists: 10 on desktop (8 when taShort); 5 on short phones, else 6. */
+  readonly per = computed(() => (this.desktop() ? (this.taShort() ? 8 : 10) : this.height() < 700 ? 5 : 6));
 
   /** The kind of day the menu's preview shows on Home; the real one is in TodayStore. */
   readonly day = signal<DayType>('norm');
@@ -36,10 +41,14 @@ export class SiteService {
   /** The current page key (route data "page") and what the Back button returns to. */
   readonly page = signal('home');
   readonly entry = signal<Entry>({ depth: 0, page: 'home', backTo: null });
+  private titles = translateObjectSignal('titles');
+  private layout = translateObjectSignal('layout');
   readonly backLabel = computed(() => {
     const e = this.entry();
-    if (e.depth < 1) return 'Back to Home';
-    return e.backTo && TITLES[e.backTo] ? 'Back to ' + TITLES[e.backTo] : 'Back';
+    const t = (this.titles() || {}) as Record<string, string>, l = (this.layout() || {}) as Record<string, string>;
+    const to = (k: string) => (l['backTo'] || 'Back to %p').replace('%p', t[k] || TITLES[k]);
+    if (e.depth < 1) return to('home');
+    return e.backTo && TITLES[e.backTo] ? to(e.backTo) : l['back'] || 'Back';
   });
 
   private toastT?: ReturnType<typeof setTimeout>;

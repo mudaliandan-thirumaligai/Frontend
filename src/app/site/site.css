@@ -335,3 +335,13 @@
 .nms .ribbon.wn:hover{background:#8c1b1a}
 .nms.m .ribbon.wn{padding:8px 12px;min-height:60px}
 @media (max-height:660px){.nms.m .ribbon.wn{min-height:50px;padding:4px 12px}.nms.m .ribbon.wn b{font-size:18px}.nms.m .ribbon.wn .go{padding:4px 10px}.nms.m .ribbon.wn .i{width:22px;height:22px}}
+
+/* Tamil (multi-language): longer words. Desktop menu moves to its own row below 1536px, as it does in English below 1180px */
+@media (max-width:1535px){.nms.d[lang=ta] .dh{flex-wrap:wrap;row-gap:6px}.nms.d[lang=ta] .dnav{order:3;width:100%;justify-content:space-between}}
+.nms[lang=ta] .kv dt{width:108px}.nms[lang=ta] .kv.w dt{width:132px}.nms[lang=ta] .kv dd{min-width:0;overflow-wrap:anywhere}
+/* First-visit language sheet: a centred box on desktop, not the side panel */
+.nms.d dialog.sheet.ask{width:100%;height:fit-content;padding:24px}
+/* Tamil desktop: the site name stays on one line (user, 2026-12-23) */
+.nms.d[lang=ta] .brand,.nms.d[lang=ta] .brand>span{max-width:none;width:auto;flex:none}.nms.d[lang=ta] .brand b{white-space:nowrap}
+/* R5: Tamil Swamy on desktop shows one tab at a time (see swamy.page.ts), its cards in two columns. */
+.nms .swt{columns:2;column-gap:16px}.nms .swt>*{break-inside:avoid;margin-bottom:10px}.nms .swt>a.link{display:inline-block}

@@ -1,20 +1,32 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { EventService } from '../../service/event.service';
+import { LocalizedText } from '../../shared/i18n/localized';
 import { EventType, SiteEvent } from './content';
-import { HOMES } from './content';
+import { CONTENT_EN } from './content.en';
 
 /** An event as GET /events returns it. */
 interface ApiEvent {
   eventNumber: number | string;
-  name: string;
-  description?: string;
+  name: LocalizedText;
+  description?: LocalizedText;
   startDate: string;
   endDate: string;
-  location?: string;
+  location?: LocalizedText;
   googleDriveLink?: string;
-  tamilMonth?: string;
+  tamilMonth?: LocalizedText;
   pathirikai?: string;
   eventLevel?: string;
+}
+
+/** A site event with its texts in both languages; `when` carries the Tamil month, so it is one too. */
+export type StoreEvent = Omit<SiteEvent, 'name' | 'place' | 'details' | 'when'> & { name: LocalizedText; place: LocalizedText; details: LocalizedText; when: LocalizedText };
+
+/** The English value (else the Tamil one), for matching and searching. A plain string is data saved before both languages. */
+export const enText = (v: LocalizedText | string | null | undefined) => (typeof v === 'string' ? v : v?.en || v?.ta || '');
+/** Both sides of a text, each tidied by f. A plain string counts as English. */
+export function mapText(v: LocalizedText | string | null | undefined, f: (s: string) => string = s => s.trim()): LocalizedText {
+  if (typeof v === 'string') return { en: f(v) };
+  return { en: f(v?.en || ''), ta: f(v?.ta || '') };
 }
 
 const TZ = 'Asia/Kolkata';
@@ -57,15 +69,15 @@ export function homeAt(place: string): number {
   const p = place.toLowerCase();
   if (!/thiruma+ligai/.test(p)) return -1;
   if (/sp koil|singaperumal/.test(p)) return 0;
-  return HOMES.findIndex(h => p.includes(h[0].toLowerCase()));
+  return CONTENT_EN.HOMES.findIndex(h => p.includes(h.name.toLowerCase()));
 }
 
-function toSite(x: ApiEvent): SiteEvent {
+function toSite(x: ApiEvent): StoreEvent {
   const start = new Date(x.startDate), end = new Date(x.endDate || x.startDate);
   const type = typeOf(x.eventLevel);
-  const loc = (x.location || '').trim();
-  const url = loc.match(/https?:\/\/\S+/)?.[0];
-  const place = loc.replace(/https?:\/\/\S+/g, '').replace(/\s{2,}/g, ' ').trim();
+  const url = enText(x.location).match(/https?:\/\/\S+/)?.[0];
+  const place = mapText(x.location, s => s.replace(/https?:\/\/\S+/g, '').replace(/\s{2,}/g, ' ').trim());
+  const enPlace = enText(place);
   const s = parts(start), e = parts(end);
   const multi = ymd(start) !== ymd(end);
   // Midnight UTC means "no time"; an event at 5:30 am in India carries one second (admin/data/dates.ts)
@@ -74,14 +86,14 @@ function toSite(x: ApiEvent): SiteEvent {
     ? `${s.wd} ${s.day}${s.month !== e.month || s.year !== e.year ? ' ' + s.month + (s.year !== e.year ? ' ' + s.year : '') : ''} to ${e.wd} ${e.day} ${e.month} ${e.year}`
     : `${s.wd} ${s.day} ${s.month} ${s.year}`;
   if (timed) when += ` · ${timeF.format(start)}${end > start ? ' to ' + timeF.format(end) : ''}`;
-  const tm = (x.tamilMonth || '').trim();
-  if (tm) when += ' · ' + tm[0].toUpperCase() + tm.slice(1);
+  const tm = mapText(x.tamilMonth, s => { const v = s.trim(); return v && v[0].toUpperCase() + v.slice(1); });
+  const withMonth = (m?: string) => (m ? when + ' · ' + m : when);
   return {
-    id: String(x.eventNumber), dd: +s.day, dy: s.wd, mon: s.month.slice(0, 3), type, name: x.name.trim(), place,
-    start, end, startYmd: ymd(start), endYmd: ymd(end), when,
-    details: (x.description || '').trim(), invite: x.pathirikai || undefined, photos: x.googleDriveLink || undefined,
-    maps: url || (place ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place) : undefined),
-    th: thaniyanOf(type, x.name, x.description || ''),
+    id: String(x.eventNumber), dd: +s.day, dy: s.wd, mon: s.month.slice(0, 3), type, name: mapText(x.name), place,
+    start, end, startYmd: ymd(start), endYmd: ymd(end), when: { en: withMonth(enText(tm)), ta: tm.ta && withMonth(tm.ta) },
+    details: mapText(x.description), invite: x.pathirikai || undefined, photos: x.googleDriveLink || undefined,
+    maps: url || (enPlace ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(enPlace) : undefined),
+    th: thaniyanOf(type, enText(x.name), enText(x.description)),
   };
 }
 
@@ -99,7 +111,7 @@ function save(list: ApiEvent[]) {
 export class EventsStore {
   private api = inject(EventService);
   readonly status = signal<'loading' | 'ok' | 'error'>('loading');
-  readonly all = signal<SiteEvent[]>([]);
+  readonly all = signal<StoreEvent[]>([]);
 
   constructor() { this.load(); }
 
@@ -132,7 +144,7 @@ export class EventsStore {
   });
   /** Months that have past events, latest first: { key: 'YYYY-MM', events }. */
   readonly pastMonths = computed(() => {
-    const m = new Map<string, SiteEvent[]>();
+    const m = new Map<string, StoreEvent[]>();
     for (const e of this.past()) { const k = e.startYmd!.slice(0, 7); m.set(k, [...(m.get(k) || []), e]); }
     return [...m].map(([key, events]) => ({ key, events }));
   });

@@ -2,27 +2,28 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { environment } from '../../environment/environment';
 import { QUIET } from '../../interceptor/network.interceptor';
-import { homeAt, todayYmd, ymd } from './events.store';
-import { HOMES } from './content';
+import { LocalizedText } from '../../shared/i18n/localized';
+import { enText, homeAt, mapText, todayYmd, ymd } from './events.store';
+import { CONTENT_EN } from './content.en';
 
 /** A stay as GET /schedule returns it. */
 interface ApiStay {
   _id: string;
   startDate: string;
   endDate: string;
-  place: string;
-  address?: string;
+  place: LocalizedText;
+  address?: LocalizedText;
   contact?: string;
-  additionalInfo?: string;
+  additionalInfo?: LocalizedText;
 }
 
 /** One stop on Swamy's travels, ready to show. */
 export interface Stay {
   id: string;
-  place: string;
-  address: string;
+  place: LocalizedText;
+  address: LocalizedText;
   contact: string;
-  info: string;
+  info: LocalizedText;
   startYmd: string;
   endYmd: string;
   /** Day and short month of the start, for the date box. */
@@ -54,14 +55,16 @@ function toStay(x: ApiStay): Stay {
   const when = multi
     ? `${s.wd} ${s.day}${s.month !== e.month || s.year !== e.year ? ' ' + s.month + (s.year !== e.year ? ' ' + s.year : '') : ''} to ${e.wd} ${e.day} ${e.month} ${e.year}`
     : `${s.wd} ${s.day} ${s.month} ${s.year}`;
-  const place = title((x.place || '').trim());
-  const address = (x.address || '').trim();
-  const exact = HOMES.findIndex(h => h[0].toLowerCase() === place.toLowerCase());
+  const place = mapText(x.place, v => title(v.trim()));
+  const address = mapText(x.address);
+  /** An address that only repeats the place is left out. */
+  const own = (a?: string, p?: string) => (a?.toLowerCase() === p?.toLowerCase() ? '' : a);
+  const exact = CONTENT_EN.HOMES.findIndex(h => h.name.toLowerCase() === enText(place).toLowerCase());
   return {
-    id: x._id, place, address: address.toLowerCase() === place.toLowerCase() ? '' : address,
-    contact: (x.contact || '').trim(), info: (x.additionalInfo || '').trim(),
+    id: x._id, place, address: { en: own(address.en, place.en), ta: own(address.ta, place.ta) },
+    contact: (x.contact || '').trim(), info: mapText(x.additionalInfo),
     startYmd: ymd(start), endYmd: ymd(end), dd: +s.day, mon: s.month.slice(0, 3), year: s.year,
-    when, short: multi ? `${s.day}${s.month !== e.month ? ' ' + s.month.slice(0, 3) : ''} to ${e.day} ${e.month.slice(0, 3)}` : `${s.wd} ${s.day} ${s.month.slice(0, 3)}`, till: `${e.wd} ${e.day} ${e.month}`, home: exact >= 0 ? exact : homeAt(place + ' ' + address),
+    when, short: multi ? `${s.day}${s.month !== e.month ? ' ' + s.month.slice(0, 3) : ''} to ${e.day} ${e.month.slice(0, 3)}` : `${s.wd} ${s.day} ${s.month.slice(0, 3)}`, till: `${e.wd} ${e.day} ${e.month}`, home: exact >= 0 ? exact : homeAt(enText(place) + ' ' + enText(address)),
   };
 }
 

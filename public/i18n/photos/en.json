@@ -1,0 +1,6 @@
+{
+  "title": "Photos",
+  "loading": "Loading the photos…",
+  "error": "The photos could not be loaded. Please try again later.",
+  "count": "{{n}} photos"
+}

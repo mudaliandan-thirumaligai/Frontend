@@ -1,13 +1,13 @@
-<div class="nms" [class.d]="site.desktop()" [class.m]="!site.desktop()" lang="en">
+<div class="nms" [class.d]="site.desktop()" [class.m]="!site.desktop()" [attr.lang]="language.lang()">
   @if (site.desktop()) {
     <header class="dh">
-      <a class="brand" routerLink="/"><img [src]="IMG + 'logo.png'" alt=""><span><b>Sri Mudaliandan Swami Thirumaligai</b><small>Singaperumal Koil</small></span></a>
-      <nav class="dnav" aria-label="Main">
-        @for (n of nav; track n[2]) {
-          <a [routerLink]="n[1]" [attr.aria-current]="cur() === n[2] ? 'page' : null">{{ n[0] }}</a>
+      <a class="brand" routerLink="/"><img [src]="IMG + 'logo.png'" alt=""><span><b>{{ brand() }}</b><small>{{ 'layout.place' | transloco }}</small></span></a>
+      <nav class="dnav" [attr.aria-label]="'layout.main' | transloco">
+        @for (n of nav; track n[1]) {
+          <a [routerLink]="n[0]" [attr.aria-current]="cur() === n[1] ? 'page' : null">{{ 'nav.' + n[1] | transloco }}</a>
         }
-        <a class="give" routerLink="/give">Give</a>
-        <button data-menu="1" aria-haspopup="dialog" [attr.aria-expanded]="site.menu()" (click)="toggleMenu()">More</button>
+        <a class="give" routerLink="/give">{{ 'nav.give' | transloco }}</a>
+        <button data-menu="1" aria-haspopup="dialog" [attr.aria-expanded]="site.menu()" (click)="toggleMenu()">{{ 'nav.more' | transloco }}</button>
       </nav>
       <ng-container *ngTemplateOutlet="langTpl" />
     </header>
@@ -17,37 +17,37 @@
       }
       <router-outlet />
     </main>
-    <footer class="dfoot"><span><b>Sri Dasarathy Trust</b> · 4/345, Sannadhi Street, Singaperumal Koil 603 204</span><a class="soc" href="https://www.instagram.com/mudaliandanswamithirumaligai/" target="_blank" rel="noopener"><nm-icon name="ig" />Instagram</a><a class="soc" href="https://www.facebook.com/Mudaliandanswamithirumaligai/" target="_blank" rel="noopener"><nm-icon name="fb" />Facebook</a><a class="link" style="margin-left:auto" routerLink="/signin">Admin login</a></footer>
+    <footer class="dfoot"><span><b>{{ 'layout.trust' | transloco }}</b> · {{ 'layout.address' | transloco }}</span><a class="soc" href="https://www.instagram.com/mudaliandanswamithirumaligai/" target="_blank" rel="noopener"><nm-icon name="ig" />Instagram</a><a class="soc" href="https://www.facebook.com/Mudaliandanswamithirumaligai/" target="_blank" rel="noopener"><nm-icon name="fb" />Facebook</a><a class="link" style="margin-left:auto" routerLink="/signin">{{ 'titles.signin' | transloco }}</a></footer>
   } @else {
     @if (site.page() === 'home') {
-      <div class="top"><span class="nm">Sri Mudaliandan Swami Thirumaligai</span><ng-container *ngTemplateOutlet="langTpl" /></div>
+      <div class="top"><span class="nm">{{ brand() }}</span><ng-container *ngTemplateOutlet="langTpl" /></div>
     } @else {
-      <div class="top"><button class="ib" aria-label="Back" (click)="site.back()"><nm-icon name="back" /></button><span class="ttl" aria-hidden="true">{{ title() }}</span><ng-container *ngTemplateOutlet="langTpl" /></div>
+      <div class="top"><button class="ib" [attr.aria-label]="'layout.back' | transloco" (click)="site.back()"><nm-icon name="back" /></button><span class="ttl" aria-hidden="true">{{ title() }}</span><ng-container *ngTemplateOutlet="langTpl" /></div>
     }
     <main class="main" #main><router-outlet /></main>
     @if (site.toast()) { <div class="toast" aria-hidden="true">{{ site.toast() }}</div> }
-    <nav class="tabs" aria-label="Main">
-      @for (t of tabs; track t[2]) {
-        <a [routerLink]="t[1]" [attr.aria-current]="!site.menu() && tab() === t[2] ? 'page' : null"><span class="pill"><nm-icon [name]="t[2]" /></span>{{ t[0] }}</a>
+    <nav class="tabs" [attr.aria-label]="'layout.main' | transloco">
+      @for (t of tabs; track t[1]) {
+        <a [routerLink]="t[0]" [attr.aria-current]="!site.menu() && tab() === t[1] ? 'page' : null"><span class="pill"><nm-icon [name]="t[1]" /></span>{{ 'nav.' + t[1] | transloco }}</a>
       }
-      <button data-menu="1" aria-haspopup="dialog" [attr.aria-expanded]="site.menu()" [attr.aria-current]="site.menu() ? 'page' : null" (click)="toggleMenu()"><span class="pill"><nm-icon name="menu" /></span>Menu</button>
+      <button data-menu="1" aria-haspopup="dialog" [attr.aria-expanded]="site.menu()" [attr.aria-current]="site.menu() ? 'page' : null" (click)="toggleMenu()"><span class="pill"><nm-icon name="menu" /></span>{{ 'nav.menu' | transloco }}</button>
     </nav>
   }
 
   @if (site.menu()) {
     <div class="sheet-wrap" (click)="wrapClick($event)">
-      <div class="sheet" role="dialog" aria-modal="true" aria-label="Menu">
+      <div class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="'nav.menu' | transloco">
         <div class="grab"></div>
-        <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:20px">Menu</h2><button class="ib" aria-label="Close menu" (click)="closeMenu()"><nm-icon name="x" /></button></div>
-        @for (g of MENU; track g[0]) {
-          <div class="mgrp"><h3>{{ g[0] }}</h3><div class="ml">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:20px">{{ 'nav.menu' | transloco }}</h2><button class="ib" [attr.aria-label]="'layout.closeMenu' | transloco" (click)="closeMenu()"><nm-icon name="x" /></button></div>
+        @for (g of MENU; track g[0]; let gi = $index) {
+          <div class="mgrp"><h3>{{ 'menu.' + gi + '.t' | transloco }}</h3><div class="ml">
             @for (l of g[1]; track $index) {
-              <a [routerLink]="l.path" [queryParams]="l.q || null" (click)="site.menu.set(false)">{{ l.label }}</a>
+              <a [routerLink]="l.path" [queryParams]="l.q || null" (click)="site.menu.set(false)">{{ 'menu.' + gi + '.' + $index | transloco }}</a>
             }
           </div></div>
         }
-        <div class="mgrp"><h3>Follow and sign in</h3><div class="ml">
-          <a href="https://www.instagram.com/mudaliandanswamithirumaligai/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Mudaliandanswamithirumaligai/" target="_blank" rel="noopener">Facebook</a><a routerLink="/signin" (click)="site.menu.set(false)">Admin login</a>
+        <div class="mgrp"><h3>{{ 'layout.follow' | transloco }}</h3><div class="ml">
+          <a href="https://www.instagram.com/mudaliandanswamithirumaligai/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Mudaliandanswamithirumaligai/" target="_blank" rel="noopener">Facebook</a><a routerLink="/signin" (click)="site.menu.set(false)">{{ 'titles.signin' | transloco }}</a>
         </div></div>
         @if (PREVIEW) {
           <div class="mgrp"><h3>Preview only: show Home on</h3><div class="ml">
@@ -61,9 +61,17 @@
     </div>
   }
   @if (site.desktop() && site.toast()) { <div class="toast" aria-hidden="true">{{ site.toast() }}</div> }
+  <!-- First visit (D4, mock-up 1B): a bottom sheet offering Tamil. Native dialog: focus trap and Esc for free. -->
+  <dialog #notice class="sheet ask" aria-labelledby="ln-h" (close)="lang(language.lang())">
+    <div class="grab" aria-hidden="true"></div>
+    <h2 id="ln-h" lang="ta" style="font-size:20px">இந்தத் தளத்தைத் தமிழிலும் படிக்கலாம்</h2>
+    <p lang="en" style="color:var(--soft)">This site is also in Tamil. You can change this any time from the top bar.</p>
+    <button class="btn pri" lang="ta" (click)="answer('ta')">தமிழில் படிக்க</button>
+    <button class="btn sec" lang="en" (click)="answer('en')">Keep English</button>
+  </dialog>
   <p class="vh" role="status" aria-live="polite">{{ site.live() }}</p>
 </div>
 
 <ng-template #langTpl>
-  <span class="lang" role="group" aria-label="Language"><button aria-pressed="false" lang="ta" (click)="lang('ta')">தமிழ்</button><button aria-pressed="true" (click)="lang('en')">English</button></span>
+  <span class="lang" role="group" [attr.aria-label]="'layout.language' | transloco"><button [attr.aria-pressed]="language.lang() === 'ta'" lang="ta" (click)="lang('ta')">தமிழ்</button><button [attr.aria-pressed]="language.lang() === 'en'" lang="en" (click)="lang('en')">English</button></span>
 </ng-template>

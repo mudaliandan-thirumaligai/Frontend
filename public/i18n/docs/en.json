@@ -1,0 +1,15 @@
+{
+  "loading": "Loading…",
+  "error": "These could not be loaded. Please try again later.",
+  "book": "Book",
+  "invitation": "invitation",
+  "example": "example",
+  "open": "Open",
+  "downloadNote": "It downloads to your phone",
+  "download": "Download",
+  "title": "Documents",
+  "invitations": "Invitations",
+  "books": "Books",
+  "invitationsSub": "An invitation is added with each utsavam.",
+  "booksSub": "Books to read at any time. In Google Drive today."
+}

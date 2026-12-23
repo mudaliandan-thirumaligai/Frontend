@@ -1,0 +1,11 @@
+{
+  "example": "எடுத்துக்காட்டு",
+  "earlier": "முந்தையவை",
+  "more": "மேலும்",
+  "pageOf": "பக்கம் {{page}} / {{total}}",
+  "previous": "முந்தையது",
+  "next": "அடுத்து",
+  "verse": "பாசுரம்",
+  "partOf": "பகுதி {{part}} / {{total}}",
+  "nextPart": "அடுத்து: பகுதி {{part}} / {{total}}"
+}

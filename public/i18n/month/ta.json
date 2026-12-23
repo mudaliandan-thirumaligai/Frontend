@@ -1,0 +1,12 @@
+{
+  "loading": "உத்ஸவங்கள் ஏற்றப்படுகின்றன…",
+  "loadError": "[TA] The utsavams could not be loaded. Please try again later.",
+  "noUtsavams": "இம்மாதம் உத்ஸவங்கள் இல்லை.",
+  "noPhotos": "இம்மாதத்திற்கு இன்னும் படங்கள் இல்லை.",
+  "photoN": "படம் {{n}}",
+  "roundUp": "தொகுப்பு",
+  "utsavams": "உத்ஸவங்கள்",
+  "photos": "படங்கள்",
+  "videos": "காணொளிகள்",
+  "allPhotosOf": "{{month}} - எல்லாப் படங்களும்"
+}

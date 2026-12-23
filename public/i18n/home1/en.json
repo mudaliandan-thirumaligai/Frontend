@@ -1,0 +1,13 @@
+{
+  "swamy": "Swamy",
+  "loading": "Loading Swamy's schedule…",
+  "loadError": "Swamy's schedule could not be loaded.",
+  "hereTill": "Swamy is here now, till {{till}}",
+  "comes": "Swamy comes here {{when}}",
+  "noVisit": "No visit planned yet",
+  "story": "The story of this Thirumaligai",
+  "phStory": "‹its story and what to remember›",
+  "utsavamsHere": "Utsavams here",
+  "directions": "Directions",
+  "title": "{{name}} Thirumaligai"
+}

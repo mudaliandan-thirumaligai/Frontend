@@ -1,0 +1,12 @@
+{
+  "heading": "படம் {{i}} / {{n}}",
+  "old": "பழைய படங்கள்",
+  "photos": "படங்கள்",
+  "count": "{{i}} / {{n}}",
+  "loading": "படங்கள் ஏற்றப்படுகின்றன…",
+  "error": "[TA] The photos could not be loaded. Please try again later.",
+  "alt": "படம் {{i}}",
+  "altFrom": "{{name}} – படம் {{i}}",
+  "downloadNote": "[TA] The photo downloads to your phone",
+  "download": "இந்தப் படத்தைப் பதிவிறக்க"
+}

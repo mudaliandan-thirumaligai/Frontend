@@ -2,6 +2,8 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { AdminApi } from './admin-api';
 import { AdEvent, DayKind, Photo, Stay, Today, Waiting } from './types';
 import { dayOf, todayYmd } from './dates';
+import { AdminText } from './admin-text';
+import { text } from './lang';
 
 /** A list from the backend, shared by the pages. Shows what it has while it reloads. */
 export class Res<T> {
@@ -20,6 +22,7 @@ export class Res<T> {
 @Injectable({ providedIn: 'root' })
 export class AdminData {
   private api = inject(AdminApi);
+  private loc = inject(AdminText).loc;
   readonly events = new Res(() => this.api.get<AdEvent[]>('/events'));
   readonly stays = new Res(() => this.api.get<Stay[]>('/schedule'));
   readonly photos = new Res(() => this.api.get<Photo[]>('/gallery'));
@@ -28,7 +31,7 @@ export class AdminData {
   readonly today = new Res(() => this.api.get<Today>('/today'));
 
   /** Whose thirunakshatram it is today, by the Tamil calendar: "A, B". */
-  readonly star = computed(() => (this.today.value()?.thirunakshatrams ?? []).map(a => a.name).join(', '));
+  readonly star = computed(() => (this.today.value()?.thirunakshatrams ?? []).map(a => this.loc(a.name)).join(', '));
   /** Today or later, soonest first. */
   readonly coming = computed(() => { const t = todayYmd(); return (this.events.value() ?? []).filter(e => dayOf(e.endDate || e.startDate) >= t).sort((a, b) => (a.startDate < b.startDate ? -1 : 1)); });
   /** Finished, latest first. */
@@ -38,5 +41,5 @@ export class AdminData {
   /** Later stays, soonest first. */
   readonly next = computed(() => { const t = todayYmd(); return (this.stays.value() ?? []).filter(s => dayOf(s.startDate) > t).sort((a, b) => (a.startDate < b.startDate ? -1 : 1)); });
   /** Photos that nobody has described yet: not from a listed utsavam, and no "what does it show". Visitors still see them. */
-  readonly needs = computed(() => (this.photos.value() ?? []).filter(p => !p.eventId && !p.about));
+  readonly needs = computed(() => (this.photos.value() ?? []).filter(p => !p.eventId && !text(p.about)));
 }

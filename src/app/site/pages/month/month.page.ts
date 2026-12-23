@@ -3,37 +3,39 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { SiteService } from '../../site.service';
 import { num } from '../../data/site';
-import { EventsStore, monthLabel, todayYmd } from '../../data/events.store';
+import { EventsStore, enText, monthLabel, todayYmd } from '../../data/events.store';
 import { GalleryStore, VideosStore, thumb } from '../../data/media.store';
 import { EvRowComponent } from '../../ui/ev-row.component';
 import { PagerComponent, pageOf } from '../../ui/pager.component';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 /** month() in docs/prototypes/review.html: one month's round-up. Events and photos come from the backend. */
 @Component({
   selector: 'nm-month-page',
-  imports: [RouterLink, NgTemplateOutlet, EvRowComponent, PagerComponent],
+  imports: [RouterLink, NgTemplateOutlet, EvRowComponent, PagerComponent, TranslocoPipe],
   host: { style: 'display:contents' },
+  providers: [provideTranslocoScope('month')],
   template: `
     <ng-template #evs>
-      @if (store.status() === 'loading') {<p class="sub">Loading the utsavams…</p>}
-      @else if (store.status() === 'error') {<p class="sub">The utsavams could not be loaded. Please try again later.</p>}
-      @else if (!events().length) {<p class="sub">No utsavams this month.</p>}
+      @if (store.status() === 'loading') {<p class="sub">{{ 'month.loading' | transloco }}</p>}
+      @else if (store.status() === 'error') {<p class="sub">{{ 'month.loadError' | transloco }}</p>}
+      @else if (!events().length) {<p class="sub">{{ 'month.noUtsavams' | transloco }}</p>}
       @for (e of evPage(); track e.id) {<nm-ev-row [e]="e" />}
       <nm-pager [total]="events().length" [per]="per()" [page]="page()" />
     </ng-template>
     <ng-template #strip>
-      @if (gallery.status() === 'ok' && !count()) {<p class="sub">No photos for this month yet.</p>}
-      @else if (count()) {<div class="pics" [style.grid-template-columns]="'repeat(' + (d() ? 6 : 4) + ',1fr)'">@for (f of pics(); track $index) {<a [routerLink]="['/photos', f.k, f.i]" [attr.aria-label]="'Photo ' + ($index + 1)"><img [src]="thumb(f.url)" alt=""></a>}</div>}
+      @if (gallery.status() === 'ok' && !count()) {<p class="sub">{{ 'month.noPhotos' | transloco }}</p>}
+      @else if (count()) {<div class="pics" [style.grid-template-columns]="'repeat(' + (d() ? 6 : 4) + ',1fr)'">@for (f of pics(); track $index) {<a [routerLink]="['/photos', f.k, f.i]" [attr.aria-label]="'month.photoN' | transloco: { n: $index + 1 }"><img [src]="thumb(f.url)" alt=""></a>}</div>}
     </ng-template>
 
-    <div><div class="eyebrow"><span>Round-up</span></div><h1 class="h1" tabindex="-1">{{ m() }}</h1></div>
+    <div><div class="eyebrow"><span>{{ 'month.roundUp' | transloco }}</span></div><h1 class="h1" tabindex="-1">{{ m() }}</h1></div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
-      <div class="stat"><b>{{ store.status() === 'ok' ? events().length : '…' }}</b><span>utsavams</span></div>
-      <div class="stat"><b>{{ gallery.status() === 'ok' ? count() : '…' }}</b><span>photos</span></div>
-      <div class="stat"><b>{{ videos.status() === 'ok' ? vids() : '…' }}</b><span>videos</span></div>
+      <div class="stat"><b>{{ store.status() === 'ok' ? events().length : '…' }}</b><span>{{ 'month.utsavams' | transloco }}</span></div>
+      <div class="stat"><b>{{ gallery.status() === 'ok' ? count() : '…' }}</b><span>{{ 'month.photos' | transloco }}</span></div>
+      <div class="stat"><b>{{ videos.status() === 'ok' ? vids() : '…' }}</b><span>{{ 'month.videos' | transloco }}</span></div>
     </div>
     @if (d()) {
-      <div class="cols"><div style="display:flex;flex-direction:column;gap:8px;min-height:0"><ng-container [ngTemplateOutlet]="evs" /></div><div style="display:flex;flex-direction:column;gap:10px;min-height:0"><ng-container [ngTemplateOutlet]="strip" />@if (count()) {<a class="btn sec" [routerLink]="albs().length === 1 ? ['/photos', albs()[0].k] : ['/photos']">All photos of {{ m() }}</a>}</div></div>
+      <div class="cols"><div style="display:flex;flex-direction:column;gap:8px;min-height:0"><ng-container [ngTemplateOutlet]="evs" /></div><div style="display:flex;flex-direction:column;gap:10px;min-height:0"><ng-container [ngTemplateOutlet]="strip" />@if (count()) {<a class="btn sec" [routerLink]="albs().length === 1 ? ['/photos', albs()[0].k] : ['/photos']">{{ 'month.allPhotosOf' | transloco: { month: m() } }}</a>}</div></div>
     } @else {
       <ng-container [ngTemplateOutlet]="evs" /><ng-container [ngTemplateOutlet]="strip" />
     }`,
@@ -59,5 +61,5 @@ export class MonthPage {
   /** The first photos across the month's albums, each with its album k and place i. */
   pics = computed(() => this.albs().flatMap(x => x.a.images.map((url, i) => ({ k: x.k, i, url }))).slice(0, this.d() ? 6 : 4));
   /** Videos only carry an event name, so they are counted by the names of this month's utsavams. */
-  vids = computed(() => { const n = new Set(this.events().map(e => e.name.toLowerCase())); return this.videos.all().filter(v => n.has((v.eventName || '').trim().toLowerCase())).length; });
+  vids = computed(() => { const n = new Set(this.events().map(e => enText(e.name).toLowerCase())); return this.videos.all().filter(v => n.has(enText(v.eventName).trim().toLowerCase())).length; });
 }

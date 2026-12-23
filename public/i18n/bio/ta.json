@@ -1,0 +1,14 @@
+{
+  "eyebrow": "ஸ்வாமி · வாழ்க்கை",
+  "pageOf": "பக்கம் {{page}} / {{total}}",
+  "title": "ஸ்வாமியின் வாழ்க்கை வரலாறு",
+  "imageAlt": "வாழ்க்கை வரலாறு, மூலப் பக்கம் {{page}}",
+  "typed": "தட்டச்சு செய்த உரை",
+  "phText": "[TA] ‹the text of this page, typed out, in larger letters›",
+  "downloadToast": "[TA] The original pages download as one file",
+  "download": "மூலப் பக்கங்களைப் பதிவிறக்க",
+  "previous": "முந்தையது",
+  "next": "அடுத்து",
+  "previousPage": "முந்தைய பக்கம்",
+  "nextPage": "அடுத்த பக்கம்"
+}
