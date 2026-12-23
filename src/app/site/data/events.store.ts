@@ -68,7 +68,8 @@ function toSite(x: ApiEvent): SiteEvent {
   const place = loc.replace(/https?:\/\/\S+/g, '').replace(/\s{2,}/g, ' ').trim();
   const s = parts(start), e = parts(end);
   const multi = ymd(start) !== ymd(end);
-  const timed = start.getUTCHours() + start.getUTCMinutes() > 0;
+  // Midnight UTC means "no time"; an event at 5:30 am in India carries one second (admin/data/dates.ts)
+  const timed = start.getUTCHours() + start.getUTCMinutes() + start.getUTCSeconds() > 0;
   let when = multi
     ? `${s.wd} ${s.day}${s.month !== e.month || s.year !== e.year ? ' ' + s.month + (s.year !== e.year ? ' ' + s.year : '') : ''} to ${e.wd} ${e.day} ${e.month} ${e.year}`
     : `${s.wd} ${s.day} ${s.month} ${s.year}`;

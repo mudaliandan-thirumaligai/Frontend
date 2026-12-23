@@ -1,0 +1,67 @@
+/* The admin area: docs/prototypes/admin.html. Adds to site.css (.nms); everything here is scoped under .nms.ad. */
+.nms.ad.d .h1{font-size:32px}
+.nms.ad :is(.tag,.eyebrow,.date small,.ev .x,.kv>div,.door .x){font-size:15px}
+.nms.ad .eyebrow{align-items:center}
+.nms.ad .tabs a{font-size:14px;position:relative}
+.nms.ad .badge{background:var(--kum);color:#fff;border-radius:11px;min-width:22px;height:22px;padding:0 6px;font-size:14px;font-weight:600;line-height:22px;text-align:center;display:inline-block}
+.nms.ad .tabs .badge{position:absolute;top:4px;left:calc(50% + 8px)}
+.nms.ad .dnav a{gap:7px}
+.nms.ad .dnav .see{border:1.5px solid #ffffff90;margin-left:8px}
+.nms.ad .flags{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.nms.ad .flag{font-size:15px;font-weight:600;color:var(--kum);background:#fbeceb;border-radius:7px;padding:1px 8px;line-height:1.5;display:inline-block}
+.nms.ad .flag.good{color:var(--green);background:#e9f3ea}
+.nms.ad .ev .end{margin-left:auto;flex:none;color:var(--soft);font-size:15px;text-align:right}
+.nms.ad .ev.sel{border:2px solid var(--deep);background:var(--s1)}
+.nms.ad :is(button,a).ev:hover{border-color:var(--deep)}
+.nms.ad .col{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.nms.ad.d .col{gap:12px}
+.nms.ad .cols>.card{align-self:start}
+/* Page hosts and ad-state are display:contents, so their children are the real flex items */
+.nms.ad :is(.main,.dmain,.col,:is(.main,.dmain)>*,ad-state)>*,.nms.ad .col{flex-shrink:0}
+.nms.ad.m .new{min-height:44px}
+.nms.ad .sp{justify-content:space-between;align-items:center}
+.nms.ad .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nms.ad .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nms.ad .seg button{min-height:44px}
+.nms.ad .chips{display:flex;flex-wrap:wrap;gap:6px}
+.nms.ad .chips button{min-height:44px;padding:2px 14px;border-radius:22px;border:1.5px solid #0b253355;background:#fff;font-size:15px;font-weight:500;line-height:1.25}
+.nms.ad .chips [aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.nms.ad .field{font-size:16px;min-width:0}
+.nms.ad :is(.field label,.lab){font-weight:600;font-size:16px}
+.nms.ad .field :is(input,select,textarea){font-size:17px;min-height:48px;width:100%;min-width:0}
+.nms.ad .field textarea{min-height:96px;resize:vertical}
+.nms.ad .field.bad :is(input,select,textarea){border:2px solid var(--kum)}
+.nms.ad .err{color:var(--kum);font-weight:600;font-size:15px}
+.nms.ad .hint{color:var(--soft);font-size:15px;font-weight:400}
+.nms.ad .pv{border:2px dashed #0b253355;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.nms.ad.m .pv{padding:10px;gap:6px}
+.nms.ad .stepn{font-size:15px;color:var(--soft)}
+.nms.ad .mt{margin-top:auto}
+.nms.ad .btn.big{min-height:56px}
+.nms.ad .btn.bad{color:var(--kum)}
+.nms.ad .btn[disabled]{opacity:.5;cursor:default}
+.nms.ad .opt{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;min-height:64px;width:100%}
+.nms.ad .opt[aria-checked=true]{border-color:var(--deep);background:var(--s1)}
+.nms.ad .opt i{width:22px;height:22px;border-radius:50%;border:2px solid var(--deep);flex:none}
+.nms.ad .opt[aria-checked=true] i{border-width:7px}
+.nms.ad .opt b{display:block;line-height:1.3}
+.nms.ad .opt span span{font-size:15px;color:var(--soft);line-height:1.35;display:block}
+.nms.ad .pics button{position:relative;border:3px solid transparent}
+.nms.ad .pics [aria-pressed=true]{border-color:var(--kum)}
+.nms.ad .pics [aria-pressed=true]::after{content:"\2713";position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;background:var(--kum);color:#fff;font-weight:600;line-height:28px;text-align:center}
+.nms.ad .big-photo{width:100%;border-radius:14px;overflow:hidden;background:#0b2533}
+.nms.ad .big-photo img{width:100%;height:100%;object-fit:contain;display:block}
+.nms.ad .toast{display:flex;gap:14px;align-items:center;width:max-content;text-align:left}
+.nms.ad .toast button{font-weight:600;text-decoration:underline;min-height:36px;color:#fff}
+.nms.ad.d .toast{bottom:28px}
+/* On a phone at the top, so it never covers Back, Next or Save */
+.nms.ad.m .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
+.nms.ad .login{flex:1;display:grid;place-items:center;padding:16px;overflow:auto}
+.nms.ad .login form{width:min(400px,100%);display:flex;flex-direction:column;gap:14px;padding:20px}
+.nms.ad .login img{width:72px;height:72px;border-radius:50%;background:#fff;object-fit:contain}
+.nms.ad .textlink{color:var(--deep);text-decoration:underline;text-underline-offset:3px;font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+.nms.ad .ask{position:fixed;inset:0;margin:auto;width:min(420px,calc(100% - 32px));border:0;border-radius:16px;padding:20px;background:var(--card);color:var(--ink)}
+.nms.ad .ask::backdrop{background:#0b253380}
+.nms.ad.d .main4{grid-template-columns:repeat(4,1fr)}
+.nms.ad.m .door{min-height:48px;display:flex;flex-direction:column;justify-content:center}
+@media (max-width:380px){.nms.ad.m .field input[type=date]{padding:6px 4px;font-size:15px}.nms.ad.m .chips button{padding:2px 10px}}

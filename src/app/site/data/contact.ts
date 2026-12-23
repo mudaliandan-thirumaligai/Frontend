@@ -8,6 +8,8 @@ import { QUIET } from '../../interceptor/network.interceptor';
 export interface ContactRequest {
   name: string;
   type: 'shishya' | 'abhimani';
+  /** What it is about, for the admin's list of requests. */
+  kind: 'group' | 'samashrayanam' | 'message';
   mobile: string;
   whatsappNumber?: string;
   postalAddress?: string;
