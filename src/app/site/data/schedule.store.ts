@@ -3,6 +3,7 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { environment } from '../../environment/environment';
 import { QUIET } from '../../interceptor/network.interceptor';
 import { homeAt, todayYmd, ymd } from './events.store';
+import { HOMES } from './content';
 
 /** A stay as GET /schedule returns it. */
 interface ApiStay {
@@ -55,11 +56,12 @@ function toStay(x: ApiStay): Stay {
     : `${s.wd} ${s.day} ${s.month} ${s.year}`;
   const place = title((x.place || '').trim());
   const address = (x.address || '').trim();
+  const exact = HOMES.findIndex(h => h[0].toLowerCase() === place.toLowerCase());
   return {
     id: x._id, place, address: address.toLowerCase() === place.toLowerCase() ? '' : address,
     contact: (x.contact || '').trim(), info: (x.additionalInfo || '').trim(),
     startYmd: ymd(start), endYmd: ymd(end), dd: +s.day, mon: s.month.slice(0, 3), year: s.year,
-    when, short: multi ? `${s.day}${s.month !== e.month ? ' ' + s.month.slice(0, 3) : ''} to ${e.day} ${e.month.slice(0, 3)}` : `${s.wd} ${s.day} ${s.month.slice(0, 3)}`, till: `${e.wd} ${e.day} ${e.month}`, home: homeAt(place + ' ' + address),
+    when, short: multi ? `${s.day}${s.month !== e.month ? ' ' + s.month.slice(0, 3) : ''} to ${e.day} ${e.month.slice(0, 3)}` : `${s.wd} ${s.day} ${s.month.slice(0, 3)}`, till: `${e.wd} ${e.day} ${e.month}`, home: exact >= 0 ? exact : homeAt(place + ' ' + address),
   };
 }
 
@@ -95,8 +97,8 @@ export class ScheduleStore {
     this.status.set('ok');
   }
 
-  /** Where he is today, if the schedule says. */
-  readonly now = computed(() => { const t = todayYmd(); return this.all().find(s => s.startYmd <= t && s.endYmd >= t); });
+  /** Where he is today, if the schedule says; on a day he travels, the place he goes to. */
+  readonly now = computed(() => { const t = todayYmd(); return this.all().filter(s => s.startYmd <= t && s.endYmd >= t).pop(); });
   /** Planned, soonest first. */
   readonly next = computed(() => { const t = todayYmd(); return this.all().filter(s => s.startYmd > t); });
   /** Finished, latest first. */

@@ -20,7 +20,7 @@ import { PagerComponent, pageOf } from '../../ui/pager.component';
       @if (sched.status() === 'error') {<p class="sub">Swamy's travels could not be loaded. Please try again later.</p>}
       @if (sched.status() === 'ok') {
         @if (sched.now(); as s) {
-          <div class="dark"><div class="eyebrow"><span>Now</span><span>till {{ s.till }}</span></div><h2>{{ s.place }}</h2>@if (s.address || s.info) {<p>{{ s.address || s.info }}</p>}</div>
+          <div class="dark"><div class="eyebrow"><span>Now</span><span>till {{ s.till }}</span></div><h2>{{ s.place }}</h2>@if (s.address) {<p>{{ s.address }}</p>}@if (s.info) {<p>{{ s.info }}</p>}@if (s.contact) {<p>To meet him: {{ s.contact }}</p>}</div>
         } @else {
           <div class="dark"><div class="eyebrow"><span>Now</span></div><h2>No travel listed for today</h2><p>His travels show here when they are planned.</p></div>
         }

@@ -41,7 +41,7 @@ export class TouchPage {
     if (p) { this.site.say(p); return; }
     const m = mobileOf(mobile);
     this.sending.set(true);
-    this.api.send({ name: name.trim(), type: type === 'abhimani' ? 'abhimani' : 'shishya', mobile: m, query: 'Message to Swamy: ' + text.trim() }).subscribe({
+    this.api.send({ kind: 'message', name: name.trim(), type: type === 'abhimani' ? 'abhimani' : 'shishya', mobile: m, query: 'Message to Swamy: ' + text.trim() }).subscribe({
       next: () => { this.sending.set(false); this.wrote.set({ name: name.trim(), mobile: m.slice(0, 5) + ' ' + m.slice(5) }); this.wdraft = { name: '', type: 'shishya', mobile: '', text: '' }; },
       error: () => { this.sending.set(false); this.site.say('Could not send. Please try again.'); },
     });
@@ -54,7 +54,7 @@ export class TouchPage {
     if (p) { this.site.say(p); return; }
     const m = mobileOf(mobile);
     this.sending.set(true);
-    this.api.send({ name: name.trim(), type: type === 'abhimani' ? 'abhimani' : 'shishya', mobile: m, whatsappNumber: m, postalAddress: town.trim() || undefined, query: 'Please add me to the WhatsApp group' }).subscribe({
+    this.api.send({ kind: 'group', name: name.trim(), type: type === 'abhimani' ? 'abhimani' : 'shishya', mobile: m, whatsappNumber: m, postalAddress: town.trim() || undefined, query: 'Please add me to the WhatsApp group' }).subscribe({
       next: () => { this.sending.set(false); this.joined.set({ name: name.trim(), mobile: m.slice(0, 5) + ' ' + m.slice(5) }); this.draft = { name: '', type: 'shishya', mobile: '', town: '' }; },
       error: () => { this.sending.set(false); this.site.say('Could not send. Please try again.'); },
     });

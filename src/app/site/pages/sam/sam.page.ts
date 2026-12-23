@@ -42,7 +42,7 @@ export class SamPage {
     if (p) { this.site.say(p); return; }
     const m = mobileOf(mobile);
     this.sending.set(true);
-    this.api.send({ name: name.trim(), type: type === 'shishya' ? 'shishya' : 'abhimani', mobile: m, postalAddress: town.trim() || undefined, query: 'Samashrayanam request' + (town.trim() ? ' · ' + town.trim() : '') }).subscribe({
+    this.api.send({ kind: 'samashrayanam', name: name.trim(), type: type === 'shishya' ? 'shishya' : 'abhimani', mobile: m, postalAddress: town.trim() || undefined, query: 'Samashrayanam request' + (town.trim() ? ' · ' + town.trim() : '') }).subscribe({
       next: () => { this.sending.set(false); this.sent.set({ name: name.trim(), mobile: m.slice(0, 5) + ' ' + m.slice(5) }); this.draft = { name: '', type: 'abhimani', mobile: '', town: '' }; },
       error: () => { this.sending.set(false); this.site.say('Could not send. Please try again, or email sridasarathy@gmail.com.'); },
     });

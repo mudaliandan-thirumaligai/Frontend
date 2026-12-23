@@ -1,11 +1,13 @@
 import { Component, computed, inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SiteService } from '../../site.service';
 import { DAILY, TH } from '../../data/content';
 import { EventsStore, todayYmd } from '../../data/events.store';
 import { ScheduleStore } from '../../data/schedule.store';
 import { IMG, MUD_PT, MUD_VT } from '../../data/site';
+import { TodayStore } from '../../data/today.store';
 import { EvRowComponent } from '../../ui/ev-row.component';
 import { IconComponent } from '../../ui/icon.component';
 
@@ -20,14 +22,24 @@ import { IconComponent } from '../../ui/icon.component';
     <ng-template #today>
       @switch (day()) {
         @case ('star') {
-          <div class="today hi"><div class="eyebrow"><span class="tag t-t">Thirunakshatram today</span><span>Sat 2 Jan · {{ star.s }}</span></div><h2>{{ star.n }}</h2><p class="sub" style="margin-bottom:8px">An Acharya of our house. Recite his thaniyan today.</p><div class="row"><a class="btn kum" routerLink="/prayers/today" [queryParams]="{ step: starStep || null }">Recite his thaniyan</a><a class="btn sec" routerLink="/swamy" [queryParams]="{ tab: 2 }">Who was he?</a></div></div>
+          @if (event(); as e) {
+            <div class="today hi"><div class="eyebrow"><span class="tag t-t">Thirunakshatram today</span><span>{{ e.dy }} {{ e.dd }} {{ e.mon }}</span></div><h2>{{ e.name }}</h2><p class="sub" style="margin-bottom:8px">{{ e.place }}</p><div class="row">@if (step(e.th); as s) {<a class="btn kum" routerLink="/prayers/today" [queryParams]="{ step: s === 1 ? null : s - 1 }">Recite his thaniyan</a>} @else if (e.th === 'mud') {<a class="btn kum" [routerLink]="'/prayers/p/' + MUD_PT">Recite his thaniyan</a>}<a class="btn sec" [routerLink]="'/utsavams/' + e.id">About the day</a></div></div>
+          } @else if (stars()[0]; as a) {
+            <div class="today hi"><div class="eyebrow"><span class="tag t-t">Thirunakshatram today</span><span>{{ dateText }}@if (site.desktop()) { · {{ now.tamil() }}}</span></div><h2>{{ a.name }}</h2><p class="sub" style="margin-bottom:8px">{{ a.house ? 'An Acharya of our house.' : 'One of our guru parampara.' }} @if (stars().length > 1) {Today is also the thirunakshatram of @for (o of stars().slice(1); track o.name) {<a class="link" style="display:inline" [routerLink]="o.thaniyan">{{ o.name }}</a>{{ $last ? '.' : $index === stars().length - 3 ? ' and ' : ', ' }}}} @else {Recite the thaniyan today.}</p><div class="row"><a class="btn kum" [routerLink]="a.thaniyan">Recite the thaniyan</a>@if (a.about) {<a class="btn sec" [routerLink]="a.about">Who was he?</a>}</div></div>
+          } @else {
+            <div class="today hi"><div class="eyebrow"><span class="tag t-t">Thirunakshatram today</span><span>Sat 2 Jan · {{ star.s }}</span></div><h2>{{ star.n }}</h2><p class="sub" style="margin-bottom:8px">An Acharya of our house. Recite his thaniyan today.</p><div class="row"><a class="btn kum" routerLink="/prayers/today" [queryParams]="{ step: starStep || null }">Recite his thaniyan</a><a class="btn sec" routerLink="/swamy" [queryParams]="{ tab: 2 }">Who was he?</a></div></div>
+          }
         }
         @case ('big') {
+          @if (event(); as e) {
+            <div class="dark"><div class="eyebrow"><span>Today</span><span>{{ e.dy }} {{ e.dd }} {{ e.mon }}</span></div><h2>{{ e.name }}</h2><p>{{ e.place }}</p><div class="row" style="margin-top:8px"><a class="btn wht" [routerLink]="'/utsavams/' + e.id">Agenda, invitation</a></div></div>
+          } @else {
           <div class="dark"><div class="eyebrow"><span>Chithirai Punarpusam 2027</span><span>1000th year</span></div><h2>Mudaliandan's 1000th Thirunakshatram</h2><p><span class="ph">‹date›</span> · Singaperumal Koil · <span class="ph">‹time›</span></p><div class="row" style="margin-top:8px"><a class="btn wht" routerLink="/1000-years">The 1000 years</a><button class="btn out" (click)="site.say('The agenda and invitation appear here once they are ready')">Agenda, invitation</button></div></div>
           <div class="today"><div class="eyebrow"><span class="tag t-t">Learn before you go</span></div><h2>His thaniyan and Vaazhi Thirunaamam</h2><div class="row"><a class="btn pri" [routerLink]="'/prayers/p/' + MUD_PT">Thaniyan</a><a class="btn sec" [routerLink]="'/prayers/v/' + MUD_VT">Vaazhi Thirunaamam</a></div></div>
+          }
         }
         @default {
-          <div class="today"><div class="eyebrow"><span>Wed 23 Dec · Margazhi</span><span>About 3 min</span></div><h2>Today's prayers</h2><div class="row"><a class="btn pri" routerLink="/prayers/today">Recite now</a><a class="btn sec" routerLink="/prayers/today" [queryParams]="{ play: 1 }">Listen</a></div></div>
+          <div class="today"><div class="eyebrow"><span>{{ dateText }}@if (now.tamil(); as t) { · {{ t }}}</span><span>About 3 min</span></div><h2>Today's prayers</h2>@if (stars().length) {<p class="sub" style="margin-bottom:8px">Thirunakshatram today: @for (a of stars(); track a.name) {<a class="link" style="display:inline" [routerLink]="a.thaniyan">{{ a.name }}</a>{{ $last ? '' : ', ' }}}</p>}<div class="row"><a class="btn pri" routerLink="/prayers/today">Recite now</a><a class="btn sec" routerLink="/prayers/today" [queryParams]="{ play: 1 }">Listen</a></div></div>
         }
       }
     </ng-template>
@@ -59,7 +71,25 @@ import { IconComponent } from '../../ui/icon.component';
 })
 export class HomePage {
   site = inject(SiteService);
-  day = computed(() => this.site.day());
+  /** ?day= in the address, or the menu's preview: show the sample content of that kind of day. */
+  private params = toSignal(inject(ActivatedRoute).queryParamMap);
+  private preview = computed(() => !!this.params()?.has('day'));
+  now = inject(TodayStore);
+  /** Whose thirunakshatram it is today, by the Tamil calendar. */
+  stars = computed(() => (this.preview() ? [] : this.now.stars()));
+  private kind = computed(() => (this.preview() ? this.site.day() : this.now.kind()));
+  /** The kind of day. A great day needs an event listed for today, a thirunakshatram an event or an Acharya; without them it is a normal day. */
+  day = computed(() => (this.preview() || this.event() || (this.kind() === 'star' && this.stars().length) ? this.kind() : 'norm'));
+  /** Today's event behind that choice. */
+  event = computed(() => {
+    const kind = this.kind();
+    if (this.preview() || kind === 'norm') return undefined;
+    const today = this.store.onDay(todayYmd());
+    return kind === 'star' ? today.find(e => e.type === 't') : today.find(e => e.type === 'u') ?? today[0];
+  });
+  /** Where a house Acharya's thaniyan is in Today's prayers, counted from 1; 0 when it isn't there. */
+  step = (th?: string) => DAILY.indexOf(th as any) + 1;
+  dateText = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date()).replace(',', '');
   IMG = IMG;
   MUD_PT = MUD_PT;
   MUD_VT = MUD_VT;

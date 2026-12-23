@@ -8,6 +8,7 @@ import {
 } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { QUIET } from './network.interceptor';
 import { ToastService } from '../shared/services/toast.service';
 
 @Injectable()
@@ -31,6 +32,8 @@ export class AuthInterceptor implements HttpInterceptor {
 
     return next.handle(authReq).pipe(
       catchError((error: HttpErrorResponse) => {
+
+        if (req.context.get(QUIET)) return throwError(() => error);
 
         // A wrong password at sign-in is not an expired login; the sign-in page says so itself.
         if (error.status === 401 && !req.url.endsWith('/auth/signin')) {
