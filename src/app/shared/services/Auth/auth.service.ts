@@ -65,11 +65,11 @@ export class AuthService {
   }
 
   forgotPassword(username: string): Observable<any> {
-    return this.http.post(`${environment.apiUrl}/auth/forgot-password`, { username });
+    return this.http.post(`${environment.apiUrl}/auth/forgot-password`, { username }, { context: new HttpContext().set(QUIET, true) });
   }
 
   resetPassword(token: string, newPassword: string): Observable<any> {
-    return this.http.post(`${environment.apiUrl}/auth/reset-password`, { token, newPassword });
+    return this.http.post(`${environment.apiUrl}/auth/reset-password`, { token, newPassword }, { context: new HttpContext().set(QUIET, true) });
   }
 
   changePassword(payload: { oldPassword: string; newPassword: string }) {

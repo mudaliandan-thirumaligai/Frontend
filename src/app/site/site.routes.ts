@@ -29,6 +29,8 @@ export const SITE_ROUTES: Routes = [{
     { path: 'aacharyas', data: { key: 'acharyas' }, loadComponent: () => import('./pages/acharyas/acharyas.page').then(m => m.AcharyasPage) },
     { path: 'aacharyas/:ga', data: { key: 'gach' }, loadComponent: () => import('./pages/gach/gach.page').then(m => m.GachPage) },
     { path: 'signin', data: { key: 'signin' }, loadComponent: () => import('./pages/signin/signin.page').then(m => m.SigninPage) },
+    { path: 'forgot-password', data: { key: 'forgot' }, loadComponent: () => import('./pages/signin/forgot.page').then(m => m.ForgotPage) },
+    { path: 'reset-password', data: { key: 'reset' }, loadComponent: () => import('./pages/signin/reset.page').then(m => m.ResetPage) },
     { path: 'samashrayanam', data: { key: 'sam' }, loadComponent: () => import('./pages/sam/sam.page').then(m => m.SamPage) },
     { path: 'stay-in-touch', data: { key: 'touch' }, loadComponent: () => import('./pages/touch/touch.page').then(m => m.TouchPage) },
     { path: 'give', data: { key: 'give' }, loadComponent: () => import('./pages/give/give.page').then(m => m.GivePage) },
