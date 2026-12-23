@@ -15,7 +15,7 @@ import { Mode, Two, changed, modeOf, pack, two, typed } from '../data/lang';
 import { Errors, focusFirstError, hasErrors } from '../ui/form';
 import { StateComponent } from '../ui/state.component';
 import { StepsComponent } from '../ui/steps.component';
-import { HOMES } from '../../site/data/content';
+import { CONTENT_EN } from '../../site/data/content.en';
 
 type Field = 'a' | 'b' | 'contact';
 type Values = Record<Field, string>;
@@ -85,7 +85,7 @@ export class StayFormPage implements OnInit {
   id = input('');
   typed = typed;
 
-  homes = HOMES.map(h => [h[0], h[0]] as const);
+  homes = CONTENT_EN.HOMES.map(h => [h.name, h.name] as const);
   f = Object.fromEntries(Object.keys(EMPTY).map(k => [k, signal('')])) as Record<Field, ReturnType<typeof signal<string>>>;
   /** The fields written in English, Tamil or both, and which of those the admin writes in. */
   tx = Object.fromEntries(LOC.map(k => [k, signal(two(''))])) as Record<Loc, WritableSignal<Two>>;

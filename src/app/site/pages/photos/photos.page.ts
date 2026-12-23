@@ -1,7 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SiteService } from '../../site.service';
-import { SegTabsComponent } from '../../ui/seg-tabs.component';
 import { PagerComponent, pageOf } from '../../ui/pager.component';
 import { IMG, PICS, num } from '../../data/site';
 import { GalleryStore, thumb } from '../../data/media.store';
@@ -13,7 +12,7 @@ import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 /** photos() in docs/prototypes/review.html. */
 @Component({
   selector: 'nm-photos-page',
-  imports: [RouterLink, SegTabsComponent, PagerComponent, LocalizedPipe, LangTagComponent, TranslocoPipe],
+  imports: [RouterLink, PagerComponent, LocalizedPipe, LangTagComponent, TranslocoPipe],
   providers: [provideTranslocoScope('photos')],
   host: { style: 'display:contents' },
   template: `

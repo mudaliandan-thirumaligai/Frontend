@@ -90,7 +90,7 @@ function toSite(x: ApiEvent): StoreEvent {
   const withMonth = (m?: string) => (m ? when + ' · ' + m : when);
   return {
     id: String(x.eventNumber), dd: +s.day, dy: s.wd, mon: s.month.slice(0, 3), type, name: mapText(x.name), place,
-    start, end, startYmd: ymd(start), endYmd: ymd(end), when: { en: withMonth(enText(tm)), ta: tm.ta && withMonth(tm.ta) },
+    start, end, startYmd: ymd(start), endYmd: ymd(end), when: { en: withMonth(enText(tm)), ta: tm.ta && !tm.ta.startsWith('[TA] ') ? withMonth(tm.ta) : '' },
     details: mapText(x.description), invite: x.pathirikai || undefined, photos: x.googleDriveLink || undefined,
     maps: url || (enPlace ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(enPlace) : undefined),
     th: thaniyanOf(type, enText(x.name), enText(x.description)),

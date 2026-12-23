@@ -12,20 +12,21 @@ export const text = (v: LocalizedText | string | null | undefined) => { const t 
 /** Both languages in one text, to search in. */
 export const words = (v: LocalizedText | string | null | undefined) => { const t = two(v); return `${t.en} ${t.ta}`; };
 /** Tamil that is still the migration placeholder "[TA] …" counts as not added yet. */
-const realTa = (s: string) => !!s.trim() && !s.startsWith('[TA] ');
+export const realTa = (s: string) => !!s.trim() && !s.startsWith('[TA] ');
 /** The picker for an entry from what is stored: both languages, only Tamil, else English. */
 export function modeOf(list: Two[]): Mode {
   const en = list.some(v => v.en.trim()), ta = list.some(v => realTa(v.ta));
   return en && ta ? 'both' : ta ? 'ta' : 'en';
 }
-/** What was typed in the boxes shown, to see whether a field is filled in. */
-export const typed = (m: Mode, v: Two) => (m === 'en' ? v.en.trim() : m === 'ta' ? v.ta.trim() : v.en.trim() || v.ta.trim());
+/** What was typed in the boxes shown, to see whether a field is filled in. A "[TA] " placeholder is not Tamil (its box shows empty). */
+export const typed = (m: Mode, v: Two) => { const ta = realTa(v.ta) ? v.ta.trim() : ''; return m === 'en' ? v.en.trim() : m === 'ta' ? ta : v.en.trim() || ta; };
 /**
- * What one field sends: the language shown from `cur`, the other kept as stored in `was`
- * (an update replaces the whole object). null when nothing real is left (an empty box beside a "[TA] " placeholder): that clears an optional field.
+ * What one field sends (an update replaces the whole object): each side from `cur`. A side hidden by the picker
+ * is still sent from `cur`: untouched it equals `was`, and text typed there before switching (in Both) is kept.
+ * null when nothing real is left (an empty box beside a "[TA] " placeholder): that clears an optional field.
  */
-export function pack(m: Mode, cur: Two, was: Two): Two | null {
-  const v = { en: (m === 'ta' ? was : cur).en.trim(), ta: (m === 'en' ? was : cur).ta.trim() };
+export function pack(_m: Mode, cur: Two, _was: Two): Two | null {
+  const v = { en: cur.en.trim(), ta: cur.ta.trim() };
   return v.en || realTa(v.ta) ? v : null;
 }
 /** Whether a field would send something other than what is stored. */

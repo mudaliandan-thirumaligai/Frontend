@@ -655,6 +655,10 @@
     "without": {
       "ta": "Save without Tamil",
       "en": "Save without English"
+    },
+    "keepOld": {
+      "ta": "Keep the old Tamil",
+      "en": "Keep the old English"
     }
   }
 }

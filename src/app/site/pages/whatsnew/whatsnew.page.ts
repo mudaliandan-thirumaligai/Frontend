@@ -7,7 +7,7 @@ import { EventsStore, monthLabel, todayYmd } from '../../data/events.store';
 import { ScheduleStore } from '../../data/schedule.store';
 import { GalleryStore, VideosStore, thumb } from '../../data/media.store';
 import { IconComponent } from '../../ui/icon.component';
-import { videoEmbedUrl } from '../../../pages/User/Videos/video-embed';
+import { videoEmbedUrl } from '../../data/video-embed';
 import { LocalizedText, pick } from '../../../shared/i18n/localized';
 import { LanguageService } from '../../../shared/services/language.service';
 import { LangTagComponent } from '../../ui/lang-tag.component';

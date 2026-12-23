@@ -15,7 +15,7 @@ import { Mode, Two, changed, modeOf, pack, text, two, typed } from '../data/lang
 import { Errors, focusFirstError, hasErrors } from '../ui/form';
 import { StateComponent } from '../ui/state.component';
 import { StepsComponent } from '../ui/steps.component';
-import { HOMES } from '../../site/data/content';
+import { CONTENT_EN } from '../../site/data/content.en';
 
 /** The text fields of the form and what the backend calls them. */
 const TEXT = { kind: 'eventLevel', invite: 'pathirikai', photos: 'googleDriveLink' } as const;
@@ -139,7 +139,7 @@ export class UtsavamFormPage implements OnInit {
   private loc = inject(AdminText).loc;
   levels = computed(() => LEVELS.map(([v, key]) => [v, this.t(key)] as const));
   steps = computed(() => ['What', 'When', 'Where', 'Check'].map(s => this.t('utsavamForm.step' + s)));
-  homes = HOMES.map(h => [`Thirumaligai, ${h[0]}`, h[0]] as const);
+  homes = CONTENT_EN.HOMES.map(h => [`Thirumaligai, ${h.name}`, h.name] as const);
   dd = dd;
   mon = mon;
 
@@ -230,6 +230,8 @@ export class UtsavamFormPage implements OnInit {
       now[k] = v;
     }
     this.filled.set(now);
+    // Show the languages the texts are now in, so a bilingual or Tamil-only copy keeps its Tamil boxes
+    if (now.name || now.place || now.about) this.mode.set(modeOf([this.tx.name(), this.tx.place(), this.tx.about()]));
   }
 
   /** The problems of one step. What was already missing in an old utsavam may stay missing. */

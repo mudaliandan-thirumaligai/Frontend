@@ -8,6 +8,8 @@ function fill<T>(en: T, ta: unknown): T {
   if (ta == null) return en;
   if (Array.isArray(en)) return en.map((x, i) => fill(x, (ta as unknown[])[i])) as T;
   if (en && typeof en === 'object') return Object.fromEntries(Object.entries(en).map(([k, v]) => [k, fill(v, (ta as Record<string, unknown>)[k])])) as T;
+  // A "[TA] " placeholder is not Tamil yet: readers get the English (D19).
+  if (typeof ta === 'string' && ta.startsWith('[TA] ')) return en;
   return ta as T;
 }
 

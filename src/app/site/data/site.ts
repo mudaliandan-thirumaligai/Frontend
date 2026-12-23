@@ -1,5 +1,5 @@
 /* Lists and helpers from docs/prototypes/review.html, kept 1:1. */
-import { GA, HA, HT, PT, VT } from './content';
+import { CONTENT_EN } from './content.en';
 
 /** Preview-only pieces (the "All pages" index and the day switch in the menu). Set to false before going live. */
 export const PREVIEW = false;
@@ -11,21 +11,15 @@ export const ALB = ['December 2026', 'November 2026', 'October 2026', 'September
 export const albPics = (a: number) => Array.from({ length: 9 }, (_, k) => PICS[(k + a * 2) % PICS.length]);
 
 export type Lib = 'h' | 'p' | 'v';
-export const libOf = (k: Lib) => (k === 'h' ? HA : k === 'p' ? PT : VT);
-export const LIBN: Record<Lib, string> = { h: 'Thaniyans of our house', p: 'Pothu Thaniyans', v: 'Vaazhi Thirunaamam' };
-/** House Acharya name, or null when the name is still to come (show a placeholder "name of Acharya N"). */
-export const hname = (x: string[]) => x[1] || null;
-export const gkey = (a: string[]) => a[0].replace(/\(.*\)/, '').trim().split(' ').pop()!.toLowerCase();
-export const MUD_PT = PT.findIndex(x => x[0] === 'Sri Mudaliandan');
-export const MUD_VT = VT.findIndex(x => x[0] === 'Sri Mudaliandan');
-export const MUD_GA = GA.findIndex(x => /Mudaliandan/.test(x[0]));
-export const HT_COUNT = HT.length;
+export const MUD_PT = CONTENT_EN.PT.findIndex(x => x.name === 'Sri Mudaliandan');
+export const MUD_VT = CONTENT_EN.VT.findIndex(x => x.name === 'Sri Mudaliandan');
+export const MUD_GA = CONTENT_EN.GA.findIndex(x => /Mudaliandan/.test(x.name));
 
 /** Split prayer text into lines (the prototype turns each newline into <br>). */
 export const lines = (t: string) => t.split('\n');
 
 /** Page titles: the phone top bar and the desktop "Back to ..." button. */
-export const TITLES: Record<string, string> = { home: 'Home', signin: 'Admin login', forgot: 'Forgot password', reset: 'New password', swamy: 'Swamy', pray: "Today's prayers", cal: 'Utsavams', past: 'Utsavams', event: 'Utsavam', year: '1000 years', sam: 'Samashrayanam', homes: 'Our Thirumaligais', home1: 'Our Thirumaligais', touch: 'Stay in touch', give: 'Give', thirumaligai: 'The Thirumaligai', lineage: 'Our Acharyas', hach: 'Our Acharyas', azhwars: 'Azhwargal', azhwar: 'Azhwargal', acharyas: 'Aacharyas', gach: 'Aacharyas', prayers: 'Prayers', reader: 'Prayers', photos: 'Photos', album: 'Photos', photo: 'Photo', videos: 'Videos', docs: 'Documents', wedding: "Swamy's wedding", month: 'Round-up', bio: 'His life', travels: 'Earlier travels', notfound: 'Not found', pages: 'All pages', whatsnew: "What's new" };
+export const TITLES: Record<string, string> = { home: 'Home', swamy: 'Swamy', pray: "Today's prayers", cal: 'Utsavams', past: 'Utsavams', event: 'Utsavam', year: '1000 years', sam: 'Samashrayanam', homes: 'Our Thirumaligais', home1: 'Our Thirumaligais', touch: 'Stay in touch', give: 'Give', thirumaligai: 'The Thirumaligai', lineage: 'Our Acharyas', hach: 'Our Acharyas', azhwars: 'Azhwargal', azhwar: 'Azhwargal', acharyas: 'Aacharyas', gach: 'Aacharyas', prayers: 'Prayers', reader: 'Prayers', photos: 'Photos', album: 'Photos', photo: 'Photo', videos: 'Videos', docs: 'Documents', wedding: "Swamy's wedding", month: 'Round-up', bio: 'His life', travels: 'Earlier travels', notfound: 'Not found', pages: 'All pages', whatsnew: "What's new" };
 
 /** A link: router path plus optional query params. */
 export interface SiteLink { label: string; path: string; q?: Record<string, string | number> }
@@ -46,7 +40,7 @@ export const MENU: [string, SiteLink[]][] = [
 export const IDX: [string, [string, string, string, Record<string, string | number>?][]][] = [
   ['Home', [['P1', 'Home', '/']]],
   ['Swamy', [['P4', 'Where he is', '/swamy'], ['P3', 'About Swamy', '/swamy', { tab: 1 }], ['P3a', 'Our Acharyas (the last 4)', '/swamy', { tab: 2 }], ['P3', 'His biography', '/swamy/biography'], ['B9', "Swamy's wedding", '/swamy/wedding'], ['P4', 'Earlier travels', '/swamy/travels']]],
-  ['Acharyas of our house', [['P3a', 'All, from Mudaliandan', '/acharyas-of-our-house'], ['P3a', 'One Acharya of our house', '/acharyas-of-our-house/' + (HT.length - 4)]]],
+  ['Acharyas of our house', [['P3a', 'All, from Mudaliandan', '/acharyas-of-our-house'], ['P3a', 'One Acharya of our house', '/acharyas-of-our-house/' + (CONTENT_EN.HT.length - 4)]]],
   ['Our Thirumaligais', [['P2', 'The Thirumaligai', '/thirumaligai'], ['P7', 'The seven Thirumaligais', '/thirumaligais'], ['P8', 'One Thirumaligai', '/thirumaligais/0']]],
   ['Utsavams', [['P13', 'Coming up', '/utsavams'], ['P13', 'This month', '/utsavams', { tab: 1 }], ['P14', 'Past, month by month', '/utsavams', { tab: 2 }], ['P14', 'One month round-up', '/utsavams/month/2026-11'], ['P13', 'One utsavam', '/utsavams/24'], ['New', 'The 1000 years', '/1000-years']]],
   ['Photos, videos, documents', [['P15', 'Photos', '/photos'], ['P15', 'One album', '/photos/0'], ['P15', 'One photo', '/photos/0/0'], ['P16', 'Videos', '/videos'], ['P17', 'Documents', '/documents']]],

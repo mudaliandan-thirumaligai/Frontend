@@ -156,7 +156,7 @@ export class PhotoAddPage {
     const asks = this.from() === 'yes' ? !this.hasPlace() && !!this.f.nudge.ask(this.f.mode, { place: [this.place(), two('')] }, () => this.save()) : this.f.ask(() => this.save());
     if (asks) { if (!this.ui.desktop()) this.step.set(0); return; }
     const e = this.from() === 'yes' ? this.event() : undefined, when = this.f.when(), none = two('');
-    if (e) { this.up.start(this.picks(), { utsavamName: e.name, year: +dayOf(e.startDate).slice(0, 4), location: this.hasPlace() ? e.location! : pack(this.f.mode(), this.place(), none)!, eventId: e._id }); }
+    if (e) { this.up.start(this.picks(), { utsavamName: { en: two(e.name).en.slice(0, 120), ta: two(e.name).ta.slice(0, 120) }, year: +dayOf(e.startDate).slice(0, 4), location: this.hasPlace() ? e.location! : pack(this.f.mode(), this.place(), none)!, eventId: e._id }); }
     else {
       const { location, about } = this.f.texts();
       this.up.start(this.picks(), { utsavamName: { en: (about.en ?? '').slice(0, 120), ta: (about.ta ?? '').slice(0, 120) }, year: when.year ?? +when.takenOn!.slice(0, 4), location, takenOn: when.takenOn, about });

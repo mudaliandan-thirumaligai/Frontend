@@ -16,7 +16,7 @@ import { StateComponent } from '../ui/state.component';
 import { mobileOf } from '../../site/data/contact';
 import { num } from '../../site/data/site';
 import { SegTabsComponent } from '../../site/ui/seg-tabs.component';
-import { exportToExcel } from '../../pages/Admin/Shishya-List/excel.utils';
+import { exportToExcel } from '../data/excel.utils';
 
 /** People: the list from the server, the chosen person (?id=), and one form to add or change. On a phone these take turns. */
 @Component({

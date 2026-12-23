@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
+import { catchError, of } from 'rxjs';
 import { TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { adminOnly } from './admin.guard';
 
@@ -16,8 +17,8 @@ export const ADMIN_ROUTES: Routes = [
     path: '',
     // Loads i18n/admin/{lang}.json with the first admin page
     providers: [provideTranslocoScope('admin')],
-    // Pages wait for it, so text made in TypeScript is never a bare key
-    resolve: { text: () => { const i = inject(TranslocoService); return i.load('admin/' + i.getActiveLang()); } },
+    // Pages wait for it, so text made in TypeScript is never a bare key; if it fails to load, the page still opens
+    resolve: { text: () => { const i = inject(TranslocoService); return i.load('admin/' + i.getActiveLang()).pipe(catchError(() => of(null))); } },
     loadComponent: () => import('./layout/admin-layout.component').then(m => m.AdminLayoutComponent),
     children: [
       { path: 'sign-in', data: { title: 'titles.signIn', bare: true }, loadComponent: () => import('./pages/sign-in.page').then(m => m.SignInPage) },

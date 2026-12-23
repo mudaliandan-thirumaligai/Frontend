@@ -4,7 +4,7 @@ import { IconComponent } from '../../ui/icon.component';
 import { PagerComponent, pageOf } from '../../ui/pager.component';
 import { num } from '../../data/site';
 import { VideosStore } from '../../data/media.store';
-import { videoEmbedUrl } from '../../../pages/User/Videos/video-embed';
+import { videoEmbedUrl } from '../../data/video-embed';
 import { LocalizedPipe, pick } from '../../../shared/i18n/localized';
 import { LanguageService } from '../../../shared/services/language.service';
 import { LangTagComponent } from '../../ui/lang-tag.component';

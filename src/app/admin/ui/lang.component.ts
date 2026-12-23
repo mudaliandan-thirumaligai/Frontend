@@ -1,6 +1,6 @@
 import { Component, WritableSignal, computed, input, model, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Mode, Two, missing } from '../data/lang';
+import { Mode, Two, missing, realTa } from '../data/lang';
 import { FieldComponent } from './field.component';
 
 let n = 0;
@@ -67,7 +67,9 @@ export class Nudge {
   readonly need = signal<'' | 'en' | 'ta'>('');
   /** Asking for a new entry: "Add the Tamil too?" */
   readonly fresh = signal(false);
-  /** What "Save without …" does. */
+  /** The stored entry has real text in the language asked for: the button says "Keep the old …". */
+  readonly old = signal(false);
+  /** What "Save without …" (or "Keep the old …") does. */
   save: () => void = () => {};
 
   /** Call before saving, with each field as [now, stored] by its ad-text key. Returns the key it asks about; '' means save now. */
@@ -78,6 +80,7 @@ export class Nudge {
       if (!l) continue;
       this.need.set(l);
       this.fresh.set(!was.en.trim() && !was.ta.trim());
+      this.old.set(l === 'ta' ? realTa(was.ta) : !!was.en.trim());
       this.save = save;
       mode.set('both');
       setTimeout(() => setTimeout(() => {
@@ -101,7 +104,7 @@ export class Nudge {
     @if (n().need(); as l) {
       <div class="card col" role="status" style="gap:8px">
         <b>{{ 'admin.entry.' + (n().fresh() ? 'addToo.' : 'updateToo.') + l | transloco }}</b>
-        <button class="btn sec" type="button" [disabled]="busy()" (click)="n().save()">{{ 'admin.entry.without.' + l | transloco }}</button>
+        <button class="btn sec" type="button" [disabled]="busy()" (click)="n().save()">{{ 'admin.entry.' + (n().old() ? 'keepOld.' : 'without.') + l | transloco }}</button>
       </div>
     }`,
 })

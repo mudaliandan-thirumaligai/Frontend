@@ -1,5 +1,6 @@
 import { ApplicationConfig, Injectable, inject, isDevMode, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { map } from 'rxjs';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideTransloco, Translation, TranslocoLoader } from '@jsverse/transloco';
 
@@ -11,8 +12,20 @@ export class TranslocoHttpLoader implements TranslocoLoader {
   private http = inject(HttpClient);
 
   getTranslation(lang: string) {
-    return this.http.get<Translation>(`i18n/${lang}.json`);
+    const t = this.http.get<Translation>(`i18n/${lang}.json`);
+    // Tamil files ('ta', 'home/ta', ...): a "[TA] " placeholder is not Tamil yet, so drop it and
+    // the missing handler shows the English (D19). The files keep the marker for the translators.
+    return lang === 'ta' || lang.endsWith('/ta') ? t.pipe(map(dropPlaceholders)) : t;
   }
+}
+
+function dropPlaceholders(t: Translation): Translation {
+  const out: Translation = {};
+  for (const [k, v] of Object.entries(t)) {
+    if (typeof v === 'string') { if (!v.startsWith('[TA] ')) out[k] = v; }
+    else out[k] = v && typeof v === 'object' ? dropPlaceholders(v as Translation) : v;
+  }
+  return out;
 }
 
 export const appConfig: ApplicationConfig = {

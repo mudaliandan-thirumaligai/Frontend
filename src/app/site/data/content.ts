@@ -1,6 +1,5 @@
 /* Site content: the shapes, plus what is the same in every language. The text itself is in content.en.ts (bundled)
  * and content.ta.ts (loaded when Tamil is chosen); pages read it through ContentService. Copied 1:1 from docs/prototypes/review.html. */
-import { CONTENT_EN } from './content.en';
 
 export type EventType = 't' | 'u' | 's' | 'm' | 'o';
 export interface SiteEvent {
@@ -49,12 +48,3 @@ export const DAILY: string[] = [
  "24"
 ];
 
-/* English in the old positional form, only for site/data/site.ts and admin, until they read CONTENT_EN or ContentService.
- * @deprecated Use ContentService (language-aware) or CONTENT_EN. */
-const prayerRow = (x: Prayer): [string, string, string, string] => [x.no ?? x.name, x.no !== undefined ? x.name : x.alias ?? '', x.star, x.text];
-/** @deprecated */ export const HOMES: [string, string, string, string][] = CONTENT_EN.HOMES.map(h => [h.name, h.about, h.address, h.img]);
-/** @deprecated */ export const HT: [string, string, string, string][] = CONTENT_EN.HT.map(prayerRow);
-/** @deprecated */ export const PT: [string, string, string, string][] = CONTENT_EN.PT.map(prayerRow);
-/** @deprecated */ export const VT: [string, string, string, string][] = CONTENT_EN.VT.map(prayerRow);
-/** @deprecated */ export const HA: [string, string, string, string][] = HT.slice().reverse();
-/** @deprecated */ export const GA: string[][] = CONTENT_EN.GA.map(a => [a.name, a.lived, a.place, a.star, a.amsam, a.about, a.key]);

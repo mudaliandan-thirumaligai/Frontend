@@ -42,7 +42,7 @@ export class GachPage {
   i = computed(() => Math.max(0, Math.min(this.ga(), this.c.ga().length - 1)));
   a = computed(() => this.c.ga()[this.i()]);
   mud = computed(() => this.i() === MUD_GA);
-  /** His prayers, matched by the last word of his English name (as gkey in site.ts), so it works in every language. */
+  /** His prayers, matched by the last word of his English name, so it works in every language. */
   private k = computed(() => CONTENT_EN.GA[this.i()].name.replace(/\(.*\)/, '').trim().split(' ').pop()!.toLowerCase());
   pi = computed(() => CONTENT_EN.PT.findIndex(x => (x.name + ' ' + x.alias).toLowerCase().includes(this.k())));
   vi = computed(() => CONTENT_EN.VT.findIndex(x => (x.name + ' ' + x.alias).toLowerCase().includes(this.k())));

@@ -4,7 +4,7 @@
  * query params), Instagram (post / reel / tv), Facebook (videos, reels,
  * fb.watch), Vimeo and Google Drive.
  * Returns '' when the link is not recognised.
- * Shared by the old Videos page and the new site's Videos page.
+ * Used by the site's Videos and What's new pages.
  */
 export function videoEmbedUrl(rawUrl: string): string {
   try {

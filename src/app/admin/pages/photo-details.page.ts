@@ -12,7 +12,7 @@ import { AdIconComponent } from '../ui/ad-icon.component';
 import { ChipsComponent } from '../ui/chips.component';
 import { FieldComponent } from '../ui/field.component';
 import { LangPickComponent, Nudge, NudgeComponent, TextComponent } from '../ui/lang.component';
-import { Mode, modeOf, pack, text, two, typed } from '../data/lang';
+import { Mode, modeOf, pack, realTa, text, two, typed } from '../data/lang';
 import { LocalizedPipe } from '../../shared/i18n/localized';
 import { Errors, focusFirstError, hasErrors } from '../ui/form';
 import { StateComponent } from '../ui/state.component';
@@ -52,7 +52,7 @@ export class PhotoForm {
     this.err.set({
       when: exact ? (!d ? this.t('common.chooseDay') : d > now ? this.t('photoForm.future') : d < '1900' ? this.t('photoForm.after1900') : '')
         : !/^\d{4}$/.test(y) ? this.t('photoForm.writeYear') : +y < 1900 || y > now.slice(0, 4) ? this.t('photoForm.yearRange', { year: now.slice(0, 4) }) : '',
-      place: !typed(this.mode(), this.place()) ? this.t('common.writePlace') : [this.place().en, this.place().ta].some(s => s.trim().length > 120) ? this.t('photoForm.shorter') : '',
+      place: !typed(this.mode(), this.place()) ? this.t('common.writePlace') : [this.place().en, realTa(this.place().ta) ? this.place().ta : ''].some(s => s.trim().length > 120) ? this.t('photoForm.shorter') : '',
       about: typed(this.mode(), this.about()) ? '' : this.t('photoForm.sayWhat'),
     });
     return !hasErrors(this.err());
