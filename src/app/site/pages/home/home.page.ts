@@ -4,17 +4,19 @@ import { RouterLink } from '@angular/router';
 import { SiteService } from '../../site.service';
 import { DAILY, TH } from '../../data/content';
 import { EventsStore, todayYmd } from '../../data/events.store';
+import { ScheduleStore } from '../../data/schedule.store';
 import { IMG, MUD_PT, MUD_VT } from '../../data/site';
 import { EvRowComponent } from '../../ui/ev-row.component';
+import { IconComponent } from '../../ui/icon.component';
 
 /** home() in docs/prototypes/review.html. */
 @Component({
   selector: 'nm-home-page',
-  imports: [RouterLink, NgTemplateOutlet, EvRowComponent],
+  imports: [RouterLink, NgTemplateOutlet, EvRowComponent, IconComponent],
   host: { style: 'display:contents' },
   template: `
     <ng-template #swamy><a class="who" routerLink="/swamy" [queryParams]="{ tab: 1 }"><img [src]="IMG + 'aachariyan.jpg'" alt=""><span><span class="n"><span class="ph">‹Swamy's name›</span></span><span class="s" style="display:block">Our Acharya · <span class="ph">‹his place in the line›</span></span></span></a></ng-template>
-    <ng-template #ribbon><a class="ribbon" routerLink="/1000-years"><b>1000th year</b><span>of Mudaliandan · Chithirai Punarpusam 2027</span><span class="go">See →</span></a></ng-template>
+    <ng-template #ribbon><a class="ribbon wn" routerLink="/whats-new"><nm-icon name="news" /><span class="wt"><b>What's new</b><span>1000th year, latest photos</span></span><span class="go">See →</span></a></ng-template>
     <ng-template #today>
       @switch (day()) {
         @case ('star') {
@@ -31,7 +33,7 @@ import { EvRowComponent } from '../../ui/ev-row.component';
     </ng-template>
     <ng-template #doors>
       <a class="door" routerLink="/utsavams"><span class="t">{{ next().title }}</span><span class="x" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ day() === 'big' ? 'All utsavams this year' : next().x }}</span></a>
-      <a class="door" routerLink="/swamy"><span class="t">Where is Swamy</span><span class="x">@if (day() === 'big') {At the utsavam today} @else {Singaperumal Koil · till 15 Jan <span class="ex">example</span>}</span></a>
+      <a class="door" routerLink="/swamy"><span class="t">Where is Swamy</span><span class="x">@if (day() === 'big') {At the utsavam today} @else { {{ where() }} }</span></a>
       <a class="door" routerLink="/prayers/today"><span class="t">Prayers</span><span class="x">Thaniyans, Vaazhi Thirunaamam</span></a>
       <a class="door" routerLink="/samashrayanam"><span class="t">Samashrayanam</span><span class="x">What it is, and how to ask</span></a>
       @if (day() !== 'big') {
@@ -76,5 +78,15 @@ export class HomePage {
     if (recent) return { title: 'Latest utsavam', x: date + ' · ' + e.name };
     const days = Math.round((Date.parse(e.startYmd!) - Date.parse(todayYmd())) / 864e5);
     return { title: 'Next utsavam', x: days <= 0 ? 'On now · ' + e.name : date + ' · in ' + days + (days === 1 ? ' day' : ' days') };
+  });
+  sched = inject(ScheduleStore);
+  /** The Where is Swamy door: where he is now, or his next stop. */
+  where = computed(() => {
+    if (this.sched.status() === 'loading') return 'Loading…';
+    if (this.sched.status() === 'error') return 'See where he is';
+    const now = this.sched.now(), nx = this.sched.next()[0];
+    if (now) return `${now.place} · till ${now.till}`;
+    if (nx) return `Next: ${nx.place} · from ${nx.dd} ${nx.mon}`;
+    return 'No travel listed for today';
   });
 }

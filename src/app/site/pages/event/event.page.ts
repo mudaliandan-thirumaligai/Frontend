@@ -22,10 +22,13 @@ import { NotfoundPage } from '../notfound/notfound.page';
       <ng-template #info>
         <dl class="kv"><div><dt>When</dt><dd>{{ e.when }}</dd></div><div><dt>Where</dt><dd>@if (home() >= 0) {<a class="link" [routerLink]="'/thirumaligais/' + home()">{{ e.place }}</a>} @else {{{ e.place || 'To be announced' }}}</dd></div>@if (calls().length) {<div><dt>Call</dt><dd>@for (c of calls(); track c.tel; let l = $last) {<a class="link" [href]="'tel:' + c.tel">{{ c.show }}</a>@if (!l) { · }}</dd></div>}@if (e.details) {<div><dt>Details</dt><dd><div #dtext class="clamp" [style.-webkit-line-clamp]="site.desktop() ? 6 : 2">{{ e.details }}</div>@if (clamped()) {<button class="link more" (click)="openDetails()">Read all details</button>}</dd></div>}</dl>
         <dialog #sheet class="sheet" aria-labelledby="dtitle" (click)="$event.target === sheet && sheet.close()"><div class="sh"><h2 id="dtitle">Details</h2><button class="btn sec" (click)="sheet.close()">Close</button></div><div class="sb" tabindex="0">{{ e.details }}</div></dialog>
-        <div class="g2">
-          @if (e.invite) {<a class="btn pri" [href]="e.invite" target="_blank" rel="noopener">Invitation</a>} @else {<button class="btn pri" (click)="site.say('The invitation is added here when it is ready')">Invitation</button>}
-          @if (e.maps) {<a class="btn sec" [href]="e.maps" target="_blank" rel="noopener"><nm-icon name="pin" />Directions</a>}
-        </div>
+        @if (e.invite || e.maps) {
+          <!-- Only some utsavams have an invitation; the button shows only then. -->
+          <div class="g2" [style.grid-template-columns]="e.invite && e.maps ? null : '1fr'">
+            @if (e.invite) {<a class="btn pri" [href]="e.invite" target="_blank" rel="noopener">Invitation</a>}
+            @if (e.maps) {<a class="btn sec" [href]="e.maps" target="_blank" rel="noopener"><nm-icon name="pin" />Directions</a>}
+          </div>
+        }
       </ng-template>
       <ng-template #th>
         @if (e.th === 'mud') {

@@ -23,7 +23,7 @@ export const routes: Routes = [
   },
 
   // ================= AUTH (NO LAYOUT) =================
-  { path: 'signin', loadComponent: () => import('./pages/User/Auth/Sign-In/sign-in.component').then(m => m.UserSignInComponent) },
+  // /signin moved into the public site (site/pages/signin), in the new look.
   { path: 'forgot-password', loadComponent: () => import('./pages/User/Auth/Forgot-Password/forgot-pwd.component').then(m => m.ForgotPasswordComponent) },
   { path: 'reset-password', loadComponent: () => import('./pages/User/Auth/Reset-Password/reset-pwd.component').then(m => m.ResetPasswordComponent) },
 

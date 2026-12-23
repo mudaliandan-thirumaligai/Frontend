@@ -17,7 +17,7 @@
       }
       <router-outlet />
     </main>
-    <footer class="dfoot"><span><b>Sri Dasarathy Trust</b> · 4/345, Sannadhi Street, Singaperumal Koil 603 204</span><span style="margin-left:auto">Receipts: 89252 56626</span></footer>
+    <footer class="dfoot"><span><b>Sri Dasarathy Trust</b> · 4/345, Sannadhi Street, Singaperumal Koil 603 204</span><a class="soc" href="https://www.instagram.com/mudaliandanswamithirumaligai/" target="_blank" rel="noopener"><nm-icon name="ig" />Instagram</a><a class="soc" href="https://www.facebook.com/Mudaliandanswamithirumaligai/" target="_blank" rel="noopener"><nm-icon name="fb" />Facebook</a><a class="link" style="margin-left:auto" routerLink="/signin">Admin login</a></footer>
   } @else {
     @if (site.page() === 'home') {
       <div class="top"><span class="nm">Sri Mudaliandan Swami Thirumaligai</span><ng-container *ngTemplateOutlet="langTpl" /></div>
@@ -46,6 +46,9 @@
             }
           </div></div>
         }
+        <div class="mgrp"><h3>Follow and sign in</h3><div class="ml">
+          <a href="https://www.instagram.com/mudaliandanswamithirumaligai/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Mudaliandanswamithirumaligai/" target="_blank" rel="noopener">Facebook</a><a routerLink="/signin" (click)="site.menu.set(false)">Admin login</a>
+        </div></div>
         @if (PREVIEW) {
           <div class="mgrp"><h3>Preview only: show Home on</h3><div class="ml">
             @for (d of days; track d[0]) {

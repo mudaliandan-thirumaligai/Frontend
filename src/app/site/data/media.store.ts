@@ -1,0 +1,116 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { catchError, forkJoin, of } from 'rxjs';
+import { environment } from '../../environment/environment';
+import { QUIET } from '../../interceptor/network.interceptor';
+import { ymd } from './events.store';
+
+/** Photos, videos and documents from the backend, the way EventsStore loads events: the last answer is kept on this device and shows at once. */
+
+type Status = 'loading' | 'ok' | 'error';
+const quiet = () => ({ context: new HttpContext().set(QUIET, true) });
+
+function readSaved<T>(key: string): T[] | null {
+  try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return Array.isArray(v) ? v : null; } catch { return null; }
+}
+function save(key: string, list: unknown[]) {
+  try { localStorage.setItem(key, JSON.stringify(list)); } catch { /* storage full or blocked */ }
+}
+
+/** A photo as GET /gallery returns it. */
+interface ApiPhoto { url: string; utsavamName: string; year?: number; location?: string; eventId?: string | { _id: string } | null }
+/** The part of GET /events the albums need. */
+interface ApiEventRef { _id: string; name: string; startDate: string }
+
+/** One album: the photos of one event, or (not linked to an event) of one utsavam name and year. month is 'YYYY-MM' for linked ones. */
+export interface Album { name: string; year: number | null; month?: string; images: string[]; sort: number }
+
+/** Small Cloudinary copy for the grids (as the admin gallery does); falls back to the original URL. */
+export const thumb = (url: string) => (url.includes('/upload/') ? url.replace('/upload/', '/upload/w_400,h_400,c_fill,q_auto,f_auto/') : url);
+
+/** Groups photos into albums, newest first, as the old Gallery page does. */
+function toAlbums(photos: ApiPhoto[], events: ApiEventRef[] | null): Album[] {
+  const byId = new Map((events ?? []).map(e => [e._id, e]));
+  const map = new Map<string, Album>();
+  for (const p of photos) {
+    const id = !p.eventId ? null : typeof p.eventId === 'string' ? p.eventId : p.eventId._id;
+    const ev = id ? byId.get(id) : undefined;
+    const linked = !!id && (ev !== undefined || events === null);
+    const key = linked ? 'event:' + id : `name:${p.utsavamName}|${Number(p.year) || ''}`;
+    let a = map.get(key);
+    if (!a) {
+      const start = ev ? new Date(ev.startDate) : null;
+      const ok = !!start && !isNaN(+start);
+      a = { name: (ev?.name ?? p.utsavamName).trim(), year: ok ? +ymd(start!).slice(0, 4) : Number(p.year) || null, month: ok ? ymd(start!).slice(0, 7) : undefined, images: [], sort: ok ? +start! : 0 };
+      map.set(key, a);
+    }
+    a.images.push(p.url);
+  }
+  return [...map.values()].sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || b.sort - a.sort);
+}
+
+@Injectable({ providedIn: 'root' })
+export class GalleryStore {
+  private http = inject(HttpClient);
+  readonly status = signal<Status>('loading');
+  readonly albums = signal<Album[]>([]);
+
+  constructor() {
+    const saved = readSaved<Album>('nms_gallery');
+    if (saved) { this.albums.set(saved); this.status.set('ok'); }
+    forkJoin({
+      photos: this.http.get<ApiPhoto[]>(`${environment.apiUrl}/gallery`, quiet()),
+      events: this.http.get<ApiEventRef[]>(`${environment.apiUrl}/events`, quiet()).pipe(catchError(() => of(null))),
+    }).subscribe({
+      next: ({ photos, events }) => {
+        const list = toAlbums(photos ?? [], Array.isArray(events) ? events : null);
+        this.albums.set(list); this.status.set('ok'); save('nms_gallery', list);
+      },
+      error: () => { if (!saved) this.status.set('error'); },
+    });
+  }
+}
+
+/** A video as GET /media/videos returns it. */
+export interface ApiVideo { _id?: string; eventName?: string; description?: string; youtubeLink?: string }
+
+@Injectable({ providedIn: 'root' })
+export class VideosStore {
+  private http = inject(HttpClient);
+  readonly status = signal<Status>('loading');
+  readonly all = signal<ApiVideo[]>([]);
+
+  constructor() {
+    const saved = readSaved<ApiVideo>('nms_videos');
+    if (saved) { this.all.set(saved); this.status.set('ok'); }
+    this.http.get<ApiVideo[]>(`${environment.apiUrl}/media/videos`, quiet()).subscribe({
+      next: list => { this.all.set(list); this.status.set('ok'); save('nms_videos', list); },
+      error: () => { if (!saved) this.status.set('error'); },
+    });
+  }
+}
+
+/** A document as GET /documents returns it. */
+export interface ApiDocument { _id: string; title: string; language?: string; url: string }
+
+@Injectable({ providedIn: 'root' })
+export class DocumentsStore {
+  private http = inject(HttpClient);
+  readonly status = signal<Status>('loading');
+  readonly all = signal<ApiDocument[]>([]);
+
+  constructor() {
+    const saved = readSaved<ApiDocument>('nms_documents');
+    if (saved) { this.all.set(saved); this.status.set('ok'); }
+    this.http.get<ApiDocument[]>(`${environment.apiUrl}/documents`, quiet()).subscribe({
+      next: list => { this.all.set(list); this.status.set('ok'); save('nms_documents', list); },
+      error: () => { if (!saved) this.status.set('error'); },
+    });
+  }
+}
+
+/** A Google Drive file link as a direct download; other links are returned as they are. */
+export function downloadUrl(url: string): string {
+  const id = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/)?.[1];
+  return id ? `https://drive.google.com/uc?export=download&id=${id}` : url;
+}

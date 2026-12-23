@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { SiteService } from '../../site.service';
 import { DAILY, HA, TH } from '../../data/content';
 import { IMG, num } from '../../data/site';
+import { ScheduleStore } from '../../data/schedule.store';
 import { IconComponent } from '../../ui/icon.component';
 import { SegTabsComponent } from '../../ui/seg-tabs.component';
 
@@ -14,11 +15,26 @@ import { SegTabsComponent } from '../../ui/seg-tabs.component';
   host: { style: 'display:contents' },
   template: `
     <ng-template #where>
-      <div class="dark"><div class="eyebrow"><span>Now</span><span>till Fri 15 Jan <span class="ex">example</span></span></div><h2>Singaperumal Koil</h2><p>At our main Thirumaligai, his home</p></div>
+      @if (sched.status() === 'loading') {<p class="sub">Loading Swamy's travels…</p>}
+      @if (sched.status() === 'error') {<p class="sub">Swamy's travels could not be loaded. Please try again later.</p>}
+      @if (sched.status() === 'ok') {
+        @if (sched.now(); as s) {
+          <div class="dark"><div class="eyebrow"><span>Now</span><span>till {{ s.till }}</span></div><h2>{{ s.place }}</h2>@if (s.address || s.info) {<p>{{ s.address || s.info }}</p>}</div>
+        } @else {
+          <div class="dark"><div class="eyebrow"><span>Now</span></div><h2>No travel listed for today</h2><p>His travels show here when they are planned.</p></div>
+        }
+      }
       <div class="card"><h2 style="font-size:19px">Planning to see Swamy?</h2><p class="sub">Call first to check his plans, then come.</p><div class="row" style="margin-top:8px"><a class="btn kum" href="#" (click)="$event.preventDefault(); site.say('This would call the visit contact')"><nm-icon name="phone" />Call <span class="ph">‹visit contact›</span></a></div></div>
-      <div class="eyebrow"><span>Next</span></div>
-      <a class="ev" routerLink="/thirumaligais/3"><span class="date"><b>16</b><small>Jan</small></span><span><span class="t">Melkote Thirumaligai <span class="ex">example</span></span><span class="x">16 to 19 Jan · about this home</span></span></a>
-      <a class="ev" routerLink="/thirumaligais/2"><span class="date"><b>26</b><small>Jan</small></span><span><span class="t">Kancheepuram <span class="ex">example</span></span><span class="x">26 to 28 Jan · about this home</span></span></a>
+      @if (sched.status() === 'ok') {
+        <div class="eyebrow"><span>Next</span></div>
+        @for (s of sched.next().slice(0, 2); track s.id) {
+          @if (s.home >= 0) {
+            <a class="ev" [routerLink]="['/thirumaligais', s.home]"><span class="date"><b>{{ s.dd }}</b><small>{{ s.mon }}</small></span><span><span class="t">{{ s.place }}</span><span class="x">{{ s.short }} · about this home</span></span></a>
+          } @else {
+            <div class="ev"><span class="date"><b>{{ s.dd }}</b><small>{{ s.mon }}</small></span><span><span class="t">{{ s.place }}</span><span class="x">{{ s.short }}</span></span></div>
+          }
+        } @empty {<p class="sub">No travels planned yet.</p>}
+      }
       <a class="link" style="font-size:15px;align-self:flex-start" routerLink="/swamy/travels">Earlier travels</a>
     </ng-template>
     <ng-template #about>
@@ -44,6 +60,7 @@ import { SegTabsComponent } from '../../ui/seg-tabs.component';
 })
 export class SwamyPage {
   site = inject(SiteService);
+  sched = inject(ScheduleStore);
   tab = input(0, { transform: num });
   d = this.site.desktop;
   IMG = IMG;

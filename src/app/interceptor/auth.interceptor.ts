@@ -32,7 +32,8 @@ export class AuthInterceptor implements HttpInterceptor {
     return next.handle(authReq).pipe(
       catchError((error: HttpErrorResponse) => {
 
-        if (error.status === 401) {
+        // A wrong password at sign-in is not an expired login; the sign-in page says so itself.
+        if (error.status === 401 && !req.url.endsWith('/auth/signin')) {
           this.toast.showError('Unauthorized. Please login again.');
         } else if (error.status === 403) {
           this.toast.showError('Access denied.');
