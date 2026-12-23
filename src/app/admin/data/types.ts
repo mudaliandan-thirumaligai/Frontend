@@ -23,3 +23,5 @@ export interface Paged<T> { data: T[]; total: number; page: number; limit: numbe
 export interface Waiting { total: number; byKind: Record<RequestKind, number>; oldest: string | null }
 /** GET /day */
 export type DayKind = 'auto' | 'norm' | 'star' | 'big';
+/** The part of GET /today the admin uses: what visitors get, and whose thirunakshatram it is. */
+export interface Today { kind: Exclude<DayKind, 'auto'>; thirunakshatrams: { name: string }[] }

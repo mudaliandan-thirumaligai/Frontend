@@ -23,7 +23,7 @@ export class SiteService {
   /** Rows per page in paged lists: 10 on desktop; 5 on short phones, else 6. */
   readonly per = computed(() => (this.desktop() ? 10 : this.height() < 700 ? 5 : 6));
 
-  /** What kind of day Home shows. Later this comes from the event calendar with an admin override (backlog B16). */
+  /** The kind of day the menu's preview shows on Home; the real one is in TodayStore. */
   readonly day = signal<DayType>('norm');
   readonly toast = signal<string | null>(null);
   /** Text for the screen-reader live region. */
