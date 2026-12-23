@@ -1,0 +1,46 @@
+import { Component, computed, inject, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { SiteService } from '../../site.service';
+import { EV, HOMES } from '../../data/content';
+import { IMG } from '../../data/site';
+import { IconComponent } from '../../ui/icon.component';
+import { EvRowComponent } from '../../ui/ev-row.component';
+
+/** A home index, or an old name link like "srirangam"; 0 when nothing matches. */
+function homeOf(v: unknown): number {
+  const s = String(v ?? '').trim().toLowerCase();
+  if (/^\d+$/.test(s)) return Math.min(Number(s), HOMES.length - 1);
+  const slug = HOMES.map(h => h[0].toLowerCase().replace(/\s+/g, '-'));
+  let k = slug.indexOf(s);
+  if (k < 0 && s) k = slug.findIndex(n => n.includes(s) || s.includes(n));
+  return k < 0 ? 0 : k;
+}
+
+/** home1() in docs/prototypes/review.html. */
+@Component({
+  selector: 'nm-home1-page',
+  imports: [NgTemplateOutlet, IconComponent, EvRowComponent],
+  host: { style: 'display:contents' },
+  template: `
+    <ng-template #top><div class="thumb" [attr.style]="site.desktop() ? 'height:260px' : 'height:120px'"><img [src]="IMG + h()[3]" [alt]="h()[0]"></div></ng-template>
+    <ng-template #now><div class="today"><div class="eyebrow"><span class="tag t-s">Swamy</span></div><p style="font-size:16px">@if (k() === 0) {Swamy is here now, till Fri 15 Jan <span class="ex">example</span>} @else if (k() === 3) {Swamy comes here 16 to 19 Jan <span class="ex">example</span>} @else {No visit planned yet}</p></div></ng-template>
+    <ng-template #story><div class="card"><h2 style="font-size:18px">The story of this Thirumaligai</h2><p class="sub">{{ h()[1] }} <span class="ph">‹its story and what to remember›</span></p></div></ng-template>
+    <ng-template #evs>@if (ev().length) {<div class="eyebrow"><span>Utsavams here</span></div>@for (e of ev(); track e.id) {<nm-ev-row [e]="e" />}}</ng-template>
+    <ng-template #addr><div class="card" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span class="sub" style="font-size:15px">{{ h()[2] }}</span><button class="btn sec" (click)="site.say('Opens directions in Maps')"><nm-icon name="pin" />Directions</button></div></ng-template>
+    <h1 class="h1" tabindex="-1">{{ h()[0] }} Thirumaligai</h1>
+    @if (site.desktop()) {
+      <div class="cols"><div style="display:flex;flex-direction:column;gap:10px"><ng-container [ngTemplateOutlet]="top" /><ng-container [ngTemplateOutlet]="addr" /></div><div style="display:flex;flex-direction:column;gap:8px"><ng-container [ngTemplateOutlet]="now" /><ng-container [ngTemplateOutlet]="story" /><ng-container [ngTemplateOutlet]="evs" /></div></div>
+    } @else {
+      <ng-container [ngTemplateOutlet]="top" /><ng-container [ngTemplateOutlet]="now" />
+      @if (ev().length) {<ng-container [ngTemplateOutlet]="evs" />} @else {<ng-container [ngTemplateOutlet]="story" />}
+      <ng-container [ngTemplateOutlet]="addr" />
+    }`,
+})
+export class Home1Page {
+  site = inject(SiteService);
+  h_ = input<unknown>(0, { alias: 'h' });
+  IMG = IMG;
+  k = computed(() => homeOf(this.h_()));
+  h = computed(() => HOMES[this.k()]);
+  ev = computed(() => (this.k() === 0 ? EV.filter(e => e.place.includes('Singaperumal')).slice(0, this.site.desktop() ? 3 : 2) : []));
+}
