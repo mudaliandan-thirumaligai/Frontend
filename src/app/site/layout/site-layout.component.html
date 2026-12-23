@@ -1,0 +1,66 @@
+<div class="nms" [class.d]="site.desktop()" [class.m]="!site.desktop()" lang="en">
+  @if (site.desktop()) {
+    <header class="dh">
+      <a class="brand" routerLink="/"><img [src]="IMG + 'logo.png'" alt=""><span><b>Sri Mudaliandan Swami Thirumaligai</b><small>Singaperumal Koil</small></span></a>
+      <nav class="dnav" aria-label="Main">
+        @for (n of nav; track n[2]) {
+          <a [routerLink]="n[1]" [attr.aria-current]="cur() === n[2] ? 'page' : null">{{ n[0] }}</a>
+        }
+        <a class="give" routerLink="/give">Give</a>
+        <button data-menu="1" aria-haspopup="dialog" [attr.aria-expanded]="site.menu()" (click)="toggleMenu()">More</button>
+      </nav>
+      <ng-container *ngTemplateOutlet="langTpl" />
+    </header>
+    <main class="dmain" #main>
+      @if (site.page() !== 'home') {
+        <button class="btn sec dback" (click)="site.back()"><nm-icon name="back" />{{ site.backLabel() }}</button>
+      }
+      <router-outlet />
+    </main>
+    <footer class="dfoot"><span><b>Sri Dasarathy Trust</b> · 4/345, Sannadhi Street, Singaperumal Koil 603 204</span><span style="margin-left:auto">Receipts: 89252 56626</span></footer>
+  } @else {
+    @if (site.page() === 'home') {
+      <div class="top"><span class="nm">Sri Mudaliandan Swami Thirumaligai</span><ng-container *ngTemplateOutlet="langTpl" /></div>
+    } @else {
+      <div class="top"><button class="ib" aria-label="Back" (click)="site.back()"><nm-icon name="back" /></button><span class="ttl" aria-hidden="true">{{ title() }}</span><ng-container *ngTemplateOutlet="langTpl" /></div>
+    }
+    <main class="main" #main><router-outlet /></main>
+    @if (site.toast()) { <div class="toast" aria-hidden="true">{{ site.toast() }}</div> }
+    <nav class="tabs" aria-label="Main">
+      @for (t of tabs; track t[2]) {
+        <a [routerLink]="t[1]" [attr.aria-current]="!site.menu() && tab() === t[2] ? 'page' : null"><span class="pill"><nm-icon [name]="t[2]" /></span>{{ t[0] }}</a>
+      }
+      <button data-menu="1" aria-haspopup="dialog" [attr.aria-expanded]="site.menu()" [attr.aria-current]="site.menu() ? 'page' : null" (click)="toggleMenu()"><span class="pill"><nm-icon name="menu" /></span>Menu</button>
+    </nav>
+  }
+
+  @if (site.menu()) {
+    <div class="sheet-wrap" (click)="wrapClick($event)">
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="grab"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:20px">Menu</h2><button class="ib" aria-label="Close menu" (click)="closeMenu()"><nm-icon name="x" /></button></div>
+        @for (g of MENU; track g[0]) {
+          <div class="mgrp"><h3>{{ g[0] }}</h3><div class="ml">
+            @for (l of g[1]; track $index) {
+              <a [routerLink]="l.path" [queryParams]="l.q || null" (click)="site.menu.set(false)">{{ l.label }}</a>
+            }
+          </div></div>
+        }
+        @if (PREVIEW) {
+          <div class="mgrp"><h3>Preview only: show Home on</h3><div class="ml">
+            @for (d of days; track d[0]) {
+              <button [attr.aria-pressed]="site.day() === d[0]" (click)="setDay(d[0], d[1])">{{ d[1] }}</button>
+            }
+            <a routerLink="/all-pages" (click)="site.menu.set(false)">All pages</a>
+          </div></div>
+        }
+      </div>
+    </div>
+  }
+  @if (site.desktop() && site.toast()) { <div class="toast" aria-hidden="true">{{ site.toast() }}</div> }
+  <p class="vh" role="status" aria-live="polite">{{ site.live() }}</p>
+</div>
+
+<ng-template #langTpl>
+  <span class="lang" role="group" aria-label="Language"><button aria-pressed="false" lang="ta" (click)="lang('ta')">தமிழ்</button><button aria-pressed="true" (click)="lang('en')">English</button></span>
+</ng-template>

@@ -1,0 +1,36 @@
+import { Component, computed, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
+import { IconComponent } from './icon.component';
+
+/** Earlier / Page n of N / More (the prototype's pager). Writes ?page= (0-based) without adding history. */
+@Component({
+  selector: 'nm-pager',
+  imports: [IconComponent],
+  host: { style: 'display:contents' },
+  template: `
+    @if (pages() > 1) {
+      <div class="pgr">
+        <button class="btn sec" [disabled]="p() === 0" (click)="to(p() - 1)"><nm-icon name="back" />Earlier</button>
+        <span>Page {{ p() + 1 }} of {{ pages() }}</span>
+        <button class="btn sec" [disabled]="p() >= pages() - 1" (click)="to(p() + 1)">More<nm-icon name="fwd" /></button>
+      </div>
+    }`,
+})
+export class PagerComponent {
+  private router = inject(Router);
+  total = input.required<number>();
+  per = input.required<number>();
+  page = input(0);
+  pages = computed(() => Math.max(1, Math.ceil(this.total() / this.per())));
+  p = computed(() => Math.min(Math.max(0, this.page()), this.pages() - 1));
+  to(n: number) {
+    this.router.navigate([], { queryParams: { page: n || null }, queryParamsHandling: 'merge', replaceUrl: true });
+  }
+}
+
+/** The items of one page, as pager() did in the prototype. */
+export function pageOf<T>(items: T[], per: number, page: number): T[] {
+  const n = Math.max(1, Math.ceil(items.length / per));
+  const p = Math.min(Math.max(0, page), n - 1);
+  return items.slice(p * per, p * per + per);
+}
