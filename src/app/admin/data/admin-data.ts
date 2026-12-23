@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { AdminApi } from './admin-api';
-import { AdEvent, DayKind, Photo, Stay, Waiting } from './types';
+import { AdEvent, DayKind, Photo, Stay, Today, Waiting } from './types';
 import { dayOf, todayYmd } from './dates';
 
 /** A list from the backend, shared by the pages. Shows what it has while it reloads. */
@@ -25,7 +25,10 @@ export class AdminData {
   readonly photos = new Res(() => this.api.get<Photo[]>('/gallery'));
   readonly waiting = new Res(() => this.api.get<Waiting>('/contact/waiting'));
   readonly day = new Res(() => this.api.get<{ kind: DayKind }>('/day'));
+  readonly today = new Res(() => this.api.get<Today>('/today'));
 
+  /** Whose thirunakshatram it is today, by the Tamil calendar: "A, B". */
+  readonly star = computed(() => (this.today.value()?.thirunakshatrams ?? []).map(a => a.name).join(', '));
   /** Today or later, soonest first. */
   readonly coming = computed(() => { const t = todayYmd(); return (this.events.value() ?? []).filter(e => dayOf(e.endDate || e.startDate) >= t).sort((a, b) => (a.startDate < b.startDate ? -1 : 1)); });
   /** Finished, latest first. */

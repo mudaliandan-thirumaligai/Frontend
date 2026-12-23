@@ -29,7 +29,7 @@ export function dayEvent(kind: 'star' | 'big', events: AdEvent[]) {
         }
       </div>
       @if (none('star') || none('big')) { <a class="link more" style="align-self:flex-start" routerLink="/admin/utsavams/new">Add an utsavam for today</a> }
-      <p class="sub">Your choice lasts for today. Tomorrow it is a normal day again.</p>
+      <p class="sub">{{ kind() === 'auto' ? 'The calendar decides every day, until you choose something else.' : 'Your choice lasts for today. Tomorrow it is a normal day again.' }}</p>
     </ad-state>`,
 })
 export class DayPage {
@@ -41,20 +41,20 @@ export class DayPage {
     ['norm', 'A normal day', "Shows today's prayers"],
     ['star', 'A thirunakshatram', this.shows('star')],
     ['big', 'A great day', this.shows('big')],
-    ['auto', 'Let the calendar decide', 'For now this always shows a normal day'],
+    ['auto', 'Let the calendar decide', 'A thirunakshatram or an utsavam shows by itself on its day'],
   ]);
   /** The option the Tab key reaches. */
   at = linkedSignal(() => ['norm', 'star', 'big', 'auto'].indexOf(this.kind() ?? 'norm'));
   saving = signal<DayKind | ''>('');
 
-  constructor() { this.data.day.load(); this.data.events.load(); }
+  constructor() { this.data.day.load(); this.data.events.load(); this.data.today.load(); }
 
-  /** True once we know that nothing is listed today for that kind of day. */
-  none(kind: 'star' | 'big') { const l = this.data.events.value(); return !!l && !dayEvent(kind, l); }
+  /** True once we know that there is nothing today for that kind of day. */
+  none(kind: 'star' | 'big') { const l = this.data.events.value(); return !!l && !dayEvent(kind, l) && !(kind === 'star' && (this.data.star() || this.data.today.value() === null && this.data.today.status() !== 'error')); }
   private shows(kind: 'star' | 'big') {
-    if (this.none(kind)) return `${kind === 'star' ? 'No thirunakshatram' : 'Nothing'} is listed for today, so visitors will still see a normal day`;
+    if (this.none(kind)) return `${kind === 'star' ? 'There is no thirunakshatram today' : 'Nothing is listed for today'}, so visitors will still see a normal day`;
     const e = dayEvent(kind, this.data.events.value() ?? []);
-    return e ? 'Shows ' + e.name : kind === 'star' ? "Shows today's thirunakshatram, if one is listed" : "Shows today's utsavam, if one is listed";
+    return e ? 'Shows ' + e.name : kind === 'star' && this.data.star() ? 'Shows ' + this.data.star() : kind === 'star' ? "Shows today's thirunakshatram, if one is listed" : "Shows today's utsavam, if one is listed";
   }
 
   /** Arrows only move: choosing changes the visitors' page at once, so it takes Space, Enter or a tap. */
@@ -73,7 +73,8 @@ export class DayPage {
     try {
       await this.api.put('/day', { kind });
       this.data.day.value.set({ kind });
-      this.ui.say(kind === 'auto' ? 'The calendar decides. For now that is a normal day.'
+      this.data.today.load();
+      this.ui.say(kind === 'auto' ? 'From now on the calendar decides'
         : (kind === 'star' || kind === 'big') && this.none(kind) ? 'Saved. Visitors still see a normal day until an event is listed for today.'
         : 'The home page now shows: ' + this.options()[i][1].toLowerCase());
     } catch (e) { this.ui.say((e as Error).message); }

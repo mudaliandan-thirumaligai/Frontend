@@ -81,14 +81,14 @@ export class AdminHomePage {
   });
   /** Coming utsavams without an invitation, or of one day and without a time. */
   missing = computed(() => this.data.coming().filter(e => !e.pathirikai || (dayOf(e.startDate) === dayOf(e.endDate || e.startDate) && !timeOf(e.startDate))).length);
-  /** What visitors see: a thirunakshatram or great day needs an event listed for today. */
+  /** What visitors see: a great day needs an event listed for today, a thirunakshatram an event or an Acharya. */
   private kind = computed(() => {
-    const k = this.data.day.value()?.kind, events = this.data.events.value();
-    if (k !== 'star' && k !== 'big') return { t: 'A normal day', s: k === 'auto' ? 'Chosen by the calendar' : "Shows today's prayers" };
+    const auto = this.data.day.value()?.kind === 'auto', k = auto ? this.data.today.value()?.kind : this.data.day.value()?.kind, events = this.data.events.value();
+    if (k !== 'star' && k !== 'big') return { t: 'A normal day', s: auto ? 'Chosen by the calendar' : "Shows today's prayers" };
     const t = k === 'star' ? 'A thirunakshatram' : 'A great day';
     if (!events) return { t, s: 'Chosen for today' };
-    const e = dayEvent(k, events);
-    return e ? { t, s: e.name } : { t: 'A normal day', s: `“${t}” is chosen, but nothing is listed for it today` };
+    const name = dayEvent(k, events)?.name || (k === 'star' && this.data.star());
+    return name ? { t, s: name } : { t: 'A normal day', s: `“${t}” is chosen, but nothing is listed for it today` };
   });
   /** The rows of "On the site today"; the phone leaves out the next utsavam, as in the prototype. */
   site = computed(() => {
@@ -101,7 +101,7 @@ export class AdminHomePage {
   });
 
   constructor() {
-    for (const r of [this.data.photos, this.data.events, this.data.stays, this.data.day]) r.load();
+    for (const r of [this.data.photos, this.data.events, this.data.stays, this.data.day, this.data.today]) r.load();
     effect(() => { requestsChanged(); this.ui.desktop(); untracked(() => this.top.load()); });
   }
 }
