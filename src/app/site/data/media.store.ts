@@ -20,7 +20,7 @@ function save(key: string, list: unknown[]) {
 }
 
 /** A photo as GET /gallery returns it. */
-interface ApiPhoto { url: string; utsavamName: LocalizedText; year?: number; location?: LocalizedText; eventId?: string | { _id: string } | null }
+interface ApiPhoto { _id?: string; url: string; utsavamName: LocalizedText; year?: number; location?: LocalizedText; eventId?: string | { _id: string } | null }
 /** The part of GET /events the albums need. */
 interface ApiEventRef { _id: string; name: LocalizedText; startDate: string }
 
@@ -28,7 +28,7 @@ interface ApiEventRef { _id: string; name: LocalizedText; startDate: string }
 /** The first site's photos of Perumal, after the backend's albums. */
 const FIRST: Album = { name: FIRST_SITE_ALBUM.name, year: null, images: FIRST_SITE_ALBUM.images.map(f => IMG + 'first/' + f), sort: 0 };
 
-export interface Album { event?: string; name: LocalizedText; year: number | null; month?: string; images: string[]; sort: number }
+export interface Album { event?: string; name: LocalizedText; year: number | null; month?: string; images: string[]; sort: number; ids?: string[] }
 
 /** Small Cloudinary copy for the grids (as the admin gallery does); falls back to the original URL. */
 export const thumb = (url: string) => (url.includes('/upload/') ? url.replace('/upload/', '/upload/w_400,h_400,c_fill,q_auto,f_auto/') : url);
@@ -46,10 +46,11 @@ function toAlbums(photos: ApiPhoto[], events: ApiEventRef[] | null): Album[] {
     if (!a) {
       const start = ev ? new Date(ev.startDate) : null;
       const ok = !!start && !isNaN(+start);
-      a = { event: linked ? id! : undefined, name: mapText(ev?.name ?? p.utsavamName), year: ok ? +ymd(start!).slice(0, 4) : Number(p.year) || null, month: ok ? ymd(start!).slice(0, 7) : undefined, images: [], sort: ok ? +start! : 0 };
+      a = { event: linked ? id! : undefined, name: mapText(ev?.name ?? p.utsavamName), year: ok ? +ymd(start!).slice(0, 4) : Number(p.year) || null, month: ok ? ymd(start!).slice(0, 7) : undefined, images: [], sort: ok ? +start! : 0, ids: [] };
       map.set(key, a);
     }
     a.images.push(p.url);
+    if (p._id) a.ids!.push(p._id);
   }
   return [...map.values()].sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || b.sort - a.sort);
 }
@@ -62,6 +63,8 @@ export class GalleryStore {
   private live = signal<Album[]>([]);
   /** Those, then the first site's photos of Perumal. */
   readonly albums = computed(() => [...this.live(), FIRST]);
+  /** The backend has answered since the page opened; until then the list is the saved one. */
+  readonly fresh = signal(false);
 
   constructor() {
     const saved = readSaved<Album>('nms_gallery');
@@ -72,7 +75,7 @@ export class GalleryStore {
     }).subscribe({
       next: ({ photos, events }) => {
         const list = toAlbums(photos ?? [], Array.isArray(events) ? events : null);
-        this.live.set(list); this.status.set('ok'); save('nms_gallery', list);
+        this.live.set(list); this.status.set('ok'); save('nms_gallery', list); this.fresh.set(true);
       },
       error: () => { if (!saved) this.status.set('error'); },
     });
@@ -92,12 +95,14 @@ export class VideosStore {
   private http = inject(HttpClient);
   readonly status = signal<Status>('loading');
   readonly all = signal<ApiVideo[]>([]);
+  /** The backend has answered since the page opened; until then the list is the saved one. */
+  readonly fresh = signal(false);
 
   constructor() {
     const saved = readSaved<ApiVideo>('nms_videos');
     if (saved) { this.all.set(saved); this.status.set('ok'); }
     this.http.get<ApiVideo[]>(`${environment.apiUrl}/media/videos`, quiet()).subscribe({
-      next: list => { this.all.set(list); this.status.set('ok'); save('nms_videos', list); },
+      next: list => { this.all.set(list); this.status.set('ok'); save('nms_videos', list); this.fresh.set(true); },
       error: () => { if (!saved) this.status.set('error'); },
     });
   }
@@ -114,12 +119,14 @@ export class DocumentsStore {
   private http = inject(HttpClient);
   readonly status = signal<Status>('loading');
   readonly all = signal<ApiDocument[]>([]);
+  /** The backend has answered since the page opened; until then the list is the saved one. */
+  readonly fresh = signal(false);
 
   constructor() {
     const saved = readSaved<ApiDocument>('nms_documents');
     if (saved) { this.all.set(saved); this.status.set('ok'); }
     this.http.get<ApiDocument[]>(`${environment.apiUrl}/documents`, quiet()).subscribe({
-      next: list => { this.all.set(list); this.status.set('ok'); save('nms_documents', list); },
+      next: list => { this.all.set(list); this.status.set('ok'); save('nms_documents', list); this.fresh.set(true); },
       error: () => { if (!saved) this.status.set('error'); },
     });
   }

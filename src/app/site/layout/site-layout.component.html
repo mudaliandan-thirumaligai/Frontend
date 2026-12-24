@@ -46,6 +46,7 @@
             }
           </div></div>
         }
+        @if (app) {<div class="mgrp"><h3>{{ 'layout.app' | transloco }}</h3><div class="ml"><a routerLink="/reminder" (click)="site.menu.set(false)">{{ 'titles.reminder' | transloco }}</a></div></div>}
         <div class="mgrp"><h3>{{ 'layout.follow' | transloco }}</h3><div class="ml">
           <a href="https://www.instagram.com/mudaliandanswamithirumaligai/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Mudaliandanswamithirumaligai/" target="_blank" rel="noopener">Facebook</a><a routerLink="/signin" (click)="site.menu.set(false)">{{ 'titles.signin' | transloco }}</a>
         </div></div>

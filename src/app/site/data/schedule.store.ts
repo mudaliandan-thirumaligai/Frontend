@@ -83,6 +83,8 @@ export class ScheduleStore {
   private http = inject(HttpClient);
   readonly status = signal<'loading' | 'ok' | 'error'>('loading');
   readonly all = signal<Stay[]>([]);
+  /** The backend has answered since the page opened; until then the list is the saved one. */
+  readonly fresh = signal(false);
 
   constructor() { this.load(); }
 
@@ -90,7 +92,7 @@ export class ScheduleStore {
     const saved = readSaved();
     if (saved) this.show(saved); else this.status.set('loading');
     this.http.get<ApiStay[]>(environment.apiUrl + '/schedule', { context: new HttpContext().set(QUIET, true) }).subscribe({
-      next: list => { this.show(list); save(list); },
+      next: list => { this.show(list); save(list); this.fresh.set(true); },
       error: () => { if (!saved) this.status.set('error'); },
     });
   }

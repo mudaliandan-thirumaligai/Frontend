@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An open book: the small white icon beside a notification -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M11,6.5C9.3,5.3 7,4.7 3,4.7c-0.6,0 -1,0.4 -1,1v11.6c0,0.6 0.4,1 1,1c3.7,0 6,0.5 8,1.7zM13,6.5v13.5c2,-1.2 4.300,-1.7 8,-1.700c0.6,0 1,-0.4 1,-1V5.700c0,-0.6 -0.4,-1 -1,-1c-4,0 -6.300,0.6 -8,1.800z" />
+</vector>

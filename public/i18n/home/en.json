@@ -3,8 +3,6 @@
   "ourAcharya": "Our Acharya",
   "placeInLine": "‹his place in the line›",
   "whatsNew": "What's new",
-  "ribbonText": "1000th year, latest photos",
-  "see": "See",
   "starToday": "Thirunakshatram today",
   "reciteHis": "Recite his thaniyan",
   "aboutDay": "About the day",
@@ -79,11 +77,26 @@
   "ringPause": "Stop turning",
   "ringPlay": "Turn again",
   "daysTo1000": "days to the 1000th",
-  "closeNew": "Close What's new",
   "tapPhoto": "Tap his photo or name to read about him.",
   "monthlyOf": "{{name}}'s monthly thirunakshatram",
   "alsoToday": "Also today:",
   "readStory": "Read the story",
   "continueStory": "Continue the story",
-  "storyPart": "{{name}} · part {{part}} of {{n}}"
+  "storyPart": "{{name}} · part {{part}} of {{n}}",
+  "open": {
+    "yearly": "Today is the thirunakshatram of",
+    "monthly": "Today is the monthly thirunakshatram of",
+    "recite": "Recite the thaniyan",
+    "story": "Read the story",
+    "new": "New since you last came",
+    "also": "Also new",
+    "photos": "{{n}} new photos:",
+    "video": "New video:",
+    "event": "New utsavam:",
+    "doc": "New document:",
+    "travel": "Swamy's travels:",
+    "more": "See everything new",
+    "close": "Close",
+    "alert": "From the Thirumaligai"
+  }
 }

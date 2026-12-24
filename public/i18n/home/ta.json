@@ -3,8 +3,6 @@
   "ourAcharya": "நமது ஆசார்யன்",
   "placeInLine": "‹பரம்பரையில் அவரது இடம்›",
   "whatsNew": "புதியவை",
-  "ribbonText": "1000-வது ஆண்டு, புதிய படங்கள்",
-  "see": "காண",
   "starToday": "இன்று திருநக்ஷத்திரம்",
   "reciteHis": "அவரது தனியன் சேவிக்க",
   "aboutDay": "இந்த நாளைப் பற்றி",
@@ -79,11 +77,26 @@
   "ringPause": "சுழல்வதை நிறுத்து",
   "ringPlay": "மீண்டும் சுழற்று",
   "daysTo1000": "நாட்களில் 1000வது திருநட்சத்திரம்",
-  "closeNew": "புதியவற்றை மூடு",
   "tapPhoto": "[TA] Tap his photo or name to read about him.",
   "monthlyOf": "[TA] {{name}}'s monthly thirunakshatram",
   "alsoToday": "[TA] Also today:",
   "readStory": "[TA] Read the story",
   "continueStory": "[TA] Continue the story",
-  "storyPart": "[TA] {{name}} · part {{part}} of {{n}}"
+  "storyPart": "[TA] {{name}} · part {{part}} of {{n}}",
+  "open": {
+    "yearly": "இன்று திருநக்ஷத்திரம்",
+    "monthly": "இன்று மாத திருநக்ஷத்திரம்",
+    "recite": "தனியன் சேவிக்க",
+    "story": "வரலாறு படிக்க",
+    "new": "நீங்கள் கடைசியாக வந்த பின் புதியவை",
+    "also": "மேலும் புதியவை",
+    "photos": "{{n}} புதிய படங்கள்:",
+    "video": "புதிய காணொளி:",
+    "event": "புதிய உத்ஸவம்:",
+    "doc": "புதிய ஆவணம்:",
+    "travel": "ஸ்வாமியின் யாத்திரை:",
+    "more": "புதியவை அனைத்தும் காண",
+    "close": "மூடு",
+    "alert": "திருமாளிகையிலிருந்து"
+  }
 }

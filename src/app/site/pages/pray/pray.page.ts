@@ -7,19 +7,23 @@ import { ContentService } from '../../data/content.service';
 import { lines, num } from '../../data/site';
 import { IconComponent } from '../../ui/icon.component';
 import { VerseComponent } from '../../ui/verse.component';
+import { RemindComponent } from '../../ui/remind.component';
+import { PhoneService } from '../../phone.service';
 import { TranslocoPipe, provideTranslocoScope, TranslocoService } from '@jsverse/transloco';
 
 /** pray() in docs/prototypes/review.html. ?step=0..DAILY.length (the last is the "done" screen); ?play=1 starts playing. */
 @Component({
   selector: 'nm-pray-page',
-  imports: [RouterLink, NgTemplateOutlet, IconComponent, VerseComponent, TranslocoPipe],
+  imports: [RouterLink, NgTemplateOutlet, IconComponent, VerseComponent, RemindComponent, TranslocoPipe],
   providers: [provideTranslocoScope('pray')],
   host: { style: 'display:contents' },
   template: `
     <ng-template #head><div class="eyebrow" style="align-items:center"><span><h1 class="h1" tabindex="-1" [style.font-size.px]="site.desktop() ? 30 : 22">{{ 'pray.title' | transloco }}</h1><span>{{ last() ? ('pray.done' | transloco) : ('pray.count' | transloco: { i: s() + 1, n: n }) }} · {{ 'pray.lastFour' | transloco }}@if (!site.desktop()) { · <a class="link" style="display:inline-block" routerLink="/prayers">{{ 'pray.allPrayers' | transloco }}</a>}</span></span><span class="sz row" role="group" [attr.aria-label]="'pray.textSize' | transloco" style="gap:2px">@for (a of sizes; track $index) {<button [attr.aria-pressed]="site.size() === $index" (click)="site.size.set($index)">{{ a }}<span class="vh"> {{ 'pray.textSizeSuffix' | transloco }}</span></button>}</span></div></ng-template>
     <ng-template #steps><div class="steps" aria-hidden="true">@for (i of dots; track i) {<i [class]="i <= s() ? 'd' : ''"></i>}</div></ng-template>
     <ng-template #body>
-      @if (last()) {
+      @if (last() && phone.askNow()) {
+        <nm-remind [ask]="true" />
+      } @else if (last()) {
         <div class="verse" style="display:flex;flex-direction:column;justify-content:center;gap:10px"><h2>{{ 'pray.doneTitle' | transloco }}</h2><p class="sub">{{ 'pray.doneMore' | transloco: { n: c.pt().length } }}</p><div class="row"><a class="btn pri" routerLink="/prayers/p/0">{{ 'pray.continuePothu' | transloco }}</a><a class="btn sec" routerLink="/">{{ 'pray.backHome' | transloco }}</a></div></div>
       } @else {
         <nm-verse [lines]="lines(t().text)" [meta]="'pray.thaniyanMeta' | transloco: { star: t().star }" [vs]="vs()" [label]="'pray.thaniyanText' | transloco"><h2>{{ t().name }}</h2></nm-verse>
@@ -41,6 +45,7 @@ export class PrayPage implements OnInit {
   step = input(0, { transform: num });
   playQ = input(0, { alias: 'play', transform: num });
 
+  phone = inject(PhoneService);
   n = DAILY.length;
   c = inject(ContentService);
   lines = lines;

@@ -39,7 +39,8 @@
     "whatsnew": "What's new",
     "samfull": "Samashrayanam",
     "swamylife": "Swamy",
-    "hachlife": "Our Acharyas"
+    "hachlife": "Our Acharyas",
+    "reminder": "Daily reminder"
   },
   "nav": {
     "home": "Home",
@@ -62,7 +63,8 @@
     "follow": "Follow and sign in",
     "language": "Language",
     "trust": "Sri Dasarathy Trust",
-    "address": "4/345, Sannadhi Street, Singaperumal Koil 603 204"
+    "address": "4/345, Sannadhi Street, Singaperumal Koil 603 204",
+    "app": "In the app"
   },
   "menu": {
     "0": {
@@ -127,5 +129,31 @@
     "check": "Please check the {{what}}. It should be 10 digits.",
     "mobile": "mobile number",
     "whatsapp": "WhatsApp number"
+  },
+  "remind": {
+    "askTitle": "You finished today's prayers",
+    "title": "One thought a day",
+    "about": "Shall we bring you one thought from our Azhwars and Acharyas each day, with the prayer or story it comes from?",
+    "morning": "Morning",
+    "morningAt": "6:30 am",
+    "midday": "Midday",
+    "middayAt": "12 noon",
+    "evening": "Evening",
+    "eveningAt": "7:00 pm",
+    "off": "No daily reminder",
+    "on": "On",
+    "offShort": "Off",
+    "yes": "Yes, remind me",
+    "notNow": "Not now",
+    "newsToo": "News from the Thirumaligai comes too. Change this in Menu.",
+    "news": "News from the Thirumaligai",
+    "channel": "Daily reminder",
+    "blocked": "Notifications are switched off for this app. Please allow them in your phone's settings.",
+    "appOnly": "The daily reminder is in our phone app.",
+    "yearly": "{{name}}: thirunakshatram today",
+    "monthly": "{{name}}: monthly thirunakshatram today",
+    "recite": "Recite the thaniyan today.",
+    "goOn": "You stopped at part {{part}} of {{n}}. Go on with the story?",
+    "setAbout": "A thought from our Azhwars and Acharyas, with the prayer or story it comes from."
   }
 }

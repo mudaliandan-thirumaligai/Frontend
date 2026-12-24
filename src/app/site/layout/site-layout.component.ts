@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, effect, inject, viewChild, computed, afterNextRender } from '@angular/core';
+import { Component, ElementRef, HostListener, Injector, effect, inject, viewChild, computed, afterNextRender } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
 import { filter } from 'rxjs';
@@ -8,6 +8,7 @@ import { MENU, PREVIEW, TITLES, IMG } from '../data/site';
 import { CARD_ATTR } from '../motion';
 import { TranslocoPipe, translateObjectSignal } from '@jsverse/transloco';
 import { LanguageService } from '../../shared/services/language.service';
+import { Capacitor } from '@capacitor/core';
 
 /** Set once the first-visit language question is answered (D4, mock-up 1B). */
 const ASKED = 'langAsked';
@@ -26,6 +27,9 @@ const CUR: Record<string, string> = { whatsnew: 'home', past: 'cal',event: 'cal'
 export class SiteLayoutComponent {
   site = inject(SiteService);
   language = inject(LanguageService);
+  /** In the phone app; its reminder and alerts are not loaded on the website. */
+  app = Capacitor.isNativePlatform();
+  private injector = inject(Injector);
   private titles = translateObjectSignal('titles');
   notice = viewChild<ElementRef<HTMLDialogElement>>('notice');
   private router = inject(Router);
@@ -52,6 +56,7 @@ export class SiteLayoutComponent {
   private lastPath = '';
 
   constructor() {
+    if (this.app) import('../phone.service').then(m => this.injector.get(m.PhoneService).start());
     // Preview: ?day=star or ?day=big shows Home on that kind of day.
     this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => {
       const d = this.router.routerState.snapshot.root.queryParamMap.get('day');

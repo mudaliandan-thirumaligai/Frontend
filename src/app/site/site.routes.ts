@@ -33,6 +33,7 @@ export const SITE_ROUTES: Routes = [{
     { path: 'samashrayanam/in-full', data: { key: 'samfull', story: 'samashrayanam' }, loadComponent: () => import('./pages/read/read.page').then(m => m.ReadPage) },
     { path: 'samashrayanam', data: { key: 'sam' }, loadComponent: () => import('./pages/sam/sam.page').then(m => m.SamPage) },
     { path: 'stay-in-touch', data: { key: 'touch' }, loadComponent: () => import('./pages/touch/touch.page').then(m => m.TouchPage) },
+    { path: 'reminder', data: { key: 'reminder' }, loadComponent: () => import('./pages/reminder/reminder.page').then(m => m.ReminderPage) },
     { path: 'give', data: { key: 'give' }, loadComponent: () => import('./pages/give/give.page').then(m => m.GivePage) },
     { path: 'photos', data: { key: 'photos' }, loadComponent: () => import('./pages/photos/photos.page').then(m => m.PhotosPage) },
     { path: 'photos/:alb', data: { key: 'album' }, loadComponent: () => import('./pages/album/album.page').then(m => m.AlbumPage) },

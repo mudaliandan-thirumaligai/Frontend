@@ -435,7 +435,6 @@ html[data-vt=off]::view-transition-group(*),html[data-vt=off]::view-transition-o
 .nms.m .ring .rp{top:auto;bottom:8px}
 .nms.m .hband{justify-content:space-between}
 .nms.m .hband .wnp{position:static;box-shadow:none;flex:none}
-.nms.m .wnc{top:auto;bottom:8px}
 .nms .ring .rp{position:absolute;z-index:6;right:8px;top:8px;width:48px;height:48px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center}
 .nms .ring :is(.arrow,.rp):focus-visible{outline-color:#fff}
 .nms .hband{display:flex;align-items:center;justify-content:center;gap:10px;padding:4px 14px;min-height:50px;flex:none;color:#fff}
@@ -452,13 +451,29 @@ html[data-vt=off]::view-transition-group(*),html[data-vt=off]::view-transition-o
 @starting-style{.nms .dg>span{transform:translateY(0)}}
 .nms .wnp{position:absolute;left:8px;top:8px;z-index:6;min-height:48px;padding:0 14px;border-radius:24px;background:#fff;color:var(--kum);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 8px #0b253333}
 .nms .wnp .i{width:20px;height:20px}
-.nms .wnc{position:absolute;left:8px;right:8px;top:62px;z-index:7;background:#fff;border-radius:16px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;box-shadow:0 10px 24px #0b253355;transform-origin:30px 0;transition:opacity .35s,transform .55s var(--out),display .55s allow-discrete}
-.nms.d .wnc{right:auto;width:400px}
-.nms .wnc[hidden]{display:none;opacity:0;transform:translateY(-30px) scale(.3)}
-@starting-style{.nms .wnc{opacity:0;transform:translateY(-30px) scale(.3)}}
-.nms .wnc .wt{flex:1;display:flex;flex-direction:column;font-size:15px;line-height:1.3}
-.nms .wnc .wt b{color:var(--kum);font-weight:600}
-.nms .wnc .go{color:var(--deep);font-weight:600;white-space:nowrap;min-height:48px;display:inline-flex;align-items:center;padding:0 6px}
+.nms dialog.sheet.opening{gap:12px;padding:18px 18px 22px}
+.nms.d dialog.sheet.opening{width:560px;height:fit-content;padding:24px}
+.nms .opening .oph{display:flex;gap:12px;align-items:center}
+.nms .opening .oph img{width:64px;height:80px;object-fit:cover;object-position:top;border-radius:10px;flex:none}
+.nms .opening .oph>div{flex:1;min-width:0}
+.nms .opening blockquote{margin:0;font:500 19px/1.5 "Noto Serif Tamil",serif;color:var(--deep);text-wrap:pretty}
+.nms .opening .opn{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column}
+.nms .opening .opn a{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;min-height:48px;color:var(--deep);font-weight:600}
+.nms .opening .opn a span+span{font-weight:400;color:var(--ink)}
+.nms .opening h2:focus{outline:0}
+.nms .opening .opa{display:block;background:var(--s1);border-radius:12px;padding:10px 14px;color:var(--ink);line-height:1.4}
+.nms .opening .opa b{display:block;color:var(--kum);font-weight:600}
+@media (max-height:700px){.nms.m dialog.sheet.opening{gap:8px;padding:14px 16px}.nms.m .opening blockquote{font-size:17px;line-height:1.45}}
+/* The daily reminder in the app */
+.nms .remind{display:flex;flex-direction:column;gap:12px;max-width:560px}
+.nms .remind .rts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nms .remind .rts .rt{flex-direction:column;justify-content:center;gap:0;padding:6px;text-align:center;line-height:1.3}
+.nms .remind .rts .rt:nth-child(4){grid-column:1/-1}
+@media (max-height:700px){.nms.m .remind{gap:8px;padding:12px}.nms.m .remind h2{font-size:18px}.nms.m .remind .sub{font-size:15px;line-height:1.4}}
+.nms .rt{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left}
+.nms .rt b{color:var(--deep);font-weight:600}
+.nms .rt[aria-pressed=true]{background:var(--s1);box-shadow:inset 0 0 0 2px var(--deep)}
+.nms .remind .err{color:var(--kum);font-weight:600}
 .nms a.door.dp{flex-direction:row;justify-content:flex-start;align-items:stretch;gap:10px;padding:0 10px 0 0;overflow:hidden}
 .nms.m .door.dp{padding:0 8px 0 0;gap:8px}
 .nms .door.dp .im{position:relative;width:46px;flex:none;overflow:hidden;background:var(--s2)}

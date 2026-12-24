@@ -1,4 +1,4 @@
-import { Component, afterNextRender, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -12,6 +12,7 @@ import { TodayStore } from '../../data/today.store';
 import { RingComponent, RingItem } from '../../ui/ring.component';
 import { StoryProgress } from '../../data/story-progress';
 import { IconComponent } from '../../ui/icon.component';
+import { OpeningComponent, openingDue } from '../../ui/opening.component';
 import { LocalizedPipe, LocalizedText, pick } from '../../../shared/i18n/localized';
 import { LanguageService } from '../../../shared/services/language.service';
 import { LangTagComponent } from '../../ui/lang-tag.component';
@@ -20,7 +21,7 @@ import { TranslocoPipe, provideTranslocoScope, TranslocoService, translateObject
 /** home() in docs/prototypes/review.html. */
 @Component({
   selector: 'nm-home-page',
-  imports: [RouterLink, NgTemplateOutlet, RingComponent, IconComponent, LocalizedPipe, LangTagComponent, TranslocoPipe],
+  imports: [RouterLink, NgTemplateOutlet, RingComponent, IconComponent, OpeningComponent, LocalizedPipe, LangTagComponent, TranslocoPipe],
   host: { style: 'display:contents' },
   providers: [provideTranslocoScope('home')],
   template: `
@@ -29,12 +30,11 @@ import { TranslocoPipe, provideTranslocoScope, TranslocoService, translateObject
       <div class="hero-r">
         <nm-ring [items]="ring()" [wide]="site.desktop()" />
         @if (day() !== 'big') {
-          @if (site.desktop()) {<button class="wnp" (click)="wn.set(!wn())" [attr.aria-expanded]="wn()" aria-controls="wnc"><nm-icon name="news" />{{ 'home.whatsNew' | transloco }}</button>}
-          <div class="wnc" id="wnc" [hidden]="!wn()" (mouseenter)="keep = true" (focusin)="keep = true"><span class="wt"><b>{{ 'home.whatsNew' | transloco }}</b><span>{{ 'home.ribbonText' | transloco }}</span></span><a class="go" routerLink="/whats-new">{{ 'home.see' | transloco }} →</a><button class="ib" (click)="wn.set(false)" [attr.aria-label]="'home.closeNew' | transloco"><nm-icon name="x" /></button></div>
+          @if (site.desktop()) {<a class="wnp" routerLink="/whats-new"><nm-icon name="news" />{{ 'home.whatsNew' | transloco }}</a>}
         }
       </div>
       <div class="hband">
-        @if (day() !== 'big' && !site.desktop()) {<button class="wnp" (click)="wn.set(!wn())" [attr.aria-expanded]="wn()" aria-controls="wnc"><nm-icon name="news" />{{ 'home.whatsNew' | transloco }}</button>}
+        @if (day() !== 'big' && !site.desktop()) {<a class="wnp" routerLink="/whats-new"><nm-icon name="news" />{{ 'home.whatsNew' | transloco }}</a>}
         @if (days > 0) {<div class="odo"><b aria-hidden="true">@for (d of digits; track $index) {<span class="dg"><span [style.--d]="d" [style.--i]="$index">0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</span></span>}</b><span class="vh">{{ days }}</span><span class="ot">{{ 'home.daysTo1000' | transloco }}</span></div>}
         @if (site.desktop()) {<p class="hint">{{ 'home.tapPhoto' | transloco }}</p>}
       </div>
@@ -88,6 +88,7 @@ import { TranslocoPipe, provideTranslocoScope, TranslocoService, translateObject
     <ng-template #isNew><a class="new" routerLink="/swamy" [queryParams]="{ tab: 1 }"><span>{{ 'home.newHere' | transloco }}</span><b>{{ 'home.startWithSwamy' | transloco }} →</b></a></ng-template>
 
     <h1 class="vh" tabindex="-1">{{ 'home.home' | transloco }}</h1>
+    @if (opening) {<nm-opening />}
     <ng-container [ngTemplateOutlet]="hero" />
     @if (site.desktop()) {
       <div class="hlow"><div class="hcol"><ng-container [ngTemplateOutlet]="today" />@if (taD() && day() === 'big' && !event()) {<ng-container [ngTemplateOutlet]="learn" />} @else if (!(taD() && day() === 'norm' && monthly().length)) {<ng-container [ngTemplateOutlet]="isNew" />}</div><div class="doors"><ng-container [ngTemplateOutlet]="doors" /></div></div>
@@ -169,19 +170,8 @@ export class HomePage {
   /** Days to Mudaliandan's 1000th thirunakshatram, rolled in digit by digit. */
   days = Math.max(0, Math.round((Date.parse(MUD_1000) - Date.parse(todayYmd())) / 864e5));
   digits = [...String(this.days)];
-  /** What's new pops up once a visit, then tucks back into its label unless someone is reading it. */
-  wn = signal(false);
-  keep = false;
-  constructor() {
-    afterNextRender(() => {
-      try {
-        if (sessionStorage.getItem('wnShown')) return;
-        sessionStorage.setItem('wnShown', '1');
-      } catch { return; }
-      setTimeout(() => this.wn.set(true), 1500);
-      setTimeout(() => { if (!this.keep) this.wn.set(false); }, 8500);
-    });
-  }
+  /** The card on opening: once a day, and not over a preview of another day. */
+  opening = openingDue() && !this.preview();
   /** The Where is Swamy door: where he is now, or his next stop. */
   where = computed((): { x: string; of?: LocalizedText } => {
     if (this.sched.status() === 'loading') return { x: this.t('loading') };

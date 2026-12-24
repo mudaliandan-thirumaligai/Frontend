@@ -7,7 +7,8 @@ import { CONTENT_EN } from './content.en';
 import { todayYmd } from './events.store';
 import { LocalizedText, pick } from '../../shared/i18n/localized';
 import { LanguageService } from '../../shared/services/language.service';
-import { IMG } from './site';
+import { IMG, PORTRAITS } from './site';
+import { THOUGHTS, Thought } from './thoughts';
 
 interface Name { en: string; ta: string }
 /** An Acharya of our house by his number in HA, or one of the guru parampara by his name in PT. */
@@ -27,7 +28,7 @@ function toStar(a: Acharya): Star {
 }
 
 /** A monthly thirunakshatram, with where to recite his thaniyan and read his story. */
-export interface StarDay { name: LocalizedText; img?: string; thaniyan: string; tq?: Record<string, number>; story?: string; sq?: Record<string, number> }
+export interface StarDay { name: LocalizedText; img?: string; thaniyan: string; tq?: Record<string, number>; story?: string; sq?: Record<string, number>; thought?: Thought }
 
 /** The last word of an Acharya's name, as the Acharya page matches him to his prayers. */
 const lastWord = (n: string) => n.replace(/\(.*\)/, '').trim().split(' ').pop()!.toLowerCase();
@@ -36,16 +37,31 @@ function toDay(m: Monthly): StarDay {
   if (m.list === 'azhwar') {
     const i = CONTENT_EN.AZ.findIndex(a => a.key === m.id);
     if (i < 0) return { name: m.name, thaniyan: '/azhwars' };
-    return { name: m.name, img: IMG + 'lin/az-' + m.id + '.jpg', thaniyan: '/azhwars/' + i, tq: { tab: 2 }, story: '/azhwars/' + i, sq: { tab: 1 } };
+    return { name: m.name, img: IMG + 'lin/az-' + m.id + '.jpg', thaniyan: '/azhwars/' + i, tq: { tab: 2 }, story: '/azhwars/' + i, sq: { tab: 1 }, thought: THOUGHTS['az-' + m.id] };
   }
   const p = CONTENT_EN.PT.findIndex(x => x.name === m.id);
   const pt = p < 0 ? '' : (CONTENT_EN.PT[p].name + ' ' + (CONTENT_EN.PT[p].alias ?? '')).toLowerCase();
   const g = pt ? CONTENT_EN.GA.findIndex(a => pt.includes(lastWord(a.name))) : -1;
   return {
     name: m.name, thaniyan: p < 0 ? '/prayers' : '/prayers/p/' + p,
-    ...(g < 0 ? {} : { img: IMG + 'lin/' + CONTENT_EN.GA[g].key + '.jpg', story: '/aacharyas/' + g, sq: { tab: 1 } }),
+    ...(g < 0 ? {} : { img: IMG + 'lin/' + CONTENT_EN.GA[g].key + '.jpg', story: '/aacharyas/' + g, sq: { tab: 1 }, thought: THOUGHTS[CONTENT_EN.GA[g].key] }),
   };
 }
+
+/** An Acharya of our house on his yearly day, the same way. */
+function houseDay(a: Acharya): StarDay {
+  const s = toStar(a), img = PORTRAITS.find(p => p.no === a.id)?.img;
+  return { name: a.name, thaniyan: s.thaniyan, story: s.about, img: img && IMG + img };
+}
+
+/** The one a day is about: a yearly thirunakshatram first (our house, then the others), else a monthly one, with a story if there is one. */
+export function mainStar(t: { thirunakshatrams: Acharya[]; monthly?: Monthly[] } | null | undefined): (StarDay & { yearly: boolean }) | undefined {
+  const house = t?.thirunakshatrams.find(a => a.list === 'house');
+  if (house) return { ...houseDay(house), yearly: true };
+  return (t?.monthly ?? []).map(m => ({ ...toDay(m), yearly: m.yearly })).sort((a, b) => +b.yearly - +a.yearly || +!!b.story - +!!a.story)[0];
+}
+/** One day of GET /today/coming. */
+export interface ComingDay { date: string; thirunakshatrams: Acharya[]; monthly: Monthly[] }
 
 const SAVED = 'nms_today';
 function readSaved(): Today | null {
@@ -56,6 +72,8 @@ function readSaved(): Today | null {
 @Injectable({ providedIn: 'root' })
 export class TodayStore {
   private info = signal(readSaved());
+  /** The backend has answered since the page opened. */
+  readonly fresh = signal(false);
   private lang = inject(LanguageService).lang;
   readonly kind = computed<DayType>(() => this.info()?.kind ?? 'norm');
   /** "Margazhi 7 · Rohini" */
@@ -64,9 +82,12 @@ export class TodayStore {
   /** Monthly thirunakshatrams that are not also today's yearly ones; those with a story first. */
   readonly monthly = computed(() => (this.info()?.monthly ?? []).filter(m => !m.yearly).map(toDay).sort((a, b) => +!!b.story - +!!a.story));
 
+  /** The one the opening card is about. */
+  readonly main = computed(() => mainStar(this.info()));
+
   constructor() {
     inject(HttpClient).get<Today>(environment.apiUrl + '/today', { context: new HttpContext().set(QUIET, true) }).subscribe({
-      next: t => { this.info.set(t); try { localStorage.setItem(SAVED, JSON.stringify(t)); } catch { /* storage full or blocked */ } },
+      next: t => { this.info.set(t); this.fresh.set(true); try { localStorage.setItem(SAVED, JSON.stringify(t)); } catch { /* storage full or blocked */ } },
       error: () => { /* a normal day */ },
     });
   }

@@ -97,7 +97,8 @@
     "more": "More",
     "usage": "Usage",
     "plan": "Plan a month",
-    "addVideo": "Add a video"
+    "addVideo": "Add a video",
+    "alerts": "Send a message"
   },
   "enums": {
     "level": {
@@ -211,7 +212,8 @@
     "people": "Shishyas and abhimanis",
     "admins": "Who can sign in",
     "signOut": "Sign out",
-    "usage": "How many use the site"
+    "usage": "How many use the site",
+    "alerts": "To everyone, on their phones and the site"
   },
   "home": {
     "allDone": "All requests are done.",
@@ -726,7 +728,8 @@
       "photo": "One photo",
       "videos": "Videos",
       "docs": "Documents",
-      "notfound": "Page not found"
+      "notfound": "Page not found",
+      "reminder": "Daily reminder"
     }
   },
   "plan": {
@@ -831,5 +834,46 @@
     "leave": "Leave it out",
     "seeAll": "See all videos",
     "another": "Add another"
+  },
+  "alerts": {
+    "intro": "It shows on the card when people open the site. People with the app also get it as an alert.",
+    "text": "Message",
+    "hint": "Up to 160 letters",
+    "tooLong": "Please keep it to 160 letters",
+    "write": "Please write the message",
+    "opens": "Opens this page",
+    "preview": "What people will see",
+    "brand": "News from the Thirumaligai",
+    "empty": "Your message",
+    "send": "Send to everyone",
+    "sending": "Sending…",
+    "confirm": "Send this to everyone now? It can't be called back from phones.",
+    "yes": "Send",
+    "sent": "Sent to phones and the site.",
+    "off": "It is on the site. Alerts to phones are not set up yet.",
+    "failed": "It is on the site, but it did not reach all phones.",
+    "notSetUp": "Alerts to phones are not set up yet, so this shows on the site only.",
+    "before": "Sent before",
+    "none": "Nothing sent yet.",
+    "week": "{{n}} sent in the last 7 days. Two a week is plenty.",
+    "remove": "Take off the site",
+    "removeAsk": "Take this message off the site? Phones that already got it keep it.",
+    "removed": "It is off the site.",
+    "phones": {
+      "sent": "Phones and site",
+      "sending": "Phones: not finished",
+      "failed": "Site; not all phones got it",
+      "off": "Site only"
+    },
+    "pages": {
+      "home": "Home",
+      "whatsnew": "What's new",
+      "swamy": "Where Swamy is",
+      "utsavams": "Utsavams",
+      "photos": "Photos",
+      "videos": "Videos",
+      "prayers": "Today's prayers",
+      "documents": "Documents"
+    }
   }
 }

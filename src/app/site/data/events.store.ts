@@ -113,6 +113,8 @@ export class EventsStore {
   private api = inject(EventService);
   readonly status = signal<'loading' | 'ok' | 'error'>('loading');
   readonly all = signal<StoreEvent[]>([]);
+  /** The backend has answered since the page opened; until then the list is the saved one. */
+  readonly fresh = signal(false);
 
   constructor() { this.load(); }
 
@@ -124,6 +126,7 @@ export class EventsStore {
         const list = r as unknown as ApiEvent[];
         this.show(list);
         save(list);
+        this.fresh.set(true);
       },
       error: () => { if (!saved) this.status.set('error'); },
     });

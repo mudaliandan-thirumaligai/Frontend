@@ -23,7 +23,7 @@ import { session } from '../data/session';
 export class MorePage {
   ui = inject(AdminUi);
   private router = inject(Router);
-  doors = [['nav.swamy', 'more.swamy', '/admin/swamy'], ['titles.day', 'more.day', '/admin/day'], ['nav.videos', 'more.videos', '/admin/videos'], ['nav.documents', 'more.documents', '/admin/documents'], ['titles.people', 'more.people', '/admin/people'], ['titles.admins', 'more.admins', '/admin/admins'], ['titles.usage', 'more.usage', '/admin/usage']];
+  doors = [['titles.alerts', 'more.alerts', '/admin/alerts'], ['nav.swamy', 'more.swamy', '/admin/swamy'], ['titles.day', 'more.day', '/admin/day'], ['nav.videos', 'more.videos', '/admin/videos'], ['nav.documents', 'more.documents', '/admin/documents'], ['titles.people', 'more.people', '/admin/people'], ['titles.admins', 'more.admins', '/admin/admins'], ['titles.usage', 'more.usage', '/admin/usage']];
 
   signOut() { session.end(); this.router.navigateByUrl('/'); }
 }

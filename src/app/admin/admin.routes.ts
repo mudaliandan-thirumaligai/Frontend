@@ -44,6 +44,7 @@ export const ADMIN_ROUTES: Routes = [
       { path: 'documents', canActivate: [adminOnly], data: { key: 'documents', title: 'titles.documents', up: '/admin/more' }, loadComponent: () => import('./pages/documents.page').then(m => m.AdminDocumentsPage) },
       { path: 'people', canActivate: [adminOnly], data: { key: 'more', title: 'titles.people', up: '/admin/more' }, loadComponent: () => import('./pages/people.page').then(m => m.PeoplePage) },
       { path: 'admins', canActivate: [adminOnly], data: { key: 'more', title: 'titles.admins', up: '/admin/more' }, loadComponent: () => import('./pages/admins.page').then(m => m.AdminsPage) },
+      { path: 'alerts', canActivate: [adminOnly], data: { key: 'more', title: 'titles.alerts', up: '/admin/more' }, loadComponent: () => import('./pages/alerts.page').then(m => m.AlertsPage) },
       { path: 'usage', canActivate: [adminOnly], data: { key: 'more', title: 'titles.usage', up: '/admin/more' }, loadComponent: () => import('./pages/usage.page').then(m => m.UsagePage) },
       { path: 'password', canActivate: [adminOnly], data: { key: 'more', title: 'titles.password', up: '/admin/more' }, loadComponent: () => import('./pages/password.page').then(m => m.PasswordPage) },
       { path: 'more', canActivate: [adminOnly], data: { key: 'more', title: 'titles.more' }, loadComponent: () => import('./pages/more.page').then(m => m.MorePage) },
