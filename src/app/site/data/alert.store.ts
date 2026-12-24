@@ -13,8 +13,12 @@ export class AlertStore {
   readonly latest = signal<SiteAlert | null>(null);
   /** The backend has answered. */
   readonly fresh = signal(false);
-  constructor() {
-    inject(HttpClient).get<{ alert: SiteAlert | null }>(environment.apiUrl + '/alerts/latest', { context: new HttpContext().set(QUIET, true) }).subscribe({
+  private http = inject(HttpClient);
+
+  /** Asked again each time Home opens, so a message just sent is there. */
+  load() {
+    this.fresh.set(false);
+    this.http.get<{ alert: SiteAlert | null }>(environment.apiUrl + '/alerts/latest', { context: new HttpContext().set(QUIET, true) }).subscribe({
       next: r => { this.latest.set(r.alert); this.fresh.set(true); },
       error: () => { /* no message */ },
     });

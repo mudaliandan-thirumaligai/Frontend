@@ -12,7 +12,7 @@ import { TodayStore } from '../../data/today.store';
 import { RingComponent, RingItem } from '../../ui/ring.component';
 import { StoryProgress } from '../../data/story-progress';
 import { IconComponent } from '../../ui/icon.component';
-import { OpeningComponent, openingDue } from '../../ui/opening.component';
+import { OpeningComponent } from '../../ui/opening.component';
 import { LocalizedPipe, LocalizedText, pick } from '../../../shared/i18n/localized';
 import { LanguageService } from '../../../shared/services/language.service';
 import { LangTagComponent } from '../../ui/lang-tag.component';
@@ -170,8 +170,8 @@ export class HomePage {
   /** Days to Mudaliandan's 1000th thirunakshatram, rolled in digit by digit. */
   days = Math.max(0, Math.round((Date.parse(MUD_1000) - Date.parse(todayYmd())) / 864e5));
   digits = [...String(this.days)];
-  /** The card on opening: once a day, and not over a preview of another day. */
-  opening = openingDue() && !this.preview();
+  /** The card on opening, not over a preview of another day. */
+  opening = !this.preview();
   /** The Where is Swamy door: where he is now, or his next stop. */
   where = computed((): { x: string; of?: LocalizedText } => {
     if (this.sched.status() === 'loading') return { x: this.t('loading') };
