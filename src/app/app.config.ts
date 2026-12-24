@@ -6,6 +6,7 @@ import { provideTransloco, Translation, TranslocoLoader } from '@jsverse/translo
 
 import { routes } from './app.routes';
 import { LanguageService } from './shared/services/language.service';
+import { VisitCounter } from './shared/services/visit-counter.service';
 import { siteTransition } from './site/motion';
 
 @Injectable({ providedIn: 'root' })
@@ -46,6 +47,7 @@ export const appConfig: ApplicationConfig = {
     }),
     provideAppInitializer(() => {
       inject(LanguageService);
+      inject(VisitCounter);
     }),
   ]
 };
