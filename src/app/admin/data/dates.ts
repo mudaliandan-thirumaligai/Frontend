@@ -20,6 +20,8 @@ export const span = (a: string, b: string) => (!b || a === b ? fmt(a) : tamil() 
 /** The number and month for the date block of a row. */
 export const dd = (d: string) => (d ? d.slice(8) : '–');
 export const mon = (d: string) => (!d ? (tamil() ? 'தேதி' : 'date') : tamil() ? ta(d, { month: 'short' }) : MON[+d.slice(5, 7) - 1]);
+/** "January 2027" for a 'YYYY-MM', or only "Jan" */
+export const monthOf = (m: string, short = false) => utc(m + '-01').toLocaleDateString(tamil() ? 'ta-IN' : 'en-US', { month: short ? 'short' : 'long', ...(short ? {} : { year: 'numeric' }), timeZone: 'UTC' });
 export const addDays = (d: string, n: number) => new Date(utc(d).getTime() + n * 864e5).toISOString().slice(0, 10);
 /** Whole days from a to b. */
 export const daysBetween = (a: string, b: string) => Math.round((utc(b).getTime() - utc(a).getTime()) / 864e5);
