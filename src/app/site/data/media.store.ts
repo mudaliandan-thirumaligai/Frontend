@@ -1,10 +1,11 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { catchError, forkJoin, of } from 'rxjs';
 import { environment } from '../../environment/environment';
 import { QUIET } from '../../interceptor/network.interceptor';
 import { LocalizedText } from '../../shared/i18n/localized';
 import { enText, mapText, ymd } from './events.store';
+import { FIRST_SITE_ALBUM, IMG } from './site';
 
 /** Photos, videos and documents from the backend, the way EventsStore loads events: the last answer is kept on this device and shows at once. */
 
@@ -24,6 +25,9 @@ interface ApiPhoto { url: string; utsavamName: LocalizedText; year?: number; loc
 interface ApiEventRef { _id: string; name: LocalizedText; startDate: string }
 
 /** One album: the photos of one event, or (not linked to an event) of one utsavam name and year. month is 'YYYY-MM' and event its _id for linked ones. */
+/** The first site's photos of Perumal, after the backend's albums. */
+const FIRST: Album = { name: FIRST_SITE_ALBUM.name, year: null, images: FIRST_SITE_ALBUM.images.map(f => IMG + 'first/' + f), sort: 0 };
+
 export interface Album { event?: string; name: LocalizedText; year: number | null; month?: string; images: string[]; sort: number }
 
 /** Small Cloudinary copy for the grids (as the admin gallery does); falls back to the original URL. */
@@ -54,18 +58,21 @@ function toAlbums(photos: ApiPhoto[], events: ApiEventRef[] | null): Album[] {
 export class GalleryStore {
   private http = inject(HttpClient);
   readonly status = signal<Status>('loading');
-  readonly albums = signal<Album[]>([]);
+  /** The albums from the backend. */
+  private live = signal<Album[]>([]);
+  /** Those, then the first site's photos of Perumal. */
+  readonly albums = computed(() => [...this.live(), FIRST]);
 
   constructor() {
     const saved = readSaved<Album>('nms_gallery');
-    if (saved) { this.albums.set(saved); this.status.set('ok'); }
+    if (saved) { this.live.set(saved); this.status.set('ok'); }
     forkJoin({
       photos: this.http.get<ApiPhoto[]>(`${environment.apiUrl}/gallery`, quiet()),
       events: this.http.get<ApiEventRef[]>(`${environment.apiUrl}/events`, quiet()).pipe(catchError(() => of(null))),
     }).subscribe({
       next: ({ photos, events }) => {
         const list = toAlbums(photos ?? [], Array.isArray(events) ? events : null);
-        this.albums.set(list); this.status.set('ok'); save('nms_gallery', list);
+        this.live.set(list); this.status.set('ok'); save('nms_gallery', list);
       },
       error: () => { if (!saved) this.status.set('error'); },
     });

@@ -22,6 +22,13 @@ export const DOOR_PICS = {
   utsavams: 'door-utsavams.jpg', swamy: 'door-swamy.jpg', prayers: 'door-prayers.jpg', samashrayanam: 'door-sam.jpg', photos: 'door-photos.jpg',
   touch: 'door-touch.jpg', give: 'door-give.jpg', thirumaligais: 'door-homes.jpg', year: 'door-year.jpg',
 };
+/** Photos of Perumal from the first site (images/site/first/), shown as the last album in Photos. */
+export const FIRST_SITE_ALBUM = {
+  name: { en: 'Perumal, from the first site', ta: 'பெருமாள் – முதல் இணையதளத்திலிருந்து' },
+  images: ['perumal_09.webp', 'perumal_11.webp', 'perumal_13.webp', 'perumal_14.webp', 'perumal_16.webp', 'perumal_17.webp', 'perumal_19.webp', 'perumal_20.webp', 'perumal_21.webp', 'perumal_22.webp', 'perumal_23.webp', 'perumal_24.webp', 'perumal_25.webp', 'perumal_26.webp', 'perumal_27.webp', 'perumal_28.webp', 'perumal_29.webp', 'perumal_30.webp', 'perumal_31.webp'],
+};
+/** The Varthamana Swamy's photo, from the first site's Give page. */
+export const SWAMY_PIC = 'swamy-24.webp';
 /** Records of the house from the first site's About page (title: thirumaligai.rec_<key>). */
 export const HOUSE_RECORDS: { key: string; url: string }[] = [
   { key: 'oldPhotos', url: 'https://drive.google.com/file/d/1T_8CKbC5SbyhrGTntTuYraB7tHTy-Mt2/view?usp=drive_link' },

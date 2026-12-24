@@ -83,7 +83,7 @@ export const CONTENT_TA: ContentDraft = {
    "name": "[TA] Singaperumal Koil",
    "about": "[TA] Associated with Swami Annavilappan and the Pataladhri Narasimhaswamy Temple.",
    "address": "[TA] 4/345, Sannadhi Street, Singaperumal Koil, Chengalpattu District, Tamil Nadu 603 204",
-   "img": "perumal_03.jpg",
+   "img": "homes/singaperumal-koil.jpg",
    "story": "[TA] The Singaperumal Koil Thirumaligai is a key spiritual hub, deeply connected to Swami Annavilappan, a prominent descendant of the Mudaliandan lineage, and is presently the residence of Varthamana Swamy and his family.",
    "maps": "https://maps.app.goo.gl/YZoHMh8D6cBska9j8"
   },
@@ -91,7 +91,7 @@ export const CONTENT_TA: ContentDraft = {
    "name": "[TA] Srirangam",
    "about": "[TA] The primary seat of the Mudaliandan lineage near Sri Ranganathaswamy Temple.",
    "address": "[TA] 73, East Chithra St, Srirangam, Trichy, Tamil Nadu 620 006",
-   "img": "perumal_01.jpg",
+   "img": "homes/srirangam.jpg",
    "story": "[TA] Srirangam Thirumaligai is the foremost center of the Mudaliandan parampara. As the \"Priya Bhagineya\" of Swami Ramanuja, Mudaliandan was entrusted with the administration of the Srirangam temple. This Thirumaligai continues to be a vibrant center for daily services, administrative duties, and spiritual guidance for thousands of devotees.",
    "maps": "https://maps.app.goo.gl/MVo9mChTvAGAP73X7"
   },
@@ -99,7 +99,7 @@ export const CONTENT_TA: ContentDraft = {
    "name": "[TA] Kancheepuram",
    "about": "[TA] A historic branch in the sacred city where Mudaliandan served Ramanuja.",
    "address": "[TA] 51, Sannadhi Street, Kancheepuram, Tamil Nadu 631 501",
-   "img": "perumal_02.jpg",
+   "img": "homes/kancheepuram.jpg",
    "story": "[TA] At the sacred feet of Kanchipuram Varadhar, this Thirumaligai located on Sannadhi Street stands as a humble abode preserving the devotional legacy of Swami Mudaliandan.",
    "maps": "https://maps.app.goo.gl/gHuVSWPkjaHtbSz66"
   },
@@ -107,7 +107,7 @@ export const CONTENT_TA: ContentDraft = {
    "name": "[TA] Melkote",
    "about": "[TA] The thirumaligai in Melkote established during Ramanuja's exile.",
    "address": "[TA] Thirunarayanapuram, Karnataka 571 431",
-   "img": "perumal_04.jpg",
+   "img": "homes/melkote.jpg",
    "story": "[TA] Melkote, also known as Tirunarayanapuram, became a major Vaisishnavite center when Swami Ramanuja stayed here for 12 years. Mudaliandan played a pivotal role in establishing the panchacharyas and the local administration.",
    "maps": "https://maps.app.goo.gl/MPBUMgFhFJg1Efp86"
   },
@@ -115,7 +115,7 @@ export const CONTENT_TA: ContentDraft = {
    "name": "[TA] Kooram",
    "about": "[TA] A sacred village connecting the lineages of Mudaliandan and Koorathazhwan.",
    "address": "[TA] Sannadhi Street, Kooram (10 km from Kancheepuram), Tamil Nadu 631 558",
-   "img": "perumal_05.jpg",
+   "img": "homes/kooram.jpg",
    "story": "[TA] Kooram, the birthplace of Koorathazhwan, is closely tied to the legacy of Mudaliandan and Ramanuja. The Thirumaligai here, located on Sannidhi Street, reflects the shared heritage of these great Acharyas and continues to be a quiet place of prayer and remembrance.",
    "maps": "https://maps.app.goo.gl/y8BNUzUwufEiEvhJ6"
   },
