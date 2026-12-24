@@ -20,5 +20,10 @@
   "photosOfThis": "Photos and videos of this utsavam.",
   "seePhotos": "See the photos",
   "photosAddedHere": "Photos and videos are added here.",
-  "pastPhotos": "Past photos"
+  "pastPhotos": "Past photos",
+  "videos": "Videos",
+  "photos": "Photos",
+  "photoN": "Photo {{n}}",
+  "allVideos": "All videos",
+  "allPhotos": "See all {{n}} photos"
 }

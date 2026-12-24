@@ -6,7 +6,7 @@ import { RouterLink } from '@angular/router';
 import { AdminUi } from '../admin-ui.service';
 import { AdminApi } from '../data/admin-api';
 import { AdminData, Res } from '../data/admin-data';
-import { dayOf, fmt, timeOf, todayYmd } from '../data/dates';
+import { addDays, dayOf, fmt, monthOf, timeOf, todayYmd } from '../data/dates';
 import { Paged, Person } from '../data/types';
 import { StateComponent } from '../ui/state.component';
 import { dayEvent } from './day.page';
@@ -32,10 +32,14 @@ import { RequestRowComponent, requestsChanged } from './request-row.component';
       <h2 [style.font-size.px]="ui.desktop() ? 24 : 19">{{ 'admin.home.addSomething' | transloco }}</h2>
       <div class="doors main4">
         <a class="door" routerLink="/admin/utsavams/new"><span class="t">{{ 'admin.home.utsavam' | transloco }}</span><span class="x">{{ 'admin.home.utsavamSub' | transloco }}</span></a>
+        <a class="door" routerLink="/admin/videos/new"><span class="t">{{ 'admin.home.video' | transloco }}</span><span class="x">{{ 'admin.home.videoSub' | transloco }}</span></a>
         <a class="door" routerLink="/admin/photos/new"><span class="t">{{ 'admin.nav.photos' | transloco }}</span><span class="x">{{ 'admin.home.photosSub' | transloco }}</span></a>
         <a class="door" routerLink="/admin/swamy/new"><span class="t">{{ 'admin.home.stay' | transloco }}</span><span class="x">{{ 'admin.home.staySub' | transloco }}</span></a>
         <a class="door" routerLink="/admin/documents"><span class="t">{{ 'admin.home.document' | transloco }}</span><span class="x">{{ 'admin.home.documentSub' | transloco }}</span></a>
       </div>
+    </ng-template>
+    <ng-template #plan>
+      <a class="dark planc" routerLink="/admin/utsavams/plan"><span><span class="eyebrow">{{ 'admin.home.nextMonth' | transloco }}</span><b>{{ planned() }}</b></span><span class="btn wht">{{ 'admin.nav.plan' | transloco }}</span></a>
     </ng-template>
     <ng-template #now>
       <div class="dark">
@@ -56,7 +60,7 @@ import { RequestRowComponent, requestsChanged } from './request-row.component';
 
     @if (ui.desktop()) {
       <div class="hgrid">
-        <div class="col"><h1 class="h1" tabindex="-1">{{ 'admin.home.vanakkam' | transloco }}</h1>@if (count()) { <p class="sub">{{ 'admin.home.forYou' | transloco:{ count: count() } }}</p> }<ng-container [ngTemplateOutlet]="now" /></div>
+        <div class="col"><h1 class="h1" tabindex="-1">{{ 'admin.home.vanakkam' | transloco }}</h1>@if (count()) { <p class="sub">{{ 'admin.home.forYou' | transloco:{ count: count() } }}</p> }<ng-container [ngTemplateOutlet]="plan" /><ng-container [ngTemplateOutlet]="now" /></div>
         <div class="col">
           <div class="row sp"><h2 style="font-size:24px">{{ 'admin.home.waitingForYou' | transloco }}</h2><a class="link more" routerLink="/admin/requests">{{ 'admin.home.seeAll' | transloco }}</a></div>
           <ng-container [ngTemplateOutlet]="waiting" /><ng-container [ngTemplateOutlet]="add" />
@@ -64,7 +68,7 @@ import { RequestRowComponent, requestsChanged } from './request-row.component';
       </div>
     } @else {
       <h1 class="h1" tabindex="-1">{{ count() || ('admin.home.waitingForYou' | transloco) }}</h1>
-      <ng-container [ngTemplateOutlet]="waiting" /><ng-container [ngTemplateOutlet]="add" /><ng-container [ngTemplateOutlet]="now" />
+      <ng-container [ngTemplateOutlet]="waiting" /><ng-container [ngTemplateOutlet]="plan" /><ng-container [ngTemplateOutlet]="add" /><ng-container [ngTemplateOutlet]="now" />
     }`,
 })
 export class AdminHomePage {
@@ -85,6 +89,13 @@ export class AdminHomePage {
   });
   /** Coming utsavams without an invitation, or of one day and without a time. */
   missing = computed(() => this.data.coming().filter(e => !e.pathirikai || (dayOf(e.startDate) === dayOf(e.endDate || e.startDate) && !timeOf(e.startDate))).length);
+  /** "January 2027 has 2 utsavams so far"; only the month until they are loaded. */
+  planned = computed(() => {
+    const month = addDays(todayYmd().slice(0, 7) + '-28', 7).slice(0, 7), list = this.data.events.value();
+    if (!list) return monthOf(month);
+    const n = list.filter(e => dayOf(e.startDate).slice(0, 7) <= month && dayOf(e.endDate || e.startDate).slice(0, 7) >= month).length;
+    return this.t(n === 0 ? 'home.plannedNone' : n === 1 ? 'home.plannedOne' : 'home.plannedMany', { month: monthOf(month), n });
+  });
   /** What visitors see: a great day needs an event listed for today, a thirunakshatram an event or an Acharya. */
   private kind = computed(() => {
     const auto = this.data.day.value()?.kind === 'auto', k = auto ? this.data.today.value()?.kind : this.data.day.value()?.kind, events = this.data.events.value();

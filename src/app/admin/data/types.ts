@@ -15,7 +15,7 @@ export interface Stay { _id: string; startDate: string; endDate: string; place: 
 /** /gallery */
 export interface Photo { _id: string; name: LocalizedText; url: string; utsavamName: LocalizedText; year: number; location: LocalizedText; eventId?: string | null; publicId?: string; takenOn?: string; about?: LocalizedText; createdAt?: string }
 /** /media/videos */
-export interface Video { _id: string; eventName: LocalizedText; location?: LocalizedText; description?: LocalizedText; youtubeLink: string; createdAt?: string }
+export interface Video { _id: string; eventName: LocalizedText; location?: LocalizedText; description?: LocalizedText; youtubeLink: string; eventId?: string | null; createdAt?: string }
 /** /documents */
 export interface Doc { _id: string; title: LocalizedText; language?: string; url: string; createdAt?: string }
 export type RequestKind = 'group' | 'samashrayanam' | 'message' | 'other';

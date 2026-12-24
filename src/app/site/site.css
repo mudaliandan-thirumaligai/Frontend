@@ -461,3 +461,6 @@ html[data-vt=off]::view-transition-group(*),html[data-vt=off]::view-transition-o
 @media (prefers-reduced-motion:reduce){
 .nms,.nms *,.nms *::before,.nms *::after{animation:none!important;transition:none!important}
 }
+/* The videos and photos of one utsavam */
+.nms .evm{display:flex;flex-direction:column;gap:8px}
+.nms .evm h2{font-size:18px}

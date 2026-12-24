@@ -10,8 +10,8 @@ import { dayOf, fmt, span, todayYmd } from '../data/dates';
 import { Stay } from '../data/types';
 import { ChipsComponent } from '../ui/chips.component';
 import { FieldComponent } from '../ui/field.component';
-import { LangPickComponent, Nudge, NudgeComponent, TextComponent } from '../ui/lang.component';
-import { Mode, Two, changed, modeOf, pack, two, typed } from '../data/lang';
+import { TextComponent } from '../ui/lang.component';
+import { Two, changed, langErrors, pack, taOf, two, withTa } from '../data/lang';
 import { Errors, focusFirstError, hasErrors } from '../ui/form';
 import { StateComponent } from '../ui/state.component';
 import { StepsComponent } from '../ui/steps.component';
@@ -20,7 +20,7 @@ import { CONTENT_EN } from '../../site/data/content.en';
 type Field = 'a' | 'b' | 'contact';
 type Values = Record<Field, string>;
 const EMPTY: Values = { a: '', b: '', contact: '' };
-/** Written in English, Tamil or both: { en, ta }. */
+/** Written in English and Tamil: { en, ta }. */
 const LOC = ['place', 'address', 'additionalInfo'] as const;
 type Loc = (typeof LOC)[number];
 type Texts = Record<Loc, Two>;
@@ -30,24 +30,23 @@ const isDay = (d: string) => /^(19|20)\d\d-\d\d-\d\d$/.test(d);
 /** addstay() in docs/prototypes/admin.html: add a stay of Swamy, or change one. */
 @Component({
   selector: 'ad-stay-form',
-  imports: [NgTemplateOutlet, RouterLink, ChipsComponent, FieldComponent, LangPickComponent, TextComponent, NudgeComponent, StateComponent, StepsComponent, TranslocoPipe],
+  imports: [NgTemplateOutlet, RouterLink, ChipsComponent, FieldComponent, TextComponent, StateComponent, StepsComponent, TranslocoPipe],
   host: { style: 'display:contents' },
   template: `
     <h1 class="h1" tabindex="-1">{{ (id() ? 'admin.titles.changeStay' : 'admin.titles.addStay') | transloco }}</h1>
     <ng-template #main>
-      <ad-lang-pick [(value)]="mode" [saved]="saved()" />
-      @if (mode() !== 'ta') { <ad-chips [label]="('admin.stayForm.which' | transloco)" [options]="homes" [value]="tx.place().en" (valueChange)="tx.place.set({ en: $event, ta: tx.place().ta })" /> }
-      <ad-text key="place" [label]="('admin.stayForm.other' | transloco)" [mode]="mode()" [(value)]="tx.place" [error]="err()['place']" />
+      <ad-chips [label]="('admin.stayForm.which' | transloco)" [options]="homes" [value]="tx.place().en" (valueChange)="tx.place.set({ en: $event, ta: taOf($event, places()) })" />
+      <ad-text key="place" [label]="('admin.stayForm.other' | transloco)" [value]="tx.place()" (valueChange)="tx.place.set(withTa($event, places()))" [errs]="err()" />
       <div class="g2"><ad-field [label]="('admin.common.from' | transloco)" type="date" [(value)]="f.a" [error]="err()['a']" /><ad-field [label]="('admin.common.till' | transloco)" type="date" [(value)]="f.b" [error]="err()['b']" /></div>
       @if (over()) { <p class="sub">{{ 'admin.stayForm.alreadyOver' | transloco }}</p> }
     </ng-template>
     <ng-template #extra>
-      <ad-text key="address" [label]="('admin.stayForm.address' | transloco)" [mode]="mode()" [(value)]="tx.address" />
+      <ad-text key="address" [label]="('admin.stayForm.address' | transloco)" [(value)]="tx.address" [errs]="err()" />
       <ad-field [label]="('admin.stayForm.contact' | transloco)" [(value)]="f.contact" [hint]="('admin.stayForm.contactHint' | transloco)" />
-      <ad-text key="additionalInfo" [label]="('admin.stayForm.else' | transloco)" [mode]="mode()" [(value)]="tx.additionalInfo" />
+      <ad-text key="additionalInfo" [label]="('admin.stayForm.else' | transloco)" [(value)]="tx.additionalInfo" [errs]="err()" />
     </ng-template>
     <ng-template #preview>
-      <div class="pv"><span class="stepn">{{ 'admin.common.previewTitle' | transloco }}</span><div class="dark"><div class="eyebrow"><span>{{ 'admin.common.whereSwamy' | transloco }}</span></div><h2>{{ typed(mode(), tx.place()) || ('admin.common.thePlace' | transloco) }}</h2><p>{{ dates() || ('admin.stayForm.dates' | transloco) }}</p>@if (typed(mode(), tx.address()); as x) { <p>{{ x }}</p> }@if (typed(mode(), tx.additionalInfo()); as x) { <p>{{ x }}</p> }@if (f.contact().trim(); as x) { <p>{{ 'admin.stayForm.meet' | transloco:{ name: x } }}</p> }</div></div>
+      <div class="pv"><span class="stepn">{{ 'admin.common.previewTitle' | transloco }}</span><div class="dark"><div class="eyebrow"><span>{{ 'admin.common.whereSwamy' | transloco }}</span></div><h2>{{ loc(tx.place()) || ('admin.common.thePlace' | transloco) }}</h2><p>{{ dates() || ('admin.stayForm.dates' | transloco) }}</p>@if (loc(tx.address()); as x) { <p>{{ x }}</p> }@if (loc(tx.additionalInfo()); as x) { <p>{{ x }}</p> }@if (f.contact().trim(); as x) { <p>{{ 'admin.stayForm.meet' | transloco:{ name: x } }}</p> }</div></div>
     </ng-template>
     <ng-template #save><button class="btn pri" [class.big]="ui.desktop()" type="submit" [disabled]="busy()">{{ (busy() === 'save' ? 'admin.common.saving' : id() ? 'admin.common.saveChange' : 'admin.common.publish') | transloco }}</button></ng-template>
     <ng-template #del>@if (id()) { <button class="btn sec bad" type="button" [disabled]="busy()" (click)="remove()">{{ (busy() === 'delete' ? 'admin.common.deleting' : 'admin.stayForm.delete') | transloco }}</button> }</ng-template>
@@ -59,14 +58,17 @@ const isDay = (d: string) => /^(19|20)\d\d-\d\d-\d\d$/.test(d);
         } @else {
           <form style="display:contents" novalidate (submit)="$event.preventDefault(); submit()">
             @if (ui.desktop()) {
-              <div class="cols"><div class="card col"><ng-container [ngTemplateOutlet]="main" /><ng-container [ngTemplateOutlet]="extra" /></div><div class="col"><ng-container [ngTemplateOutlet]="preview" /><ad-nudge [n]="nudge" [busy]="busy()" /><ng-container [ngTemplateOutlet]="save" /><ng-container [ngTemplateOutlet]="del" /></div></div>
+              <div class="cols"><div class="card col"><ng-container [ngTemplateOutlet]="main" /><ng-container [ngTemplateOutlet]="extra" /></div><div class="col"><ng-container [ngTemplateOutlet]="preview" /><ng-container [ngTemplateOutlet]="save" /><ng-container [ngTemplateOutlet]="del" /></div></div>
             } @else {
-              <ad-steps [names]="[('admin.stayForm.whereWhen' | transloco), ('admin.stayForm.details' | transloco)]" [step]="step()" />
-              @if (step()) { <ng-container [ngTemplateOutlet]="extra" /><ng-container [ngTemplateOutlet]="preview" /><ng-container [ngTemplateOutlet]="del" /> } @else { <ng-container [ngTemplateOutlet]="main" /> }
-              <ad-nudge [n]="nudge" [busy]="busy()" />
+              <ad-steps [names]="[('admin.stayForm.whereWhen' | transloco), ('admin.stayForm.details' | transloco), ('admin.utsavamForm.stepCheck' | transloco)]" [step]="step()" />
+              @switch (step()) {
+                @case (0) { <ng-container [ngTemplateOutlet]="main" /> }
+                @case (1) { <ng-container [ngTemplateOutlet]="extra" /> }
+                @default { <ng-container [ngTemplateOutlet]="preview" /><ng-container [ngTemplateOutlet]="del" /> }
+              }
               <div class="g2 mt">
                 <button class="btn sec" type="button" [disabled]="busy()" (click)="back()">{{ 'admin.common.back' | transloco }}</button>
-                @if (step()) { <ng-container [ngTemplateOutlet]="save" /> } @else { <button class="btn pri" type="submit">{{ 'admin.common.next' | transloco }}</button> }
+                @if (step() === 2) { <ng-container [ngTemplateOutlet]="save" /> } @else { <button class="btn pri" type="submit">{{ 'admin.common.next' | transloco }}</button> }
               </div>
             }
           </form>
@@ -81,17 +83,17 @@ export class StayFormPage implements OnInit {
   private router = inject(Router);
   private injector = inject(Injector);
   private t = inject(AdminText).t;
-  private loc = inject(AdminText).loc;
+  loc = inject(AdminText).loc;
   id = input('');
-  typed = typed;
+  taOf = taOf;
+  withTa = withTa;
+  /** Places used before, for their Tamil. */
+  places = computed(() => (this.data.stays.value() ?? []).map(s => s.place));
 
   homes = CONTENT_EN.HOMES.map(h => [h.name, h.name] as const);
   f = Object.fromEntries(Object.keys(EMPTY).map(k => [k, signal('')])) as Record<Field, ReturnType<typeof signal<string>>>;
-  /** The fields written in English, Tamil or both, and which of those the admin writes in. */
+  /** The fields written in English and Tamil. */
   tx = Object.fromEntries(LOC.map(k => [k, signal(two(''))])) as Record<Loc, WritableSignal<Two>>;
-  mode = signal<Mode>('en');
-  /** The languages of the stored stay; '' for a new one. */
-  saved = signal<Mode | ''>('');
   /** The fields as they came from the backend; only what differs is sent. */
   private was = EMPTY;
   private wasTx = NONE;
@@ -100,7 +102,6 @@ export class StayFormPage implements OnInit {
   err = computed<Errors>(() => (this.tried() ? this.problems() : {}));
   step = signal(0);
   busy = signal<'' | 'save' | 'delete'>('');
-  nudge = new Nudge();
 
   dates = computed(() => { const a = this.f.a(), b = this.f.b(); return isDay(a) ? span(a, isDay(b) ? b : '') : ''; });
   over = computed(() => isDay(this.f.b()) && this.f.b() < todayYmd() && this.moved());
@@ -116,9 +117,6 @@ export class StayFormPage implements OnInit {
       for (const k of Object.keys(EMPTY) as Field[]) this.f[k].set(this.was[k]);
       this.wasTx = { place: two(s.place), address: two(s.address), additionalInfo: two(s.additionalInfo) };
       for (const k of LOC) this.tx[k].set(this.wasTx[k]);
-      const m = modeOf(Object.values(this.wasTx));
-      this.mode.set(m);
-      this.saved.set(m);
     }
     return s;
   });
@@ -129,7 +127,7 @@ export class StayFormPage implements OnInit {
 
   private problems(): Errors {
     const a = this.f.a(), b = this.f.b(), e: Errors = {};
-    if (!typed(this.mode(), this.tx.place())) e['place'] = this.t('stayForm.choosePlace');
+    for (const k of LOC) Object.assign(e, langErrors(this.t, k, this.tx[k](), this.id() ? this.wasTx[k] : null, this.t('stayForm.choosePlace'), k === 'place'));
     if (this.id() && !this.moved()) return e;
     if (!a) e['a'] = this.t('common.chooseDay'); else if (!isDay(a)) e['a'] = this.t('common.checkYear');
     if (!b) e['b'] = this.t('common.chooseDay'); else if (!isDay(b)) e['b'] = this.t('common.checkYear'); else if (a && b < a) e['b'] = this.t('common.beforeFirst');
@@ -146,23 +144,22 @@ export class StayFormPage implements OnInit {
     this.tried.set(false);
     setTimeout(() => (document.querySelector('.nms.ad h1') as HTMLElement | null)?.focus());
   }
-  back() { if (this.step()) this.go(0); else this.router.navigate(['/admin/swamy']); }
+  back() { if (this.step()) this.go(this.step() - 1); else this.router.navigate(['/admin/swamy']); }
 
   submit() {
     if (this.busy()) return;
-    const bad = hasErrors(this.problems());
+    const e = this.problems(), first = ['place', 'placeTa', 'a', 'b'].some(k => e[k]);
+    const bad = first || ((this.ui.desktop() || !!this.step()) && hasErrors(e));
     this.tried.set(bad);
-    if (bad) { this.step.set(0); afterNextRender(focusFirstError, { injector: this.injector }); }
-    else if (this.ui.desktop() || this.step()) this.save();
-    else this.go(1);
+    if (bad) { this.step.set(first ? 0 : 1); afterNextRender(focusFirstError, { injector: this.injector }); }
+    else if (this.ui.desktop() || this.step() === 2) this.save();
+    else this.go(this.step() + 1);
   }
 
   private async save() {
-    const k = this.nudge.ask(this.mode, Object.fromEntries(LOC.map(k => [k, [this.tx[k](), this.wasTx[k]]])), () => this.save());
-    if (k) { if (!this.ui.desktop()) this.step.set(k === 'place' ? 0 : 1); return; }
-    const body: Record<string, unknown> = {}, m = this.mode();
+    const body: Record<string, unknown> = {};
     if (this.f.contact() !== this.was.contact) body['contact'] = this.f.contact().trim();
-    for (const k of LOC) if (changed(m, this.tx[k](), this.wasTx[k])) body[k] = pack(m, this.tx[k](), this.wasTx[k]);
+    for (const k of LOC) if (changed(this.tx[k](), this.wasTx[k])) body[k] = pack(this.tx[k]());
     if (this.moved()) { body['startDate'] = this.f.a(); body['endDate'] = this.f.b(); }
     if (this.id() && !Object.keys(body).length) return this.leave(this.t('common.nothingChanged'));
     await this.run('save', () => (this.id() ? this.api.patch('/schedule/' + this.id(), body) : this.api.post('/schedule', body)), this.t(this.id() ? 'common.savedSite' : 'common.onSite'));

@@ -6,6 +6,7 @@ import { CONTENT_EN } from './content.en';
 
 /** An event as GET /events returns it. */
 interface ApiEvent {
+  _id?: string;
   eventNumber: number | string;
   name: LocalizedText;
   description?: LocalizedText;
@@ -18,8 +19,8 @@ interface ApiEvent {
   eventLevel?: string;
 }
 
-/** A site event with its texts in both languages; `when` carries the Tamil month, so it is one too. */
-export type StoreEvent = Omit<SiteEvent, 'name' | 'place' | 'details' | 'when'> & { name: LocalizedText; place: LocalizedText; details: LocalizedText; when: LocalizedText };
+/** A site event with its texts in both languages; `when` carries the Tamil month, so it is one too. key: the _id that photos and videos point to. */
+export type StoreEvent = Omit<SiteEvent, 'name' | 'place' | 'details' | 'when'> & { name: LocalizedText; place: LocalizedText; details: LocalizedText; when: LocalizedText; key?: string };
 
 /** The English value (else the Tamil one), for matching and searching. A plain string is data saved before both languages. */
 export const enText = (v: LocalizedText | string | null | undefined) => (typeof v === 'string' ? v : v?.en || v?.ta || '');
@@ -89,7 +90,7 @@ function toSite(x: ApiEvent): StoreEvent {
   const tm = mapText(x.tamilMonth, s => { const v = s.trim(); return v && v[0].toUpperCase() + v.slice(1); });
   const withMonth = (m?: string) => (m ? when + ' · ' + m : when);
   return {
-    id: String(x.eventNumber), dd: +s.day, dy: s.wd, mon: s.month.slice(0, 3), type, name: mapText(x.name), place,
+    id: String(x.eventNumber), key: x._id, dd: +s.day, dy: s.wd, mon: s.month.slice(0, 3), type, name: mapText(x.name), place,
     start, end, startYmd: ymd(start), endYmd: ymd(end), when: { en: withMonth(enText(tm)), ta: tm.ta && !tm.ta.startsWith('[TA] ') ? withMonth(tm.ta) : '' },
     details: mapText(x.description), invite: x.pathirikai || undefined, photos: x.googleDriveLink || undefined,
     maps: url || (enPlace ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(enPlace) : undefined),

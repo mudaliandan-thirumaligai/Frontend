@@ -10,8 +10,8 @@ import { Doc } from '../data/types';
 import { AdIconComponent } from '../ui/ad-icon.component';
 import { ChipsComponent } from '../ui/chips.component';
 import { FieldComponent } from '../ui/field.component';
-import { LangPickComponent, Nudge, NudgeComponent, TextComponent } from '../ui/lang.component';
-import { Mode, modeOf, pack, two, typed, words } from '../data/lang';
+import { TextComponent } from '../ui/lang.component';
+import { halfDone, langErrors, pack, two, words } from '../data/lang';
 import { LocalizedPipe } from '../../shared/i18n/localized';
 import { Errors, focusFirstError, hasErrors } from '../ui/form';
 import { StateComponent } from '../ui/state.component';
@@ -30,7 +30,7 @@ function isWeb(link: string): boolean {
 /** Documents: the list, and one form to add a document or change the chosen one (?id=). On a phone the form takes the place of the list. */
 @Component({
   selector: 'ad-documents',
-  imports: [NgTemplateOutlet, AdIconComponent, ChipsComponent, FieldComponent, LangPickComponent, TextComponent, NudgeComponent, StateComponent, PagerComponent, SegTabsComponent, LocalizedPipe, TranslocoPipe],
+  imports: [NgTemplateOutlet, AdIconComponent, ChipsComponent, FieldComponent, TextComponent, StateComponent, PagerComponent, SegTabsComponent, LocalizedPipe, TranslocoPipe],
   host: { style: 'display:contents' },
   template: `
     <h1 class="h1" tabindex="-1">{{ 'admin.titles.documents' | transloco }}</h1>
@@ -58,7 +58,7 @@ function isWeb(link: string): boolean {
           @for (d of shown(); track d._id) {
             <div class="ev" [class.sel]="d === cur()">
               <button type="button" [attr.data-id]="d._id" [attr.aria-pressed]="ui.desktop() ? d === cur() : null" style="text-align:left;flex:1;min-width:0;min-height:48px;overflow-wrap:anywhere" (click)="open(d)">
-                <span class="t">{{ d.title | localized }}</span><span class="x">{{ about(d) }}</span>
+                <span class="t">{{ d.title | localized }}</span><span class="x">{{ about(d) }}</span>@if (halfDone('ta', [d.title])) { <span class="flag">{{ 'admin.entry.taMissing' | transloco }}</span> }
               </button>
               <a class="textlink" [href]="d.url" target="_blank" rel="noopener" [attr.aria-label]="'admin.documents.openNamed' | transloco:{ name: (d.title | localized) }">{{ 'admin.common.open' | transloco }}</a>
             </div>
@@ -71,11 +71,9 @@ function isWeb(link: string): boolean {
     <ng-template #form>
       <form class="col" novalidate (submit)="$event.preventDefault(); save()">
         @if (ui.desktop() || cur()) { <h2 id="ad-form" tabindex="-1" style="font-size:20px">{{ (cur() ? 'admin.documents.changeThis' : 'admin.documents.add') | transloco }}</h2> }
-        <ad-lang-pick [(value)]="mode" [saved]="cur() ? saved() : ''" />
-        <ad-text key="title" [label]="('admin.documents.name' | transloco)" [mode]="mode()" [(value)]="title" [error]="err()['title']" />
+        <ad-text key="title" [label]="('admin.documents.name' | transloco)" [(value)]="title" [errs]="err()" />
         <ad-chips [label]="('admin.common.language' | transloco)" [options]="choices()" [(value)]="language" [error]="err()['language']" />
         <ad-field [label]="('admin.documents.link' | transloco)" inputmode="url" [(value)]="link" [error]="err()['link']" [hint]="('admin.documents.linkHint' | transloco)" />
-        <ad-nudge [n]="nudge" [busy]="busy()" />
         @if (cur(); as d) {
           <div class="g2"><button class="btn sec" type="button" [disabled]="busy()" (click)="close()">{{ 'admin.common.cancel' | transloco }}</button><button class="btn pri" [disabled]="busy()">{{ (busy() === 'save' ? 'admin.common.saving' : 'admin.common.save') | transloco }}</button></div>
           <button class="btn sec bad" type="button" [disabled]="busy()" (click)="remove(d)">{{ (busy() === 'delete' ? 'admin.common.deleting' : 'admin.documents.delete') | transloco }}</button>
@@ -89,6 +87,7 @@ export class AdminDocumentsPage {
   private router = inject(Router);
   private t = inject(AdminText).t;
   private loc = inject(AdminText).loc;
+  halfDone = halfDone;
   id = input<string>();
   tab = input(0, { transform: num });
   page = input(0, { transform: num });
@@ -108,14 +107,10 @@ export class AdminDocumentsPage {
   cur = computed(() => this.list.value()?.find(d => d._id === this.id()));
 
   title = signal(two(''));
-  /** The languages the admin writes the name in, and those of the stored document. */
-  mode = signal<Mode>('en');
-  saved = signal<Mode>('en');
   language = signal('');
   link = signal('');
   err = signal<Errors>({});
   busy = signal<'' | 'save' | 'delete'>('');
-  nudge = new Nudge();
 
   constructor() {
     this.list.load();
@@ -132,14 +127,13 @@ export class AdminDocumentsPage {
     if (this.busy()) return;
     const cur = this.cur(), link = this.link().trim();
     const e: Errors = {
-      title: typed(this.mode(), this.title()) ? '' : this.t('common.writeName'),
+      ...langErrors(this.t, 'title', this.title(), cur ? two(cur.title) : null, this.t('common.writeName')),
       language: this.language() || (cur && !cur.language) ? '' : this.t('documents.chooseLanguage'),
       link: !link ? this.t('documents.pasteLink') : isWeb(link) ? '' : this.t('documents.notFull'),
     };
     this.err.set(e);
     if (hasErrors(e)) return focusFirstError();
-    if (this.nudge.ask(this.mode, { title: [this.title(), two(cur?.title)] }, () => this.save())) return;
-    const body = { title: pack(this.mode(), this.title(), two(cur?.title)), language: this.language(), url: link };
+    const body = { title: pack(this.title()), language: this.language(), url: link };
     this.busy.set('save');
     try {
       if (cur) await this.api.patch('/documents/' + cur._id, body);
@@ -168,13 +162,9 @@ export class AdminDocumentsPage {
 
   private fill(d?: Doc) {
     this.title.set(two(d?.title));
-    const m = modeOf([two(d?.title)]);
-    this.mode.set(m);
-    this.saved.set(m);
     this.language.set(d ? langOf(d) : '');
     this.link.set(d?.url ?? '');
     this.err.set({});
-    this.nudge.reset();
   }
   private go(queryParams: Record<string, string | null>, back = false) { this.router.navigate([], { queryParams, queryParamsHandling: 'merge', replaceUrl: !back }); }
   private focus(sel: string) { setTimeout(() => (document.querySelector('.nms.ad ' + sel) as HTMLElement | null)?.focus(), 100); }

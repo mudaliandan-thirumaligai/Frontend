@@ -23,8 +23,8 @@ interface ApiPhoto { url: string; utsavamName: LocalizedText; year?: number; loc
 /** The part of GET /events the albums need. */
 interface ApiEventRef { _id: string; name: LocalizedText; startDate: string }
 
-/** One album: the photos of one event, or (not linked to an event) of one utsavam name and year. month is 'YYYY-MM' for linked ones. */
-export interface Album { name: LocalizedText; year: number | null; month?: string; images: string[]; sort: number }
+/** One album: the photos of one event, or (not linked to an event) of one utsavam name and year. month is 'YYYY-MM' and event its _id for linked ones. */
+export interface Album { event?: string; name: LocalizedText; year: number | null; month?: string; images: string[]; sort: number }
 
 /** Small Cloudinary copy for the grids (as the admin gallery does); falls back to the original URL. */
 export const thumb = (url: string) => (url.includes('/upload/') ? url.replace('/upload/', '/upload/w_400,h_400,c_fill,q_auto,f_auto/') : url);
@@ -42,7 +42,7 @@ function toAlbums(photos: ApiPhoto[], events: ApiEventRef[] | null): Album[] {
     if (!a) {
       const start = ev ? new Date(ev.startDate) : null;
       const ok = !!start && !isNaN(+start);
-      a = { name: mapText(ev?.name ?? p.utsavamName), year: ok ? +ymd(start!).slice(0, 4) : Number(p.year) || null, month: ok ? ymd(start!).slice(0, 7) : undefined, images: [], sort: ok ? +start! : 0 };
+      a = { event: linked ? id! : undefined, name: mapText(ev?.name ?? p.utsavamName), year: ok ? +ymd(start!).slice(0, 4) : Number(p.year) || null, month: ok ? ymd(start!).slice(0, 7) : undefined, images: [], sort: ok ? +start! : 0 };
       map.set(key, a);
     }
     a.images.push(p.url);
@@ -73,10 +73,12 @@ export class GalleryStore {
 
   /** The albums of events that start in a month ('YYYY-MM'), with k, their place in albums() for /photos/<k>. */
   inMonth(key: string) { return this.albums().map((a, k) => ({ a, k })).filter(x => x.a.month === key); }
+  /** The album of one event (by its _id), with its place in albums(). */
+  ofEvent(key?: string) { const k = key ? this.albums().findIndex(a => a.event === key) : -1; return k < 0 ? null : { a: this.albums()[k], k }; }
 }
 
 /** A video as GET /media/videos returns it. */
-export interface ApiVideo { _id?: string; eventName?: LocalizedText; description?: LocalizedText; youtubeLink?: string }
+export interface ApiVideo { _id?: string; eventName?: LocalizedText; description?: LocalizedText; youtubeLink?: string; eventId?: string | null }
 
 @Injectable({ providedIn: 'root' })
 export class VideosStore {
@@ -92,6 +94,9 @@ export class VideosStore {
       error: () => { if (!saved) this.status.set('error'); },
     });
   }
+
+  /** The videos of one event (by its _id). */
+  ofEvent(key?: string) { return key ? this.all().filter(v => v.eventId === key) : []; }
 }
 
 /** A document as GET /documents returns it. */

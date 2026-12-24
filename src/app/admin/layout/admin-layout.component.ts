@@ -62,7 +62,7 @@ export class AdminLayoutComponent {
   private main = viewChild<ElementRef<HTMLElement>>('main');
   private dialog = viewChild<ElementRef<HTMLDialogElement>>('ask');
   IMG = IMG;
-  nav = [['nav.home', '/admin', 'home'], ['nav.requests', '/admin/requests', 'requests'], ['nav.utsavams', '/admin/utsavams', 'utsavams'], ['nav.swamy', '/admin/swamy', 'swamy'], ['nav.photos', '/admin/photos', 'photos'], ['nav.documents', '/admin/documents', 'documents'], ['nav.videos', '/admin/videos', 'videos'], ['nav.more', '/admin/more', 'more']];
+  nav = [['nav.home', '/admin', 'home'], ['nav.requests', '/admin/requests', 'requests'], ['nav.utsavams', '/admin/utsavams', 'utsavams'], ['nav.plan', '/admin/utsavams/plan', 'plan'], ['nav.swamy', '/admin/swamy', 'swamy'], ['nav.photos', '/admin/photos', 'photos'], ['nav.videos', '/admin/videos', 'videos'], ['nav.more', '/admin/more', 'more']];
   tabs = [['nav.home', '/admin', 'home', 'home'], ['nav.requests', '/admin/requests', 'requests', 'inbox'], ['nav.utsavams', '/admin/utsavams', 'utsavams', 'cal'], ['nav.photos', '/admin/photos', 'photos', 'photo'], ['nav.more', '/admin/more', 'more', 'menu']];
 
   /** Route data: key = the menu word; up = where the phone Back goes; bare = no menu (sign-in). */
@@ -70,7 +70,7 @@ export class AdminLayoutComponent {
   bare = computed(() => !!this.route().bare);
   up = computed(() => this.route().up || '');
   desk = computed(() => (this.nav.some(n => n[2] === this.route().key) ? this.route().key : 'more'));
-  tab = computed(() => (this.tabs.some(n => n[2] === this.route().key) ? this.route().key : 'more'));
+  tab = computed(() => { const k = this.route().key === 'plan' ? 'utsavams' : this.route().key; return this.tabs.some(n => n[2] === k) ? k : 'more'; });
   count = computed(() => this.data.waiting.value()?.total ?? 0);
   private path = '';
   private cameFrom = '';
