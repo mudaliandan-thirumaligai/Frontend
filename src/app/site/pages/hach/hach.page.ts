@@ -3,7 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { SiteService } from '../../site.service';
 import { ContentService } from '../../data/content.service';
-import { IMG, num } from '../../data/site';
+import { IMG, PORTRAITS, num } from '../../data/site';
 import { PnavComponent } from '../../ui/pnav.component';
 import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
@@ -34,5 +34,5 @@ export class HachPage {
   i = computed(() => Math.max(0, Math.min(this.ha(), this.c.ha().length - 1)));
   x = computed(() => this.c.ha()[this.i()]);
   /** The portraits from the Thirumaligai's banner (B27). */
-  pic = computed(() => ({ '22': 'ach-22.jpg', '22(A)': 'ach-22A.jpg', '23': 'ach-23.jpg', '24': 'ach-24.jpg' } as Record<string, string>)[this.x().no ?? '']);
+  pic = computed(() => (this.i() === 0 ? undefined : PORTRAITS.find(p => p.no === this.x().no)?.img));
 }

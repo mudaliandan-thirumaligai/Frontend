@@ -80,5 +80,10 @@
   "ringPlay": "Turn again",
   "daysTo1000": "days to the 1000th",
   "closeNew": "Close What's new",
-  "tapPhoto": "Tap his photo or name to read about him."
+  "tapPhoto": "Tap his photo or name to read about him.",
+  "monthlyOf": "{{name}}'s monthly thirunakshatram",
+  "alsoToday": "Also today:",
+  "readStory": "Read the story",
+  "continueStory": "Continue the story",
+  "storyPart": "{{name}} · part {{part}} of {{n}}"
 }

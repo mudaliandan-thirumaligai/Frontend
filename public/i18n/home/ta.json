@@ -80,5 +80,10 @@
   "ringPlay": "மீண்டும் சுழற்று",
   "daysTo1000": "நாட்களில் 1000வது திருநட்சத்திரம்",
   "closeNew": "புதியவற்றை மூடு",
-  "tapPhoto": "[TA] Tap his photo or name to read about him."
+  "tapPhoto": "[TA] Tap his photo or name to read about him.",
+  "monthlyOf": "[TA] {{name}}'s monthly thirunakshatram",
+  "alsoToday": "[TA] Also today:",
+  "readStory": "[TA] Read the story",
+  "continueStory": "[TA] Continue the story",
+  "storyPart": "[TA] {{name}} · part {{part}} of {{n}}"
 }

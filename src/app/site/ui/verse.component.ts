@@ -1,4 +1,5 @@
-import { Component, ElementRef, OnDestroy, computed, effect, input, signal, untracked, viewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { StoryProgress, StoryRef } from '../data/story-progress';
 import { NgTemplateOutlet } from '@angular/common';
 import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
 
@@ -9,6 +10,7 @@ import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
  * so their own Next button moves through the parts first.
  * Project the heading (h1 or h2) as content.
  * prose: a story, with space between paragraphs, "## " lines as headings, "!! " lines as pictures, and a button back to the part before.
+ * remember: the story opens at the part where it was left, and Home can offer to continue it (StoryProgress).
  */
 @Component({
   selector: 'nm-verse',
@@ -38,6 +40,12 @@ export class VerseComponent implements OnDestroy {
   vs = input('19px');
   label = input('');
   prose = input(false);
+  remember = input<StoryRef | null>(null);
+  private progress = inject(StoryProgress);
+  /** The story and text whose saved place has been restored; until then nothing is saved over it. */
+  private restored = '';
+  /** The line it reopened at: kept in view while the parts are re-cut (fonts and pictures load), until the reader moves. */
+  private anchor: number | null = null;
   isHead = (l: string) => this.prose() && l.startsWith('## ');
   /** "!! a.webp b.webp | caption": pictures in a row of fixed height, so parts can be measured before they load. */
   pics(l: string) {
@@ -61,19 +69,28 @@ export class VerseComponent implements OnDestroy {
   shownLines = computed(() => { const s = this.starts(), i = Math.min(this.p(), s.length - 1); return this.lines().slice(s[i], s[i + 1]); });
   hasNext = computed(() => this.p() < this.n() - 1);
   hasPrev = computed(() => this.p() > 0);
-  next() { if (this.hasNext()) this.p.update(v => v + 1); }
-  prev() { if (this.hasPrev()) this.p.update(v => v - 1); }
+  next() { this.anchor = null; if (this.hasNext()) this.p.update(v => v + 1); }
+  prev() { this.anchor = null; if (this.hasPrev()) this.p.update(v => v - 1); }
 
   private ro = new ResizeObserver(() => this.measure());
   private frame = 0;
 
   constructor() {
     // A new verse starts at part 1. (Keyed on the text, as parents pass a new array on every check.)
-    effect(() => { this.key(); untracked(() => this.p.set(0)); });
+    effect(() => { this.key(); untracked(() => { this.anchor = null; this.p.set(0); }); });
     // Re-split when the verse or the text size changes.
     effect(() => { this.key(); this.vs(); this.box(); untracked(() => this.later()); });
     effect(() => { const b = this.box().nativeElement; untracked(() => { this.ro.disconnect(); this.ro.observe(b); }); });
     document.fonts?.ready.then(() => this.later());
+    // Keep the place: once someone has moved past the first part, and from then on.
+    effect(() => {
+      const p = this.p(), s = this.starts(), r = this.remember();
+      untracked(() => {
+        const m = r && this.progress.get(r.key);
+        if (!r || this.restored !== r.key + this.key() || (p === 0 && (!m || m.done))) return;
+        this.progress.save({ ...r, line: this.anchor ?? s[p], part: p + 1, n: s.length, at: Date.now(), done: p === s.length - 1 });
+      });
+    });
   }
 
   ngOnDestroy() { this.ro.disconnect(); cancelAnimationFrame(this.frame); }
@@ -106,5 +123,13 @@ export class VerseComponent implements OnDestroy {
     }
     const same = starts.length === this.starts().length && starts.every((v, i) => v === this.starts()[i]);
     if (!same) { this.starts.set(starts); this.p.set(Math.min(this.p(), starts.length - 1)); }
+    // Open where it was left, by line, as the parts depend on the screen.
+    const r = this.remember();
+    if (r && this.restored !== r.key + this.key()) {
+      this.restored = r.key + this.key();
+      const m = this.progress.get(r.key);
+      if (m && !m.done) this.anchor = m.line;
+    }
+    if (this.anchor !== null) { const a = this.anchor; this.p.set(Math.max(0, starts.filter(x => x <= a).length - 1)); }
   }
 }
