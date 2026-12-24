@@ -29,7 +29,7 @@ function homeOf(v: unknown): number {
   template: `
     <ng-template #top><div class="thumb" [attr.style]="site.desktop() ? 'height:260px' : 'height:120px'"><img [src]="IMG + h().img" [alt]="h().name"></div></ng-template>
     <ng-template #now><div class="today"><div class="eyebrow"><span class="tag t-s">{{ 'home1.swamy' | transloco }}</span></div><p style="font-size:16px">@if (sched.status() === 'loading') {{{ 'home1.loading' | transloco }}} @else if (sched.status() === 'error') {{{ 'home1.loadError' | transloco }}} @else if (here(); as s) {{{ 'home1.hereTill' | transloco: { till: s.till } }}} @else if (comes(); as s) {{{ 'home1.comes' | transloco: { when: s.short } }}} @else {{{ 'home1.noVisit' | transloco }}}</p></div></ng-template>
-    <ng-template #story><div class="card"><h2 style="font-size:18px">{{ 'home1.story' | transloco }}</h2><p class="sub">{{ h().about }} <span class="ph">{{ 'home1.phStory' | transloco }}</span></p></div></ng-template>
+    <ng-template #story><div class="card"><h2 style="font-size:18px">{{ 'home1.story' | transloco }}</h2><p class="sub">{{ h().story || h().about }}</p></div></ng-template>
     <ng-template #evs>@if (ev().length) {<div class="eyebrow"><span>{{ 'home1.utsavamsHere' | transloco }}</span></div>@for (e of ev(); track e.id) {<nm-ev-row [e]="e" />}}</ng-template>
     <ng-template #addr><div class="card" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span class="sub" style="font-size:15px">{{ h().address }}</span><a class="btn sec" [href]="maps()" target="_blank" rel="noopener"><nm-icon name="pin" />{{ 'home1.directions' | transloco }}</a></div></ng-template>
     <h1 class="h1" tabindex="-1">{{ 'home1.title' | transloco: { name: h().name } }}</h1>
@@ -56,5 +56,5 @@ export class Home1Page {
   here = computed(() => { const s = this.sched.now(); return s?.home === this.k() ? s : undefined; });
   /** His next planned stay at this Thirumaligai. */
   comes = computed(() => this.sched.next().find(s => s.home === this.k()));
-  maps = computed(() => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CONTENT_EN.HOMES[this.k()].address));
+  maps = computed(() => CONTENT_EN.HOMES[this.k()].maps || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CONTENT_EN.HOMES[this.k()].address));
 }

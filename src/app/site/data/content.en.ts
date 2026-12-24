@@ -81,43 +81,57 @@ export const CONTENT_EN: Content = {
    "name": "Singaperumal Koil",
    "about": "Associated with Swami Annavilappan and the Pataladhri Narasimhaswamy Temple.",
    "address": "4/345, Sannadhi Street, Singaperumal Koil, Chengalpattu District, Tamil Nadu 603 204",
-   "img": "perumal_03.jpg"
+   "img": "perumal_03.jpg",
+   "story": "The Singaperumal Koil Thirumaligai is a key spiritual hub, deeply connected to Swami Annavilappan, a prominent descendant of the Mudaliandan lineage, and is presently the residence of Varthamana Swamy and his family.",
+   "maps": "https://maps.app.goo.gl/YZoHMh8D6cBska9j8"
   },
   {
    "name": "Srirangam",
    "about": "The primary seat of the Mudaliandan lineage near Sri Ranganathaswamy Temple.",
    "address": "73, East Chithra St, Srirangam, Trichy, Tamil Nadu 620 006",
-   "img": "perumal_01.jpg"
+   "img": "perumal_01.jpg",
+   "story": "Srirangam Thirumaligai is the foremost center of the Mudaliandan parampara. As the \"Priya Bhagineya\" of Swami Ramanuja, Mudaliandan was entrusted with the administration of the Srirangam temple. This Thirumaligai continues to be a vibrant center for daily services, administrative duties, and spiritual guidance for thousands of devotees.",
+   "maps": "https://maps.app.goo.gl/MVo9mChTvAGAP73X7"
   },
   {
    "name": "Kancheepuram",
    "about": "A historic branch in the sacred city where Mudaliandan served Ramanuja.",
    "address": "51, Sannadhi Street, Kancheepuram, Tamil Nadu 631 501",
-   "img": "perumal_02.jpg"
+   "img": "perumal_02.jpg",
+   "story": "At the sacred feet of Kanchipuram Varadhar, this Thirumaligai located on Sannadhi Street stands as a humble abode preserving the devotional legacy of Swami Mudaliandan.",
+   "maps": "https://maps.app.goo.gl/gHuVSWPkjaHtbSz66"
   },
   {
    "name": "Melkote",
    "about": "The thirumaligai in Melkote established during Ramanuja's exile.",
    "address": "Thirunarayanapuram, Karnataka 571 431",
-   "img": "perumal_04.jpg"
+   "img": "perumal_04.jpg",
+   "story": "Melkote, also known as Tirunarayanapuram, became a major Vaisishnavite center when Swami Ramanuja stayed here for 12 years. Mudaliandan played a pivotal role in establishing the panchacharyas and the local administration.",
+   "maps": "https://maps.app.goo.gl/MPBUMgFhFJg1Efp86"
   },
   {
    "name": "Kooram",
    "about": "A sacred village connecting the lineages of Mudaliandan and Koorathazhwan.",
-   "address": "Sannadhi Street, Kooram, Tamil Nadu 631 558",
-   "img": "perumal_05.jpg"
+   "address": "Sannadhi Street, Kooram (10 km from Kancheepuram), Tamil Nadu 631 558",
+   "img": "perumal_05.jpg",
+   "story": "Kooram, the birthplace of Koorathazhwan, is closely tied to the legacy of Mudaliandan and Ramanuja. The Thirumaligai here, located on Sannidhi Street, reflects the shared heritage of these great Acharyas and continues to be a quiet place of prayer and remembrance.",
+   "maps": "https://maps.app.goo.gl/y8BNUzUwufEiEvhJ6"
   },
   {
    "name": "Srivilliputhur",
    "about": "The divine birthplace of Sri Andal, sanctified further by its connection to the Sri Vaishnava lineage.",
-   "address": "Vaazhai Kulam Street, Srivilliputhur, Tamil Nadu 626 125",
-   "img": "perumal_06.jpg"
+   "address": "Next to Theerthavaari Mandapam, Vaazhai Kulam Street, Srivilliputhur, Tamil Nadu 626 125",
+   "img": "perumal_06.jpg",
+   "story": "Srivilliputhur, the divine birthplace of Sri Andal, is sanctified further by its connection to the illustrious Sri Vaishnava lineage. Mudaliandan Swamy Thirumaligai at Srivilliputhur is located on Vaazhai Kula Theru, near the temple pond and close to the sacred precincts of Andal’s shrine.",
+   "maps": "https://maps.app.goo.gl/oBWBTygiRQ57YK548"
   },
   {
    "name": "Velachery",
    "about": "A sacred centre of the Sri Vaishnava sampradaya in Chennai.",
    "address": "Sannadhi Street, Velachery, Chennai",
-   "img": "perumal_07.jpg"
+   "img": "perumal_07.jpg",
+   "story": "Velachery Thirumaaligai stands as a sacred center of Sri Vaishnava sampradaya in Chennai, preserving the spiritual lineage and teachings of our revered Aacharyas. It is located in Tansi Nagar, Velachery, Chennai.",
+   "maps": "https://maps.app.goo.gl/VesaKVPtqfpFbvLJ7"
   }
  ],
  "BANK": [
@@ -157,7 +171,7 @@ export const CONTENT_EN: Content = {
   },
   {
    "tab": "Acharya Sambhavanai",
-   "desc": "Used only for our Varthamana Acharyan, for those who wish to offer Sambhavanai directly to him.",
+   "desc": "The money received in this Account will be used only for our Varthamana Acharyan. If any Sishya or Abhimani didn't get an opportunity to get blessings from Acharyan but would like to offer Acharya Sambavanai, contributions can be made directly to our Varthamana Acharyan.",
    "rows": [
     {
      "label": "Bank",
@@ -943,5 +957,19 @@ export const CONTENT_EN: Content = {
   "Maasi",
   "Panguni",
   "Chithirai 2027"
- ]
+ ],
+ "GIVE": {
+  "name": "Sri Lakshmi Narasimhan Swami",
+  "phone": "89252 56626",
+  "email": "acharya@mudaliandan.com",
+  "ask": "Please contact for receipt and further details.",
+  "post": "Cheque or DD in favour of SRI DASARATHY TRUST, 4/345, Sannadhi Street, Singaperumal Koil, Chengalpattu District, Tamil Nadu – 603 204. Money Orders are also accepted."
+ },
+ "SWAMY": {
+  "kainkaryam": "He presides over all the utsavams held for Shri Prahaladha Varadhan of Padaladri Narasimha Swamy Temple."
+ },
+ "PADUKA": {
+  "text": "padhuke yathi rajasya kathayanthi yadhakh yaya |\nthasya daasarathe: paadav Sirasa dhaarayaam yaham ||",
+  "meaning": "Yathiraja Paduka (Swami Ramanujar's Lotus Feet) are his identity, and hence we bow to the divine feet of Sri Mudaliandan."
+ }
 };

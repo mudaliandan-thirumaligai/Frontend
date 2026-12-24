@@ -35,6 +35,9 @@ export class ContentService {
   readonly az = computed(() => this.data().AZ);
   readonly ga = computed(() => this.data().GA);
   readonly year = computed(() => this.data().YEAR);
+  readonly give = computed(() => this.data().GIVE);
+  readonly swamy = computed(() => this.data().SWAMY);
+  readonly paduka = computed(() => this.data().PADUKA);
 
   /** The full stories, by picture name; empty until a page calls loadStories(). */
   private storiesWanted = signal(false);

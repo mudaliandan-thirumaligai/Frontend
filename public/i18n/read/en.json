@@ -1,0 +1,11 @@
+{
+  "loading": "Loading…",
+  "ask": "Ask for Samashrayanam",
+  "kramam": "Thiruaradhana Kramam (PDF)",
+  "recite": "Recite his thaniyan",
+  "ts": {
+    "title_samashrayanam": "Samashrayanam in full",
+    "eyebrow_samashrayanam": "Pancha Samskaram",
+    "acharya": "Acharya {{no}} of our house"
+  }
+}

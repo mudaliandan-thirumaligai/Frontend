@@ -13,9 +13,9 @@ import { LanguageService } from '../../shared/services/language.service';
 const ASKED = 'langAsked';
 
 /** Phone tab for each page (the prototype's TABMAP); pages not listed light no tab. */
-const TABMAP: Record<string, string> = { home: 'home', whatsnew: 'home',cal: 'cal', past: 'cal', event: 'cal', month: 'cal', year: 'home', swamy: 'swamy', bio: 'swamy', wedding: 'swamy', travels: 'swamy', lineage: 'swamy', hach: 'swamy', pray: 'pray', prayers: 'pray', reader: 'pray' };
+const TABMAP: Record<string, string> = { home: 'home', whatsnew: 'home',cal: 'cal', past: 'cal', event: 'cal', month: 'cal', year: 'home', swamy: 'swamy', bio: 'swamy', wedding: 'swamy', travels: 'swamy', lineage: 'swamy', hach: 'swamy', hachlife: 'swamy', swamylife: 'swamy', pray: 'pray', prayers: 'pray', reader: 'pray' };
 /** Desktop menu word for each page (the prototype's cur map). */
-const CUR: Record<string, string> = { whatsnew: 'home', past: 'cal',event: 'cal', month: 'cal', home1: 'homes', thirumaligai: 'homes', year: 'home', bio: 'swamy', wedding: 'swamy', travels: 'swamy', lineage: 'swamy', hach: 'swamy', prayers: 'pray', reader: 'pray' };
+const CUR: Record<string, string> = { whatsnew: 'home', past: 'cal',event: 'cal', month: 'cal', home1: 'homes', thirumaligai: 'homes', year: 'home', bio: 'swamy', wedding: 'swamy', travels: 'swamy', lineage: 'swamy', hach: 'swamy', hachlife: 'swamy', swamylife: 'swamy', samfull: 'sam', prayers: 'pray', reader: 'pray' };
 
 /** The shell of the public site: shell() in docs/prototypes/review.html. */
 @Component({

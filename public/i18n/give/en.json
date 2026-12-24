@@ -5,5 +5,7 @@
   "receipts": "Receipts and questions",
   "call": "Call {{number}}",
   "upi": "Scan to pay by UPI. The QR code is coming.",
-  "copied": "{{label}} copied"
+  "copied": "{{label}} copied",
+  "email": "Email",
+  "receiptsTab": "Receipts"
 }

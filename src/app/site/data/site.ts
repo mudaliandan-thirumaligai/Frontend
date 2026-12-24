@@ -22,6 +22,15 @@ export const DOOR_PICS = {
   utsavams: 'door-utsavams.jpg', swamy: 'door-swamy.jpg', prayers: 'door-prayers.jpg', samashrayanam: 'door-sam.jpg', photos: 'door-photos.jpg',
   touch: 'door-touch.jpg', give: 'door-give.jpg', thirumaligais: 'door-homes.jpg', year: 'door-year.jpg',
 };
+/** Records of the house from the first site's About page (title: thirumaligai.rec_<key>). */
+export const HOUSE_RECORDS: { key: string; url: string }[] = [
+  { key: 'oldPhotos', url: 'https://drive.google.com/file/d/1T_8CKbC5SbyhrGTntTuYraB7tHTy-Mt2/view?usp=drive_link' },
+  { key: 'paduka', url: 'https://drive.google.com/file/d/1Zyd5wkJJhraOIxTIZwSgPIAcgLkHmNKb/view?usp=drive_link' },
+  { key: 'sadabhisheka', url: 'https://drive.google.com/file/d/1Au45MErn2zPC2cZrPOEVWo41p_BF6N3s/view?usp=drive_link' },
+  { key: 'vaibhavam', url: 'documents/SreeMudhaliandanThirumaligai-Swami%20Mudaliandan%20Vaibhavam.pdf' },
+];
+/** The Thiruaradhana Kramam booklet, as linked from the first site's Samashrayanam page. */
+export const KRAMAM_PDF = 'https://drive.google.com/file/d/1cfINNYLXEcdC5C-z2HEjF1uBfBg8uSKg/preview';
 export const MUD_PT = CONTENT_EN.PT.findIndex(x => x.name === 'Sri Mudaliandan');
 export const MUD_VT = CONTENT_EN.VT.findIndex(x => x.name === 'Sri Mudaliandan');
 export const MUD_GA = CONTENT_EN.GA.findIndex(x => /Mudaliandan/.test(x.name));
@@ -30,7 +39,7 @@ export const MUD_GA = CONTENT_EN.GA.findIndex(x => /Mudaliandan/.test(x.name));
 export const lines = (t: string) => t.split('\n');
 
 /** Page titles: the phone top bar and the desktop "Back to ..." button. */
-export const TITLES: Record<string, string> = { home: 'Home', swamy: 'Swamy', pray: "Today's prayers", cal: 'Utsavams', past: 'Utsavams', event: 'Utsavam', year: '1000 years', sam: 'Samashrayanam', homes: 'Our Thirumaligais', home1: 'Our Thirumaligais', touch: 'Stay in touch', give: 'Give', thirumaligai: 'The Thirumaligai', lineage: 'Our Acharyas', hach: 'Our Acharyas', azhwars: 'Azhwargal', azhwar: 'Azhwargal', acharyas: 'Aacharyas', gach: 'Aacharyas', prayers: 'Prayers', reader: 'Prayers', photos: 'Photos', album: 'Photos', photo: 'Photo', videos: 'Videos', docs: 'Documents', wedding: "Swamy's wedding", month: 'Round-up', bio: 'His life', travels: 'Earlier travels', notfound: 'Not found', pages: 'All pages', whatsnew: "What's new" };
+export const TITLES: Record<string, string> = { home: 'Home', swamy: 'Swamy', pray: "Today's prayers", cal: 'Utsavams', past: 'Utsavams', event: 'Utsavam', year: '1000 years', sam: 'Samashrayanam', samfull: 'Samashrayanam', swamylife: 'Swamy', hachlife: 'Our Acharyas', homes: 'Our Thirumaligais', home1: 'Our Thirumaligais', touch: 'Stay in touch', give: 'Give', thirumaligai: 'The Thirumaligai', lineage: 'Our Acharyas', hach: 'Our Acharyas', azhwars: 'Azhwargal', azhwar: 'Azhwargal', acharyas: 'Aacharyas', gach: 'Aacharyas', prayers: 'Prayers', reader: 'Prayers', photos: 'Photos', album: 'Photos', photo: 'Photo', videos: 'Videos', docs: 'Documents', wedding: "Swamy's wedding", month: 'Round-up', bio: 'His life', travels: 'Earlier travels', notfound: 'Not found', pages: 'All pages', whatsnew: "What's new" };
 
 /** A link: router path plus optional query params. */
 export interface SiteLink { label: string; path: string; q?: Record<string, string | number> }

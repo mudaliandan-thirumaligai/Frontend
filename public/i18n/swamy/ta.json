@@ -16,10 +16,7 @@
   "aboutHome": "இந்தத் திருமாளிகை பற்றி",
   "noPlanned": "இன்னும் பயணங்கள் திட்டமிடப்படவில்லை.",
   "earlierTravels": "முந்தைய பயணங்கள்",
-  "phName": "‹ஸ்வாமியின் திருநாமம்›",
-  "phPlace": "[TA] ‹his place in the Mudaliandan line, e.g. the Nth Acharya›",
   "kainkaryam": "ஸ்வாமியின் கைங்கர்யம்",
-  "phKainkaryam": "[TA] ‹2 or 3 lines on his kainkaryam›",
   "life": "ஸ்வாமியின் வாழ்க்கை",
   "lifeText": "[TA] A 13-page biography, to be typed out. The original scans stay available.",
   "readBio": "வாழ்க்கை வரலாறு படிக்க",
@@ -33,5 +30,7 @@
   "where": "ஸ்வாமி இருக்கும் இடம்",
   "ourHouse": "நம் திருமாளிகை ஆசார்யர்கள்",
   "aboutHim": "ஸ்வாமி பற்றி",
-  "ourAcharyas": "நம் ஆசார்யர்கள்"
+  "ourAcharyas": "நம் ஆசார்யர்கள்",
+  "place": "நம் திருமாளிகையின் ஆசார்யர் {{no}}, நம் வர்த்தமான ஆசார்யன்",
+  "readAbout": "மேலும் படிக்க"
 }

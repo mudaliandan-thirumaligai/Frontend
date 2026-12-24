@@ -3,18 +3,19 @@ import { provideTranslocoScope, TranslocoPipe, TranslocoService } from '@jsverse
 import { NgTemplateOutlet } from '@angular/common';
 import { SiteService } from '../../site.service';
 import { SegTabsComponent } from '../../ui/seg-tabs.component';
-import { num } from '../../data/site';
+import { KRAMAM_PDF, num } from '../../data/site';
+import { RouterLink } from '@angular/router';
 import { ContactSender, mobileOf, problemOf } from '../../data/contact';
 import { LanguageService } from '../../../shared/services/language.service';
 
 /** sam() in docs/prototypes/review.html. */
 @Component({
   selector: 'nm-sam-page',
-  imports: [SegTabsComponent, NgTemplateOutlet, TranslocoPipe],
+  imports: [SegTabsComponent, NgTemplateOutlet, RouterLink, TranslocoPipe],
   providers: [provideTranslocoScope('sam')],
   host: { style: 'display:contents' },
   template: `
-    <ng-template #what><div class="card"><h2 style="font-size:19px">{{ 'sam.whatTitle' | transloco }}</h2><p class="sub" style="margin-top:4px">{{ 'sam.whatText' | transloco }}</p><p class="serif" style="font-size:17px;margin-top:8px;color:var(--deep)">thApa: pundra: tathA nAma: mantrO yAgas cha panchama:</p></div></ng-template>
+    <ng-template #what><div class="card"><h2 style="font-size:19px">{{ 'sam.whatTitle' | transloco }}</h2><p class="sub" style="margin-top:4px">{{ 'sam.whatText' | transloco }}</p><p class="serif" style="font-size:17px;margin-top:8px;color:var(--deep)">thApa: pundra: tathA nAma: mantrO yAgas cha panchama:</p><div class="row" style="margin-top:8px"><a class="btn sec" routerLink="/samashrayanam/in-full">{{ 'sam.readFull' | transloco }}</a><a class="btn sec" [href]="KRAMAM_PDF" target="_blank" rel="noopener">{{ 'sam.kramam' | transloco }}</a></div></div></ng-template>
     <ng-template #five><div style="display:flex;flex-direction:column;gap:6px">@for (x of FIVE; track $index) {<div class="ev" style="cursor:default"><span class="date"><b>{{ $index + 1 }}</b></span><span class="t" style="font-weight:500">{{ 'sam.' + x | transloco }}</span></div>}</div></ng-template>
     <ng-template #ask>@if (sent(); as r) {<div class="card" style="display:flex;flex-direction:column;gap:8px" role="status"><h2 style="font-size:19px">{{ 'sam.sentTitle' | transloco }}</h2><p class="sub">{{ 'sam.sentText' | transloco: { name: r.name, mobile: r.mobile } }}</p><p class="sub">{{ 'sam.noReply' | transloco }} <a class="link" href="mailto:sridasarathy&#64;gmail.com">sridasarathy&#64;gmail.com</a>.</p><button class="btn sec" (click)="sent.set(null)">{{ 'sam.another' | transloco }}</button></div>} @else {<div class="card" style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:19px">{{ 'sam.askTitle' | transloco }}</h2><p class="sub">{{ 'sam.askIntro' | transloco }}</p><div class="field"><label for="sn">{{ 'sam.yourName' | transloco }}</label><input id="sn" #sn autocomplete="name" [value]="draft.name"></div><div class="g2"><div class="field"><label for="st">{{ 'sam.iAm' | transloco }}</label><select id="st" #st><option value="abhimani" [selected]="draft.type === 'abhimani'">{{ 'sam.abhimani' | transloco }}</option><option value="shishya" [selected]="draft.type === 'shishya'">{{ 'sam.shishya' | transloco }}</option></select></div><div class="field"><label for="sp">{{ 'sam.mobile' | transloco }}</label><input id="sp" #sp type="tel" inputmode="tel" autocomplete="tel" [value]="draft.mobile"></div></div><div class="field"><label for="sc">{{ 'sam.town' | transloco }}</label><input id="sc" #sc [value]="draft.town"></div><button class="btn kum" [disabled]="sending()" (click)="sendAsk(sn.value, st.value, sp.value, sc.value)">{{ (sending() ? 'sam.sending' : 'sam.sendRequest') | transloco }}</button>@if (!taD()) {<ng-container *ngTemplateOutlet="note" />}</div>}</ng-template>
     <ng-template #note><p class="sub" style="font-size:14px">{{ 'sam.orEmail' | transloco }} <a class="link" href="mailto:sridasarathy&#64;gmail.com">sridasarathy&#64;gmail.com</a>. {{ 'sam.emptyStomach' | transloco }}</p></ng-template>
@@ -32,6 +33,7 @@ import { LanguageService } from '../../../shared/services/language.service';
 })
 export class SamPage {
   site = inject(SiteService);
+  KRAMAM_PDF = KRAMAM_PDF;
   private tr = inject(TranslocoService);
   private tc = (k: string, p?: Record<string, unknown>) => this.tr.translate('contact.' + k, p);
   tab = input(0, { transform: num });

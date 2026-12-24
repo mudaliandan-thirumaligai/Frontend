@@ -5,5 +5,7 @@
   "receipts": "ரசீது மற்றும் சந்தேகங்கள்",
   "call": "{{number}} எண்ணை அழைக்க",
   "upi": "[TA] Scan to pay by UPI. The QR code is coming.",
-  "copied": "{{label}} நகலெடுக்கப்பட்டது"
+  "copied": "{{label}} நகலெடுக்கப்பட்டது",
+  "email": "மின்னஞ்சல்",
+  "receiptsTab": "ரசீது"
 }

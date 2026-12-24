@@ -46,8 +46,8 @@ import { LangTagComponent } from '../../ui/lang-tag.component';
       <a class="link" style="font-size:15px;align-self:flex-start" routerLink="/swamy/travels">{{ 'swamy.earlierTravels' | transloco }}</a>
     </ng-template>
     <ng-template #about>
-      <div class="card" style="display:flex;gap:14px;align-items:flex-start"><img [src]="IMG + 'aachariyan.jpg'" [alt]="'swamy.title' | transloco" [style]="'width:' + (d() ? 160 : 96) + 'px;height:' + (d() ? 200 : 120) + 'px;object-fit:cover;object-position:top;border-radius:12px;flex:none'"><div><h2 [style]="'font-size:' + (d() ? 26 : 20) + 'px;line-height:1.3'"><span class="ph">{{ 'swamy.phName' | transloco }}</span></h2><p class="sub"><span class="ph">{{ 'swamy.phPlace' | transloco }}</span></p></div></div>
-      <div class="card"><h2 style="font-size:18px">{{ 'swamy.kainkaryam' | transloco }}</h2><p class="sub"><span class="ph">{{ 'swamy.phKainkaryam' | transloco }}</span></p></div>
+      <div class="card" style="display:flex;gap:14px;align-items:flex-start"><img [src]="IMG + 'aachariyan.jpg'" [alt]="'swamy.title' | transloco" [style]="'width:' + (d() ? 160 : 96) + 'px;height:' + (d() ? 200 : 120) + 'px;object-fit:cover;object-position:top;border-radius:12px;flex:none'"><div><h2 [style]="'font-size:' + (d() ? 26 : 20) + 'px;line-height:1.3'">{{ c.ht()[0].name }}</h2><p class="sub">{{ 'swamy.place' | transloco: { no: c.ht()[0].no } }}</p></div></div>
+      <div class="card"><h2 style="font-size:18px">{{ 'swamy.kainkaryam' | transloco }}</h2><p class="sub">{{ c.swamy().kainkaryam }} <a class="link" routerLink="/swamy/life">{{ 'swamy.readAbout' | transloco }}</a></p></div>
       <div class="card"><h2 style="font-size:18px">{{ 'swamy.life' | transloco }}</h2><p class="sub">{{ 'swamy.lifeText' | transloco }}</p><div class="row" style="margin-top:8px"><a class="btn sec" routerLink="/swamy/biography">{{ 'swamy.readBio' | transloco }}</a><a class="btn sec" routerLink="/swamy/wedding">{{ 'swamy.wedding' | transloco }}</a></div></div>
     </ng-template>
     <ng-template #ach>

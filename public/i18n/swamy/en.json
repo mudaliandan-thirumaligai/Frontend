@@ -16,10 +16,7 @@
   "aboutHome": "about this home",
   "noPlanned": "No travels planned yet.",
   "earlierTravels": "Earlier travels",
-  "phName": "‹Swamy's name›",
-  "phPlace": "‹his place in the Mudaliandan line, e.g. the Nth Acharya›",
   "kainkaryam": "His kainkaryam",
-  "phKainkaryam": "‹2 or 3 lines on his kainkaryam›",
   "life": "His life",
   "lifeText": "A 13-page biography, to be typed out. The original scans stay available.",
   "readBio": "Read his biography",
@@ -33,5 +30,7 @@
   "where": "Where he is",
   "ourHouse": "Acharyas of our house",
   "aboutHim": "About him",
-  "ourAcharyas": "Our Acharyas"
+  "ourAcharyas": "Our Acharyas",
+  "place": "Acharya {{no}} of our house, our Varthamana Acharyan",
+  "readAbout": "Read more"
 }

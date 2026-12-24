@@ -495,3 +495,7 @@ html[data-vt=off]::view-transition-group(*),html[data-vt=off]::view-transition-o
 @media (prefers-reduced-motion:reduce){.nms .today.starday::after{display:none}}
 /* Short phones: a smaller photo and no date line, so Home still fits one screen. */
 @media (max-height:760px){.nms.m .today.starday{gap:4px}.nms.m .today.starday h2{font-size:16px}.nms.m .today.starday .ph{width:40px;height:50px}.nms.m .today.starday .eyebrow{display:none}}
+
+/* The Thirumaligai's records from the first site: two buttons a row. */
+.recs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.recs .btn { justify-content: center; text-align: center; white-space: normal; }
