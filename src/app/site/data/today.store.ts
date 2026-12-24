@@ -7,12 +7,15 @@ import { CONTENT_EN } from './content.en';
 import { todayYmd } from './events.store';
 import { LocalizedText, pick } from '../../shared/i18n/localized';
 import { LanguageService } from '../../shared/services/language.service';
+import { IMG } from './site';
 
 interface Name { en: string; ta: string }
 /** An Acharya of our house by his number in HA, or one of the guru parampara by his name in PT. */
 interface Acharya { list: 'house' | 'pothu'; id: string; name: LocalizedText }
+/** An Azhwar (by his key in AZ) or one of the guru parampara (by his name in PT) whose star is today, in any month (B32). */
+interface Monthly { list: 'azhwar' | 'pothu'; id: string; name: LocalizedText; yearly: boolean }
 /** The part of GET /today the site uses. */
-interface Today { date: string; kind: DayType; tamil: { month: Name; day: number; star: Name }; thirunakshatrams: Acharya[] }
+interface Today { date: string; kind: DayType; tamil: { month: Name; day: number; star: Name }; thirunakshatrams: Acharya[]; monthly?: Monthly[] }
 
 /** An Acharya whose thirunakshatram it is, with the pages about him. */
 export interface Star { name: LocalizedText; house: boolean; thaniyan: string; about?: string }
@@ -21,6 +24,27 @@ function toStar(a: Acharya): Star {
   // Matched on the English list: the ids are English. HA is HT oldest first.
   const house = a.list === 'house', i = house ? CONTENT_EN.HT.slice().reverse().findIndex(x => x.no === a.id) : CONTENT_EN.PT.findIndex(x => x.name === a.id);
   return { name: a.name, house, thaniyan: i < 0 ? '/prayers' : `/prayers/${house ? 'h' : 'p'}/${i}`, about: house && i >= 0 ? '/acharyas-of-our-house/' + i : undefined };
+}
+
+/** A monthly thirunakshatram, with where to recite his thaniyan and read his story. */
+export interface StarDay { name: LocalizedText; img?: string; thaniyan: string; tq?: Record<string, number>; story?: string; sq?: Record<string, number> }
+
+/** The last word of an Acharya's name, as the Acharya page matches him to his prayers. */
+const lastWord = (n: string) => n.replace(/\(.*\)/, '').trim().split(' ').pop()!.toLowerCase();
+
+function toDay(m: Monthly): StarDay {
+  if (m.list === 'azhwar') {
+    const i = CONTENT_EN.AZ.findIndex(a => a.key === m.id);
+    if (i < 0) return { name: m.name, thaniyan: '/azhwars' };
+    return { name: m.name, img: IMG + 'lin/az-' + m.id + '.jpg', thaniyan: '/azhwars/' + i, tq: { tab: 2 }, story: '/azhwars/' + i, sq: { tab: 1 } };
+  }
+  const p = CONTENT_EN.PT.findIndex(x => x.name === m.id);
+  const pt = p < 0 ? '' : (CONTENT_EN.PT[p].name + ' ' + (CONTENT_EN.PT[p].alias ?? '')).toLowerCase();
+  const g = pt ? CONTENT_EN.GA.findIndex(a => pt.includes(lastWord(a.name))) : -1;
+  return {
+    name: m.name, thaniyan: p < 0 ? '/prayers' : '/prayers/p/' + p,
+    ...(g < 0 ? {} : { img: IMG + 'lin/' + CONTENT_EN.GA[g].key + '.jpg', story: '/aacharyas/' + g, sq: { tab: 1 } }),
+  };
 }
 
 const SAVED = 'nms_today';
@@ -37,6 +61,8 @@ export class TodayStore {
   /** "Margazhi 7 · Rohini" */
   readonly tamil = computed(() => { const t = this.info()?.tamil; return t ? `${pick(t.month, this.lang()).text} ${t.day} · ${pick(t.star, this.lang()).text}` : ''; });
   readonly stars = computed(() => (this.info()?.thirunakshatrams ?? []).map(toStar));
+  /** Monthly thirunakshatrams that are not also today's yearly ones; those with a story first. */
+  readonly monthly = computed(() => (this.info()?.monthly ?? []).filter(m => !m.yearly).map(toDay).sort((a, b) => +!!b.story - +!!a.story));
 
   constructor() {
     inject(HttpClient).get<Today>(environment.apiUrl + '/today', { context: new HttpContext().set(QUIET, true) }).subscribe({

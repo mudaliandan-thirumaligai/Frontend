@@ -412,7 +412,7 @@ html[data-vt=off]::view-transition-group(*),html[data-vt=off]::view-transition-o
 @keyframes nm-vt-fade{from{opacity:0}}
 /* Home: the ring of Acharyas (ui/ring.component.ts), the days to the 1000th and What's new. */
 .nms .hr{display:flex;flex-direction:column;flex:1 1 0;min-height:230px;max-height:460px;border-radius:16px;overflow:hidden;background:var(--deep)}
-.nms.d .hr{flex-direction:row;min-height:260px;max-height:460px}
+.nms.d .hr{flex-direction:row;min-height:240px;max-height:460px}
 .nms .hero-r{position:relative;flex:1;min-height:0;overflow:hidden;background:#0b2533}
 .nms .ring{position:absolute;inset:0;display:block}
 .nms .ring .bg{position:absolute;inset:-40px}
@@ -472,7 +472,7 @@ html[data-vt=off]::view-transition-group(*),html[data-vt=off]::view-transition-o
 .nms .hcol{display:flex;flex-direction:column;gap:12px;min-width:0}
 .nms.d .hlow .doors{grid-template-columns:repeat(3,1fr);gap:12px}
 .nms.d .hlow .door.dp{min-height:80px}
-@media (max-height:760px){.nms.m .hr{min-height:200px}.nms.m .hband{min-height:44px;padding:2px 12px}.nms.m .odo b{font-size:34px}}
+@media (max-height:760px){.nms.m .hr{min-height:196px}.nms.m .hband{min-height:44px;padding:2px 12px}.nms.m .odo b{font-size:34px}}
 /* Reduced motion: nothing moves; changes happen at once. */
 @media (prefers-reduced-motion:reduce){
 .nms,.nms *,.nms *::before,.nms *::after{animation:none!important;transition:none!important}
@@ -480,3 +480,18 @@ html[data-vt=off]::view-transition-group(*),html[data-vt=off]::view-transition-o
 /* The videos and photos of one utsavam */
 .nms .evm{display:flex;flex-direction:column;gap:8px}
 .nms .evm h2{font-size:18px}
+/* Home on a monthly thirunakshatram (B32, 1A): his photo beside the card's text; it arrives with one sweep of light. */
+.nms .today.starday{display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;flex:none}
+.nms .today.starday .sdh{display:flex;gap:12px;align-items:center}
+.nms .today.starday h2{margin:0}
+.nms .today.starday .ph{width:52px;height:64px;border-radius:10px;overflow:hidden;flex:none;border:2px solid #fff;box-shadow:0 3px 10px #0b253333}
+.nms.d .today.starday .ph{width:72px;height:90px}
+.nms.d .today.starday .sub{margin-bottom:6px}
+.nms .today.starday .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;animation:nm-zoom 2.4s var(--out) .3s backwards}
+.nms .today.starday .sdt{flex:1;min-width:0}
+.nms .today.starday::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,#ffffff99 50%,transparent 70%);translate:-100% 0;animation:nm-sweep 1.4s ease-in-out .9s}
+@keyframes nm-zoom{from{scale:1.25}}
+@keyframes nm-sweep{to{translate:100% 0}}
+@media (prefers-reduced-motion:reduce){.nms .today.starday::after{display:none}}
+/* Short phones: a smaller photo and no date line, so Home still fits one screen. */
+@media (max-height:760px){.nms.m .today.starday{gap:4px}.nms.m .today.starday h2{font-size:16px}.nms.m .today.starday .ph{width:40px;height:50px}.nms.m .today.starday .eyebrow{display:none}}

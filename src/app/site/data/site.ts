@@ -13,6 +13,15 @@ export const albPics = (a: number) => Array.from({ length: 9 }, (_, k) => PICS[(
 export type Lib = 'h' | 'p' | 'v';
 /** Mudaliandan's 1000th thirunakshatram (Chithirai Punarpusam 2027), confirmed by the user on 23 Dec 2026. */
 export const MUD_1000 = '2027-05-11';
+/** Portraits of the Acharyas of our house (by their number in HT), in images/site/. The Home ring shows them in this order. */
+export const PORTRAITS: { no: string; img: string }[] = [
+  { no: '1', img: 'ach-1.jpg' }, { no: '22', img: 'ach-22.jpg' }, { no: '22(A)', img: 'ach-22A.jpg' }, { no: '23', img: 'ach-23.jpg' }, { no: '24', img: 'ach-24.jpg' },
+];
+/** The photo on each Home button, in images/site/. */
+export const DOOR_PICS = {
+  utsavams: 'door-utsavams.jpg', swamy: 'door-swamy.jpg', prayers: 'door-prayers.jpg', samashrayanam: 'door-sam.jpg', photos: 'door-photos.jpg',
+  touch: 'door-touch.jpg', give: 'door-give.jpg', thirumaligais: 'door-homes.jpg', year: 'door-year.jpg',
+};
 export const MUD_PT = CONTENT_EN.PT.findIndex(x => x.name === 'Sri Mudaliandan');
 export const MUD_VT = CONTENT_EN.VT.findIndex(x => x.name === 'Sri Mudaliandan');
 export const MUD_GA = CONTENT_EN.GA.findIndex(x => /Mudaliandan/.test(x.name));
