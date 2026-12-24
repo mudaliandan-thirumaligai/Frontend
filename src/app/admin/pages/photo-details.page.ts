@@ -11,8 +11,8 @@ import { dayOf, mon, todayYmd } from '../data/dates';
 import { AdIconComponent } from '../ui/ad-icon.component';
 import { ChipsComponent } from '../ui/chips.component';
 import { FieldComponent } from '../ui/field.component';
-import { LangPickComponent, Nudge, NudgeComponent, TextComponent } from '../ui/lang.component';
-import { Mode, modeOf, pack, realTa, text, two, typed } from '../data/lang';
+import { TextComponent } from '../ui/lang.component';
+import { Two, langErrors, pack, realTa, text, two } from '../data/lang';
 import { LocalizedPipe } from '../../shared/i18n/localized';
 import { Errors, focusFirstError, hasErrors } from '../ui/form';
 import { StateComponent } from '../ui/state.component';
@@ -26,11 +26,8 @@ export class PhotoForm {
   year = signal('');
   place = signal(two(''));
   about = signal(two(''));
-  /** The languages the admin writes in; those of the photos as filled in, which stay for the language not shown. */
-  mode = signal<Mode>('en');
-  saved = signal<Mode | ''>('');
-  private was = { place: two(''), about: two('') };
-  readonly nudge = new Nudge();
+  /** What the photos have already; null for new ones, which need both languages. */
+  private was: { place: Two; about: Two } | null = null;
   err = signal<Errors>({});
 
   fill(p: Photo) {
@@ -41,45 +38,40 @@ export class PhotoForm {
     this.was = { place: two(p.location), about: two(text(p.about) ? p.about : p.utsavamName) };
     this.place.set(this.was.place);
     this.about.set(this.was.about);
-    const m = modeOf([this.was.place, this.was.about]);
-    this.mode.set(m);
-    this.saved.set(m);
     this.err.set({});
-    this.nudge.reset();
   }
   check() {
     const now = todayYmd(), exact = this.prec() === 'day', d = this.day(), y = this.year().trim();
     this.err.set({
       when: exact ? (!d ? this.t('common.chooseDay') : d > now ? this.t('photoForm.future') : d < '1900' ? this.t('photoForm.after1900') : '')
         : !/^\d{4}$/.test(y) ? this.t('photoForm.writeYear') : +y < 1900 || y > now.slice(0, 4) ? this.t('photoForm.yearRange', { year: now.slice(0, 4) }) : '',
-      place: !typed(this.mode(), this.place()) ? this.t('common.writePlace') : [this.place().en, realTa(this.place().ta) ? this.place().ta : ''].some(s => s.trim().length > 120) ? this.t('photoForm.shorter') : '',
-      about: typed(this.mode(), this.about()) ? '' : this.t('photoForm.sayWhat'),
+      ...langErrors(this.t, 'place', this.place(), this.was && this.was.place, this.t('common.writePlace')),
+      ...langErrors(this.t, 'about', this.about(), this.was && this.was.about, this.t('photoForm.sayWhat')),
     });
+    const long = (s: string) => s.trim().length > 120, p = this.place();
+    if (long(p.en)) this.err.update(e => ({ ...e, place: this.t('photoForm.shorter') }));
+    if (realTa(p.ta) && long(p.ta)) this.err.update(e => ({ ...e, placeTa: this.t('photoForm.shorter') }));
     return !hasErrors(this.err());
   }
   /** The date or the year, never both: the server refuses both. */
   when() { return this.prec() === 'day' ? { takenOn: this.day() } : { year: +this.year() }; }
-  /** Where and what, as sent: the language not shown stays as it was. Only after check(), so neither is empty. */
-  /** Before saving: true while asking for the other language too. */
-  ask(save: () => void) { return !!this.nudge.ask(this.mode, { about: [this.about(), this.was.about], place: [this.place(), this.was.place] }, save); }
-  texts() { const m = this.mode(); return { location: pack(m, this.place(), this.was.place)!, about: pack(m, this.about(), this.was.about)! }; }
+  /** Where and what, as sent. Only after check(), so neither is empty. */
+  texts() { return { location: pack(this.place())!, about: pack(this.about())! }; }
 }
 
 @Component({
   selector: 'ad-photo-form',
-  imports: [NgTemplateOutlet, ChipsComponent, FieldComponent, LangPickComponent, TextComponent, TranslocoPipe],
+  imports: [NgTemplateOutlet, ChipsComponent, FieldComponent, TextComponent, TranslocoPipe],
   host: { style: 'display:contents' },
   template: `
-    <ad-lang-pick [(value)]="f().mode" [saved]="f().saved()" />
-    <ng-template #what><ad-text key="about" [label]="label() || ('admin.photoForm.whatOne' | transloco)" [mode]="f().mode()" [(value)]="f().about" [error]="f().err()['about']" [hint]="hint()" /></ng-template>
+    <ng-template #what><ad-text key="about" [label]="label() || ('admin.photoForm.whatOne' | transloco)" [(value)]="f().about" [errs]="f().err()" [hint]="hint()" /></ng-template>
     @if (whatFirst()) { <ng-container [ngTemplateOutlet]="what" /> }
     <ad-chips [label]="('admin.photoForm.howWell' | transloco)" [options]="[['day', ('admin.photoForm.exact' | transloco)], ['year', ('admin.photoForm.aboutYear' | transloco)]]" [(value)]="f().prec" />
     <div class="g2" style="align-items:start">
       @if (f().prec() === 'day') { <ad-field [label]="('admin.photoForm.whichDay' | transloco)" type="date" [max]="today" [(value)]="f().day" [error]="f().err()['when']" /> }
       @else { <ad-field [label]="('admin.photoForm.whichYear' | transloco)" inputmode="numeric" [(value)]="f().year" [error]="f().err()['when']" /> }
-      @if (f().mode() !== 'both') { <ad-text key="place" [label]="('admin.photoForm.where' | transloco)" [mode]="f().mode()" [(value)]="f().place" [error]="f().err()['place']" /> }
     </div>
-    @if (f().mode() === 'both') { <ad-text key="place" [label]="('admin.photoForm.where' | transloco)" [mode]="'both'" [(value)]="f().place" [error]="f().err()['place']" /> }
+    <ad-text key="place" [label]="('admin.photoForm.where' | transloco)" [(value)]="f().place" [errs]="f().err()" />
     @if (!whatFirst()) { <ng-container [ngTemplateOutlet]="what" /> }`,
 })
 export class PhotoFormComponent {
@@ -91,21 +83,22 @@ export class PhotoFormComponent {
   today = todayYmd();
 }
 
-/** Choose an utsavam: a few likely ones as buttons, and all of them by year in a list. */
+/** Choose an utsavam: a few likely ones as buttons, and all of them by year in a list. With `none`, only the list, and it may stay on that word. */
 @Component({
   selector: 'ad-event-pick',
   imports: [ChipsComponent, StateComponent, LocalizedPipe, TranslocoPipe],
   host: { style: 'display:contents' },
   template: `
     <ad-state [of]="data.events">
-      @if (chips().length) { <ad-chips [label]="('admin.eventPick.which' | transloco)" [options]="chips()" [(value)]="value" /> }
+      @if (chips().length && !none()) { <ad-chips [label]="('admin.eventPick.which' | transloco)" [options]="chips()" [(value)]="value" /> }
       <div class="field" [class.bad]="error()">
-        <label [for]="id">{{ (chips().length ? 'admin.eventPick.orAll' : 'admin.eventPick.whichUtsavam') | transloco }}</label>
+        <label [for]="id">{{ (none() ? 'admin.eventPick.link' : chips().length ? 'admin.eventPick.orAll' : 'admin.eventPick.whichUtsavam') | transloco }}</label>
         <select [id]="id" (change)="value.set($any($event.target).value)" [attr.aria-invalid]="error() ? true : null" [attr.aria-describedby]="error() ? id + '-n' : null">
-          <option value="" [selected]="!value()">{{ 'admin.eventPick.choose' | transloco }}</option>
+          <option value="" [selected]="!value()">{{ none() || ('admin.eventPick.choose' | transloco) }}</option>
           @for (y of years(); track y[0]) { <optgroup [label]="y[0]">@for (e of y[1]; track e._id) { <option [value]="e._id" [selected]="e._id === value()">{{ e.name | localized }} · {{ short(e) }}</option> }</optgroup> }
         </select>
         @if (error()) { <span class="err" [id]="id + '-n'">{{ error() }}</span> }
+        @if (none()) { <span class="hint">{{ (value() ? 'admin.eventPick.linked' : 'admin.eventPick.notLinked') | transloco }}</span> }
       </div>
     </ad-state>`,
 })
@@ -116,6 +109,8 @@ export class EventPickComponent {
   id = 'ad-pick';
   value = model('');
   error = input<string | undefined>('');
+  /** The words for "no utsavam", when that is allowed. */
+  none = input('');
   /** Suggest utsavams for this photo; without it, the ones on now or just past. */
   like = input<Photo>();
   short = (e: AdEvent) => { const d = dayOf(e.startDate); return `${+d.slice(8)} ${mon(d)}`; };
@@ -155,7 +150,7 @@ export class PhotoViewComponent {
 /** need() in docs/prototypes/admin.html, one set of photos from the same occasion at a time. */
 @Component({
   selector: 'ad-photo-details',
-  imports: [NgTemplateOutlet, RouterLink, ChipsComponent, StateComponent, NudgeComponent, PhotoFormComponent, EventPickComponent, PhotoViewComponent, LocalizedPipe, TranslocoPipe],
+  imports: [NgTemplateOutlet, RouterLink, ChipsComponent, StateComponent, PhotoFormComponent, EventPickComponent, PhotoViewComponent, LocalizedPipe, TranslocoPipe],
   host: { style: 'display:contents' },
   template: `
     <div class="row sp"><h1 class="h1" tabindex="-1">{{ 'admin.photoDetails.title' | transloco }}</h1>@if (data.needs().length; as n) { <span class="stepn">{{ 'admin.photoDetails.left' | transloco:{ photos: nPhotos(n) } }}</span> }</div>
@@ -173,7 +168,6 @@ export class PhotoViewComponent {
           @else { <ad-photo-form [f]="f" [hint]="ui.desktop() ? ('admin.photoDetails.whoHint' | transloco) : ''" /> }
           @if (s.length > 1) { <ad-chips [label]="('admin.photoDetails.useFor' | transloco)" [options]="scopes()" [(value)]="scope" /> }
           <button class="textlink" style="align-self:flex-start;text-align:left" type="button" (click)="listed.set(!listed())">{{ (listed() ? 'admin.photoDetails.notListed' : 'admin.photoDetails.listed') | transloco }}</button>
-          @if (!listed()) { <ad-nudge [n]="f.nudge" [busy]="busy()" /> }
           <div class="g2 mt"><button class="btn sec" type="button" [disabled]="busy()" (click)="skip()">{{ (sets().length > 1 ? 'admin.photoDetails.skip' : 'admin.photoDetails.notNow') | transloco }}</button><button class="btn pri" type="button" [disabled]="busy()" (click)="save()">{{ (busy() ? 'admin.common.saving' : 'admin.common.save') | transloco }}</button></div>
         </ng-template>
         @if (ui.desktop()) { <div class="cols"><ng-container [ngTemplateOutlet]="look" /><div class="card col"><ng-container [ngTemplateOutlet]="form" /></div></div> }
@@ -233,7 +227,6 @@ export class PhotoDetailsPage {
     const ids = (one ? [this.set()[this.at()]] : this.set()).map(p => p._id);
     if (this.listed()) this.evErr.set(this.ev() ? '' : this.t('common.chooseUtsavam'));
     if (this.listed() ? this.evErr() : !this.f.check()) return focusFirstError();
-    if (!this.listed() && this.f.ask(() => this.save())) return;
     this.busy.set(true);
     try {
       if (this.listed()) {
@@ -244,7 +237,7 @@ export class PhotoDetailsPage {
       } else {
         await saveDetails(this.api, this.data, ids, this.f);
         this.ui.say(this.t('photoDetails.savedFor', { photos: this.nPhotos(ids.length) }));
-        if (one && this.set()) { this.f.about.set(two(this.set()[0].utsavamName)); this.f.nudge.reset(); }
+        if (one && this.set()) { this.f.about.set(two(this.set()[0].utsavamName)); }
       }
       this.top();
     } catch (e) { this.ui.say((e as Error).message); }

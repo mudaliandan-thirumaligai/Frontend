@@ -69,7 +69,8 @@
     "photos": "Photos",
     "documents": "Documents",
     "videos": "Videos",
-    "more": "More"
+    "more": "More",
+    "plan": "Plan a month"
   },
   "titles": {
     "signIn": "Sign in",
@@ -94,7 +95,9 @@
     "admins": "Admins",
     "password": "Change my password",
     "more": "More",
-    "usage": "Usage"
+    "usage": "Usage",
+    "plan": "Plan a month",
+    "addVideo": "Add a video"
   },
   "enums": {
     "level": {
@@ -203,7 +206,7 @@
   "more": {
     "swamy": "Where he is and goes next",
     "day": "Normal, thirunakshatram, great day",
-    "videos": "YouTube links",
+    "videos": "Upload, or link from YouTube",
     "documents": "Invitations, books, papers",
     "people": "Shishyas and abhimanis",
     "admins": "Who can sign in",
@@ -248,7 +251,13 @@
     "fillIn": "Fill in",
     "nextUtsavam": "Next utsavam",
     "nextName": "Next: {{name}}",
-    "noneListed": "None listed yet"
+    "noneListed": "None listed yet",
+    "nextMonth": "Next month",
+    "plannedNone": "{{month}} has no utsavams yet",
+    "plannedOne": "{{month}} has 1 utsavam so far",
+    "plannedMany": "{{month}} has {{n}} utsavams so far",
+    "video": "Video",
+    "videoSub": "Goes to YouTube"
   },
   "request": {
     "done": "Done {{date}}",
@@ -348,7 +357,8 @@
     "startToo": "Please give the start time too",
     "beforeStart": "This is before the start time",
     "confirmDelete": "Delete “{{name}}”? Its photos stay, but lose their link to it.",
-    "deleted": "The utsavam is deleted."
+    "deleted": "The utsavam is deleted.",
+    "writeAbout": "Please write what happens that day"
   },
   "time": {
     "am": "{{time}} am",
@@ -426,15 +436,14 @@
     "none": "No videos yet.",
     "changeThis": "Change this video",
     "add": "Add a video",
-    "what": "What does it show?",
     "link": "YouTube link",
-    "where": "Where? (optional)",
-    "about": "About it (optional)",
+    "about": "About it",
     "delete": "Delete this video",
-    "writeWhat": "Please write what it shows",
     "pasteLink": "Please paste the YouTube link",
     "badLink": "This is not a link to a YouTube video. It starts with youtube.com or youtu.be.",
-    "confirmDelete": "Delete “{{name}}”?"
+    "confirmDelete": "Delete “{{name}}”?",
+    "name": "Name of the video",
+    "writeAbout": "Please write a little about it"
   },
   "people": {
     "title": "People",
@@ -525,7 +534,11 @@
     "which": "Which one?",
     "orAll": "Or choose from all utsavams",
     "whichUtsavam": "Which utsavam?",
-    "choose": "Choose…"
+    "choose": "Choose…",
+    "link": "Link to an utsavam (if any)",
+    "none": "Not linked",
+    "linked": "It also shows on that utsavam's page.",
+    "notLinked": "Leave it if it is not about one utsavam."
   },
   "photoView": {
     "previous": "Previous photo",
@@ -637,31 +650,11 @@
     "added": "{{photos}} added"
   },
   "entry": {
-    "isIn": "This entry is in",
-    "both": "Both",
-    "bothHint": "Both shows two boxes for each field.",
     "notAdded": "Not added yet",
-    "saved": {
-      "en": "Saved in English. Choose Both to add Tamil.",
-      "ta": "Saved in Tamil. Choose Both to add English.",
-      "both": "Saved in English and Tamil."
-    },
-    "updateToo": {
-      "ta": "You changed the English. Please update the Tamil too.",
-      "en": "You changed the Tamil. Please update the English too."
-    },
-    "addToo": {
-      "ta": "Add the Tamil too?",
-      "en": "Add the English too?"
-    },
-    "without": {
-      "ta": "Save without Tamil",
-      "en": "Save without English"
-    },
-    "keepOld": {
-      "ta": "Keep the old Tamil",
-      "en": "Keep the old English"
-    }
+    "needEn": "Please write this in English too",
+    "needTa": "Please write this in Tamil too",
+    "taMissing": "Tamil missing",
+    "enMissing": "English missing"
   },
   "usage": {
     "asTable": "Show as table",
@@ -736,5 +729,108 @@
       "docs": "Documents",
       "notfound": "Page not found"
     }
+  },
+  "plan": {
+    "onSite": "On the site",
+    "notYet": "Not published yet",
+    "before": "The month before",
+    "after": "The next month",
+    "nUtsavams": "utsavams: {{n}}",
+    "nIn": "{{month}}: {{n}} listed",
+    "calendar": "Calendar",
+    "list": "List ({{n}})",
+    "empty": "Nothing in {{month}} yet",
+    "emptyNote": "Tap a day to add an utsavam, or bring in earlier ones.",
+    "tapDay": "Tap a day on the calendar to add an utsavam.",
+    "kept": "Kept on this device until you publish. Visitors do not see them yet.",
+    "notKept": "This device could not keep the list. Please publish before you close the page.",
+    "kind": "Kind",
+    "invite": "Invitation link, if any",
+    "later": "Finish later",
+    "copy": "Copy to another place",
+    "remove": "Remove",
+    "removeNamed": "Remove {{name}}",
+    "removed": "Removed",
+    "ready": "Ready",
+    "noDay": "Choose the day",
+    "already": "Already listed that day",
+    "lookAgain": "Please check it",
+    "addedTo": "Added to {{month}}",
+    "keptLater": "Kept. Finish it before you publish.",
+    "bringTitle": "Bring in earlier utsavams",
+    "bringShort": "Bring in earlier ones",
+    "bringNote": "Everything comes in, in both languages. You choose each new day. Please check the names for the Tamil month.",
+    "lastYear": "Same time last year",
+    "nothingThen": "No utsavams are listed for that time.",
+    "bringN": "Bring {{n}} into {{month}}",
+    "tickOne": "Choose at least one",
+    "brought": "Brought in: {{n}}. Now choose the days.",
+    "check": "Check and publish",
+    "checkTitle": "Check {{month}}",
+    "checkNote": "Visitors see these as soon as you publish, in English and Tamil.",
+    "unready": "Not finished: {{n}}. They stay here for now.",
+    "finish": "Finish",
+    "publishN": "Publish {{n}}",
+    "nothingReady": "Nothing is ready yet",
+    "published": "On the site now: {{n}}",
+    "wd": {
+      "sun": "S",
+      "mon": "M",
+      "tue": "T",
+      "wed": "W",
+      "thu": "T",
+      "fri": "F",
+      "sat": "S"
+    }
+  },
+  "videoUpload": {
+    "file": "Upload a file",
+    "online": "Already on YouTube",
+    "choose": "Choose a video",
+    "fromComputer": "From this computer",
+    "fromPhone": "From this phone",
+    "chooseFirst": "Please choose a video first",
+    "who": "Who can find it on YouTube?",
+    "public": "Everyone",
+    "publicSub": "Shows on our channel",
+    "unlisted": "Our site only",
+    "unlistedSub": "Or with its link",
+    "upload": "Upload and add to the site",
+    "uploadShort": "Upload",
+    "stepVideo": "The video",
+    "stepTexts": "Name and details",
+    "longName": "YouTube takes at most {{max}} letters",
+    "connectTitle": "Connect the YouTube channel once",
+    "connectNote": "Google asks you to sign in and allow this website to upload videos. After that every admin can upload from here.",
+    "connectWho": "Only the owner of the channel needs to do this.",
+    "connect": "Connect YouTube",
+    "connected": "YouTube is connected",
+    "notConnected": "YouTube was not connected. Please try again.",
+    "reconnect": "YouTube has to be connected again",
+    "disconnect": "Disconnect YouTube",
+    "confirmDisconnect": "Disconnect YouTube? No one can upload from here until it is connected again.",
+    "notSetUp": "Uploading is not set up yet",
+    "notSetUpNote": "You can add a video that is already on YouTube.",
+    "opening": "Asking YouTube…",
+    "sending": "Uploading to YouTube",
+    "paused": "The upload has paused",
+    "saving": "Adding it to the site…",
+    "unsaved": "It is on YouTube, but not on our site yet",
+    "done": "The video is on YouTube and on the site",
+    "failed": "YouTube did not take the video",
+    "pct": "{{pct}}% of {{size}}",
+    "keepOpen": "Please keep this window open. If the internet drops, it carries on from where it stopped.",
+    "pausedNote": "Please check the internet, then carry on. Nothing is lost.",
+    "doneNote": "YouTube may need some minutes before it plays.",
+    "doneLinked": "It also shows on its utsavam's page. YouTube may need some minutes before it plays.",
+    "unsavedNote": "Try again here. It is not uploaded a second time.",
+    "refused": "Please try again, or add it with its link.",
+    "carryOn": "Carry on",
+    "stop": "Stop",
+    "confirmStop": "Stop the upload? It starts from the beginning next time.",
+    "backToForm": "Back to the form",
+    "leave": "Leave it out",
+    "seeAll": "See all videos",
+    "another": "Add another"
   }
 }
