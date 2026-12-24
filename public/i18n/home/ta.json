@@ -73,5 +73,12 @@
     "till": "{{place}} · {{till}} வரை",
     "nextFrom": "அடுத்து: {{place}} · {{date}} முதல்",
     "noTravel": "இன்று பயணம் எதுவும் இல்லை"
-  }
+  },
+  "ringPrev": "முந்தைய ஆசாரியர்",
+  "ringNext": "அடுத்த ஆசாரியர்",
+  "ringPause": "சுழல்வதை நிறுத்து",
+  "ringPlay": "மீண்டும் சுழற்று",
+  "daysTo1000": "நாட்களில் 1000வது திருநட்சத்திரம்",
+  "closeNew": "புதியவற்றை மூடு",
+  "tapPhoto": "[TA] Tap his photo or name to read about him."
 }

@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, afterNextRender, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -7,9 +7,9 @@ import { DAILY } from '../../data/content';
 import { ContentService } from '../../data/content.service';
 import { EventsStore, todayYmd } from '../../data/events.store';
 import { ScheduleStore } from '../../data/schedule.store';
-import { IMG, MUD_PT, MUD_VT } from '../../data/site';
+import { IMG, MUD_1000, MUD_PT, MUD_VT } from '../../data/site';
 import { TodayStore } from '../../data/today.store';
-import { EvRowComponent } from '../../ui/ev-row.component';
+import { RingComponent, RingItem } from '../../ui/ring.component';
 import { IconComponent } from '../../ui/icon.component';
 import { LocalizedPipe, LocalizedText, pick } from '../../../shared/i18n/localized';
 import { LanguageService } from '../../../shared/services/language.service';
@@ -19,12 +19,25 @@ import { TranslocoPipe, provideTranslocoScope, TranslocoService, translateObject
 /** home() in docs/prototypes/review.html. */
 @Component({
   selector: 'nm-home-page',
-  imports: [RouterLink, NgTemplateOutlet, EvRowComponent, IconComponent, LocalizedPipe, LangTagComponent, TranslocoPipe],
+  imports: [RouterLink, NgTemplateOutlet, RingComponent, IconComponent, LocalizedPipe, LangTagComponent, TranslocoPipe],
   host: { style: 'display:contents' },
   providers: [provideTranslocoScope('home')],
   template: `
-    <ng-template #swamy><a class="who" routerLink="/swamy" [queryParams]="{ tab: 1 }"><img [src]="IMG + 'aachariyan.jpg'" alt=""><span><span class="n"><span class="ph">{{ 'home.swamyName' | transloco }}</span></span><span class="s" style="display:block">{{ 'home.ourAcharya' | transloco }} · <span class="ph">{{ 'home.placeInLine' | transloco }}</span></span></span></a></ng-template>
-    <ng-template #ribbon><a class="ribbon wn" routerLink="/whats-new"><nm-icon name="news" /><span class="wt"><b>{{ 'home.whatsNew' | transloco }}</b><span>{{ 'home.ribbonText' | transloco }}</span></span><span class="go">{{ 'home.see' | transloco }} →</span></a></ng-template>
+    <!-- The 3D ring of Acharyas, the days to the 1000th and What's new (B27; round 3, design 2 in docs/prototypes/lively). -->
+    <ng-template #hero><div class="hr">
+      <div class="hero-r">
+        <nm-ring [items]="ring()" [wide]="site.desktop()" />
+        @if (day() !== 'big') {
+          @if (site.desktop()) {<button class="wnp" (click)="wn.set(!wn())" [attr.aria-expanded]="wn()" aria-controls="wnc"><nm-icon name="news" />{{ 'home.whatsNew' | transloco }}</button>}
+          <div class="wnc" id="wnc" [hidden]="!wn()" (mouseenter)="keep = true" (focusin)="keep = true"><span class="wt"><b>{{ 'home.whatsNew' | transloco }}</b><span>{{ 'home.ribbonText' | transloco }}</span></span><a class="go" routerLink="/whats-new">{{ 'home.see' | transloco }} →</a><button class="ib" (click)="wn.set(false)" [attr.aria-label]="'home.closeNew' | transloco"><nm-icon name="x" /></button></div>
+        }
+      </div>
+      <div class="hband">
+        @if (day() !== 'big' && !site.desktop()) {<button class="wnp" (click)="wn.set(!wn())" [attr.aria-expanded]="wn()" aria-controls="wnc"><nm-icon name="news" />{{ 'home.whatsNew' | transloco }}</button>}
+        @if (days > 0) {<div class="odo"><b aria-hidden="true">@for (d of digits; track $index) {<span class="dg"><span [style.--d]="d" [style.--i]="$index">0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</span></span>}</b><span class="vh">{{ days }}</span><span class="ot">{{ 'home.daysTo1000' | transloco }}</span></div>}
+        @if (site.desktop()) {<p class="hint">{{ 'home.tapPhoto' | transloco }}</p>}
+      </div>
+    </div></ng-template>
     <ng-template #learn><div class="today"><div class="eyebrow"><span class="tag t-t">{{ 'home.learnBefore' | transloco }}</span></div><h2>{{ 'home.hisThaniyanVaazhi' | transloco }}</h2><div class="row"><a class="btn pri" [routerLink]="'/prayers/p/' + MUD_PT">{{ 'home.thaniyan' | transloco }}</a><a class="btn sec" [routerLink]="'/prayers/v/' + MUD_VT">{{ 'home.vaazhi' | transloco }}</a></div></div></ng-template>
     <ng-template #today>
       @switch (day()) {
@@ -51,29 +64,29 @@ import { TranslocoPipe, provideTranslocoScope, TranslocoService, translateObject
       }
     </ng-template>
     <ng-template #doors>
-      <a class="door" routerLink="/utsavams"><span class="t">{{ next().title }}</span><span class="x" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ day() === 'big' ? ('home.allThisYear' | transloco) : next().x }}</span>@if (day() !== 'big') {<nm-lang-tag [of]="next().of" />}</a>
-      <a class="door" routerLink="/swamy"><span class="t">{{ 'home.whereIsSwamy' | transloco }}</span><span class="x">@if (day() === 'big') {{{ 'home.atUtsavam' | transloco }}} @else { {{ where().x }} }</span>@if (day() !== 'big') {<nm-lang-tag [of]="where().of" />}</a>
-      <a class="door" routerLink="/prayers/today"><span class="t">{{ 'home.prayers' | transloco }}</span><span class="x">{{ 'home.prayersSub' | transloco }}</span></a>
-      <a class="door" routerLink="/samashrayanam"><span class="t">{{ 'home.samashrayanam' | transloco }}</span><span class="x">{{ 'home.samashrayanamSub' | transloco }}</span></a>
+      <a class="door dp" routerLink="/utsavams"><span class="im"><img [src]="IMG + 'door-utsavams.jpg'" alt=""></span><span class="dt"><span class="t">{{ next().title }}</span><span class="x" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ day() === 'big' ? ('home.allThisYear' | transloco) : next().x }}</span>@if (day() !== 'big') {<nm-lang-tag [of]="next().of" />}</span></a>
+      <a class="door dp" routerLink="/swamy"><span class="im"><img [src]="IMG + 'door-swamy.jpg'" alt=""></span><span class="dt"><span class="t">{{ 'home.whereIsSwamy' | transloco }}</span><span class="x">@if (day() === 'big') {{{ 'home.atUtsavam' | transloco }}} @else { {{ where().x }} }</span>@if (day() !== 'big') {<nm-lang-tag [of]="where().of" />}</span></a>
+      <a class="door dp" routerLink="/prayers/today"><span class="im"><img [src]="IMG + 'door-prayers.jpg'" alt=""></span><span class="dt"><span class="t">{{ 'home.prayers' | transloco }}</span><span class="x">{{ 'home.prayersSub' | transloco }}</span></span></a>
+      <a class="door dp" routerLink="/samashrayanam"><span class="im"><img [src]="IMG + 'door-sam.jpg'" alt=""></span><span class="dt"><span class="t">{{ 'home.samashrayanam' | transloco }}</span><span class="x">{{ 'home.samashrayanamSub' | transloco }}</span></span></a>
       @if (day() !== 'big' && (site.desktop() || lang() !== 'ta')) {
-        <a class="door" routerLink="/photos"><span class="t">{{ 'home.photosVideos' | transloco }}</span><span class="x">{{ 'home.december2026' | transloco }} · <span class="ph">‹n›</span> {{ 'home.photosWord' | transloco }}</span></a>
-        <a class="door" routerLink="/stay-in-touch"><span class="t">{{ 'home.stayInTouch' | transloco }}</span><span class="x">{{ 'home.stayInTouchSub' | transloco }}</span></a>
+        <a class="door dp" routerLink="/photos"><span class="im"><img [src]="IMG + 'door-photos.jpg'" alt=""></span><span class="dt"><span class="t">{{ 'home.photosVideos' | transloco }}</span><span class="x">{{ 'home.december2026' | transloco }} · <span class="ph">‹n›</span> {{ 'home.photosWord' | transloco }}</span></span></a>
+        <a class="door dp" routerLink="/stay-in-touch"><span class="im"><img [src]="IMG + 'door-touch.jpg'" alt=""></span><span class="dt"><span class="t">{{ 'home.stayInTouch' | transloco }}</span><span class="x">{{ 'home.stayInTouchSub' | transloco }}</span></span></a>
+      }
+      @if (site.desktop()) {
+        <a class="door dp" routerLink="/give"><span class="im"><img [src]="IMG + 'door-give.jpg'" alt=""></span><span class="dt"><span class="t">{{ 'home.give' | transloco }}</span><span class="x">{{ 'home.sambhavanai' | transloco }}</span></span></a>
+        <a class="door dp" routerLink="/thirumaligais"><span class="im"><img [src]="IMG + 'door-homes.jpg'" alt=""></span><span class="dt"><span class="t">{{ 'home.ourThirumaligais' | transloco }}</span><span class="x">{{ 'home.thirumaligaisSub' | transloco }}</span></span></a>
+        <a class="door dp" routerLink="/1000-years"><span class="im"><img [src]="IMG + 'door-year.jpg'" alt=""></span><span class="dt"><span class="t">{{ 'home.the1000Years' | transloco }}</span><span class="x">{{ 'home.yearSub' | transloco }}</span></span></a>
       }
     </ng-template>
     <ng-template #isNew><a class="new" routerLink="/swamy" [queryParams]="{ tab: 1 }"><span>{{ 'home.newHere' | transloco }}</span><b>{{ 'home.startWithSwamy' | transloco }} →</b></a></ng-template>
 
+    <h1 class="vh" tabindex="-1">{{ 'home.home' | transloco }}</h1>
+    <ng-container [ngTemplateOutlet]="hero" />
     @if (site.desktop()) {
-      <div class="hgrid"><div style="display:flex;flex-direction:column;gap:14px"><ng-container [ngTemplateOutlet]="swamy" /><ng-container [ngTemplateOutlet]="ribbon" /><ng-container [ngTemplateOutlet]="today" />@if (!(taD() && day() === 'big')) {<ng-container [ngTemplateOutlet]="isNew" />}</div><div style="display:flex;flex-direction:column;gap:12px"><h1 class="h1" tabindex="-1">{{ 'home.whatToDo' | transloco }}</h1><div class="doors"><ng-container [ngTemplateOutlet]="doors" /><a class="door" routerLink="/give"><span class="t">{{ 'home.give' | transloco }}</span><span class="x">{{ 'home.sambhavanai' | transloco }}</span></a><a class="door" routerLink="/thirumaligais"><span class="t">{{ 'home.ourThirumaligais' | transloco }}</span><span class="x">{{ 'home.thirumaligaisSub' | transloco }}</span></a><a class="door" routerLink="/1000-years"><span class="t">{{ 'home.the1000Years' | transloco }}</span><span class="x">{{ 'home.yearSub' | transloco }}</span></a></div>@if (taD() && day() === 'big' && !event()) {<ng-container [ngTemplateOutlet]="learn" />} @else {<h2 style="font-size:20px;margin-top:4px">{{ (store.shown().recent ? 'home.recentUtsavams' : 'home.comingUp') | transloco }}</h2><div style="display:grid;gap:12px" [style.grid-template-columns]="'repeat(' + (taD() ? 2 : 3) + ',1fr)'">@for (e of coming(); track e.id) {<nm-ev-row [e]="e" />}</div>}</div></div>
+      <div class="hlow"><div class="hcol"><ng-container [ngTemplateOutlet]="today" />@if (taD() && day() === 'big' && !event()) {<ng-container [ngTemplateOutlet]="learn" />} @else {<ng-container [ngTemplateOutlet]="isNew" />}</div><div class="doors"><ng-container [ngTemplateOutlet]="doors" /></div></div>
     } @else {
-      <h1 class="vh" tabindex="-1">{{ 'home.home' | transloco }}</h1>
-      <ng-container [ngTemplateOutlet]="swamy" />
-      @if (day() !== 'big') {<ng-container [ngTemplateOutlet]="ribbon" />}
       <ng-container [ngTemplateOutlet]="today" />
       <div class="doors"><ng-container [ngTemplateOutlet]="doors" /></div>
-      @if (day() === 'norm') {
-        <div class="row" style="font-size:15px;gap:4px 16px"><a class="link" routerLink="/give">{{ 'home.give' | transloco }}</a><a class="link" routerLink="/thirumaligais">{{ 'home.ourThirumaligais' | transloco }}</a><a class="link" routerLink="/documents">{{ 'home.documents' | transloco }}</a></div>
-        <ng-container [ngTemplateOutlet]="isNew" />
-      }
     }`,
 })
 export class HomePage {
@@ -119,7 +132,6 @@ export class HomePage {
    * (no "New here?" bar); on phones the Photos and Stay in touch doors go (they are in the menu).
    */
   taD = computed(() => this.site.desktop() && this.lang() === 'ta');
-  coming = computed(() => this.store.shown().list.slice(0, this.taD() ? 2 : 3));
   /** The Next utsavam door: the next event and how soon, or the latest one when nothing is scheduled. */
   next = computed((): { title: string; x: string; of?: LocalizedText } => {
     if (this.store.status() === 'loading') return { title: this.t('nextUtsavam'), x: this.t('loading') };
@@ -134,6 +146,31 @@ export class HomePage {
     return { title: this.t('nextUtsavam'), x: days <= 0 ? this.t('onNow', { name }) : this.t(days === 1 ? 'inDay' : 'inDays', { date, n: days }), of: days <= 0 ? of : undefined };
   });
   sched = inject(ScheduleStore);
+  /** The ring: Mudaliandan, then the Acharyas of our house whose portraits we have, each opening his page. */
+  ring = computed((): RingItem[] => {
+    const th = this.c.th(), ha = this.c.ha(), mud = this.c.ht().find(x => x.no === '1');
+    const page = (no: string) => { const i = ha.findIndex(x => x.no === no); return '/acharyas-of-our-house' + (i < 0 ? '' : '/' + i); };
+    return [
+      { img: IMG + 'ach-1.jpg', name: mud?.name || 'Sri Mudaliandan', link: page('1') },
+      ...['22', '22A', '23', '24'].map(k => { const no = k === '22A' ? '22(A)' : k; return { img: IMG + 'ach-' + k + '.jpg', name: th[k]?.name || '', link: page(no) }; }),
+    ];
+  });
+  /** Days to Mudaliandan's 1000th thirunakshatram, rolled in digit by digit. */
+  days = Math.max(0, Math.round((Date.parse(MUD_1000) - Date.parse(todayYmd())) / 864e5));
+  digits = [...String(this.days)];
+  /** What's new pops up once a visit, then tucks back into its label unless someone is reading it. */
+  wn = signal(false);
+  keep = false;
+  constructor() {
+    afterNextRender(() => {
+      try {
+        if (sessionStorage.getItem('wnShown')) return;
+        sessionStorage.setItem('wnShown', '1');
+      } catch { return; }
+      setTimeout(() => this.wn.set(true), 1500);
+      setTimeout(() => { if (!this.keep) this.wn.set(false); }, 8500);
+    });
+  }
   /** The Where is Swamy door: where he is now, or his next stop. */
   where = computed((): { x: string; of?: LocalizedText } => {
     if (this.sched.status() === 'loading') return { x: this.t('loading') };

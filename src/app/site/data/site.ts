@@ -11,6 +11,8 @@ export const ALB = ['December 2026', 'November 2026', 'October 2026', 'September
 export const albPics = (a: number) => Array.from({ length: 9 }, (_, k) => PICS[(k + a * 2) % PICS.length]);
 
 export type Lib = 'h' | 'p' | 'v';
+/** Mudaliandan's 1000th thirunakshatram (Chithirai Punarpusam 2027), confirmed by the user on 23 Dec 2026. */
+export const MUD_1000 = '2027-05-11';
 export const MUD_PT = CONTENT_EN.PT.findIndex(x => x.name === 'Sri Mudaliandan');
 export const MUD_VT = CONTENT_EN.VT.findIndex(x => x.name === 'Sri Mudaliandan');
 export const MUD_GA = CONTENT_EN.GA.findIndex(x => /Mudaliandan/.test(x.name));

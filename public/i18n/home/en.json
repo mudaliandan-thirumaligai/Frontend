@@ -73,5 +73,12 @@
     "till": "{{place}} · till {{till}}",
     "nextFrom": "Next: {{place}} · from {{date}}",
     "noTravel": "No travel listed for today"
-  }
+  },
+  "ringPrev": "Previous Acharya",
+  "ringNext": "Next Acharya",
+  "ringPause": "Stop turning",
+  "ringPlay": "Turn again",
+  "daysTo1000": "days to the 1000th",
+  "closeNew": "Close What's new",
+  "tapPhoto": "Tap his photo or name to read about him."
 }

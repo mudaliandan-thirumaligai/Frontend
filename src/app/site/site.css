@@ -345,3 +345,119 @@
 .nms.d[lang=ta] .brand,.nms.d[lang=ta] .brand>span{max-width:none;width:auto;flex:none}.nms.d[lang=ta] .brand b{white-space:nowrap}
 /* R5: Tamil Swamy on desktop shows one tab at a time (see swamy.page.ts), its cards in two columns. */
 .nms .swt{columns:2;column-gap:16px}.nms .swt>*{break-inside:avoid;margin-bottom:10px}.nms .swt>a.link{display:inline-block}
+/* ===== Motion (B27, 24 Dec 2026). The rule in docs/design-foundation.md: one shared set for every page, still for reduced motion. ===== */
+.nms{--out:cubic-bezier(.16,1,.3,1);--io:cubic-bezier(.6,0,.2,1)}
+@keyframes nm-rise{from{opacity:0;translate:0 14px}}
+@keyframes nm-fade{from{opacity:0}}
+@keyframes nm-up{from{translate:0 100%}}
+@keyframes nm-in-right{from{translate:100% 0}}
+@keyframes nm-pop{from{opacity:0;scale:.94}}
+/* 1. Content arrives: each card-like block rises in when it appears (a new page, a new tab, data that has loaded); siblings follow one another. */
+.nms :is(.card,.today,.dark,.door,.ev,.kv,.verse,.bigc,.ribbon,.new,.h1,.rise){animation:nm-rise .5s var(--out) backwards}
+.nms :is(.card,.today,.dark,.door,.ev,.kv,.verse,.bigc,.ribbon,.new):nth-child(2){animation-delay:45ms}
+.nms :is(.card,.today,.dark,.door,.ev,.kv,.verse,.bigc,.ribbon,.new):nth-child(3){animation-delay:90ms}
+.nms :is(.card,.today,.dark,.door,.ev,.kv,.verse,.bigc,.ribbon,.new):nth-child(4){animation-delay:135ms}
+.nms :is(.card,.today,.dark,.door,.ev,.kv,.verse,.bigc,.ribbon,.new):nth-child(5){animation-delay:180ms}
+.nms :is(.card,.today,.dark,.door,.ev,.kv,.verse,.bigc,.ribbon,.new):nth-child(6){animation-delay:225ms}
+.nms :is(.card,.today,.dark,.door,.ev,.kv,.verse,.bigc,.ribbon,.new):nth-child(7){animation-delay:270ms}
+.nms :is(.card,.today,.dark,.door,.ev,.kv,.verse,.bigc,.ribbon,.new):nth-child(n+8){animation-delay:315ms}
+/* 2. Press feedback on everything tappable, and a slow zoom on a hovered photo. */
+.nms .btn{transition:background-color .15s var(--ease),scale .12s var(--ease)}
+.nms .door{transition:border-color .15s var(--ease),scale .12s var(--ease)}
+.nms :is(a.card,a.ev,.ev,a.today,.copy,.tabs a,.tabs button,.seg button,.seg a){transition:scale .12s var(--ease),background-color .15s var(--ease)}
+.nms :is(.btn,.door,a.card,a.ev,button.ev,a.today,.copy,.tabs a,.tabs button,.seg button,.seg a):active{scale:.97}
+.nms :is(a.card,.door.dp) img{transition:transform .6s var(--out)}
+.nms :is(a.card,.door.dp):hover img{transform:scale(1.06)}
+/* 3. Menus and sheets slide in; the toast rises. */
+.nms .sheet-wrap{animation:nm-fade .2s ease-out}
+.nms .sheet-wrap .sheet{animation:nm-up .35s var(--out)}
+.nms.d .sheet-wrap .sheet{animation-name:nm-in-right}
+.nms dialog.sheet[open]{animation:nm-up .35s var(--out)}
+.nms.d dialog.sheet[open]{animation-name:nm-pop}
+.nms dialog.sheet[open]::backdrop{animation:nm-fade .2s ease-out}
+.nms .toast{animation:nm-pop .25s var(--out)}
+/* 4. Page changes (motion.ts): the header, tabs and footer stay; the page eases in; a tapped card grows into the page; the phone tab's pill slides across. */
+.nms :is(.dh,.top){view-transition-name:nm-top}
+.nms .tabs{view-transition-name:nm-tabs}
+.nms .dfoot{view-transition-name:nm-foot}
+.nms :is(.main,.dmain){view-transition-name:nm-main}
+.nms .tabs [aria-current=page] .pill{view-transition-name:nm-pill}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+::view-transition-old(nm-main){animation:nm-vt-out .15s ease-in both}
+::view-transition-new(nm-main){animation:nm-vt-in .4s cubic-bezier(.16,1,.3,1) .05s both}
+::view-transition-group(nm-pill){animation-duration:.4s;animation-timing-function:cubic-bezier(.2,0,0,1)}
+::view-transition-group(nm-card){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,0,0,1);overflow:clip;border-radius:16px;background:#d6e8f7}
+::view-transition-old(nm-card){animation:nm-vt-out .18s ease-in both}
+::view-transition-new(nm-card){animation:nm-vt-fade .3s ease-out .12s both}
+html[data-vt=off]::view-transition-group(*),html[data-vt=off]::view-transition-old(*),html[data-vt=off]::view-transition-new(*){animation:none!important}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+@keyframes nm-vt-out{to{opacity:0}}
+@keyframes nm-vt-in{from{opacity:0;translate:0 18px}}
+@keyframes nm-vt-fade{from{opacity:0}}
+/* Home: the ring of Acharyas (ui/ring.component.ts), the days to the 1000th and What's new. */
+.nms .hr{display:flex;flex-direction:column;flex:1 1 0;min-height:230px;max-height:460px;border-radius:16px;overflow:hidden;background:var(--deep)}
+.nms.d .hr{flex-direction:row;min-height:260px;max-height:460px}
+.nms .hero-r{position:relative;flex:1;min-height:0;overflow:hidden;background:#0b2533}
+.nms .ring{position:absolute;inset:0;display:block}
+.nms .ring .bg{position:absolute;inset:-40px}
+.nms .ring .bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(26px) brightness(.5) saturate(1.3);opacity:0;transition:opacity 1s}
+.nms .ring .bg img.on{opacity:1}
+.nms .ring .cf{position:absolute;inset:0;perspective:1000px;perspective-origin:50% 40%;touch-action:pan-y}
+.nms .ring .face{position:absolute;left:50%;top:20%;height:56%;aspect-ratio:3/4;translate:-50% 0;border-radius:14px;overflow:hidden;border:3px solid #fff;background:var(--s2);transition:transform 1s var(--io),opacity .8s;-webkit-box-reflect:below 6px linear-gradient(transparent 58%,#ffffff38);animation:nm-fly 1.2s var(--out) backwards;animation-delay:calc(var(--k)*140ms)}
+.nms .ring .face img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block;-webkit-user-drag:none}
+.nms .ring .face:focus-visible{outline-color:#fff}
+.nms .ring .rname{position:absolute;z-index:6;left:64px;right:64px;top:10px;text-align:center;color:#fff;text-decoration:none;font:500 20px/1.25 "Noto Serif Tamil",serif;text-shadow:0 2px 10px #0b2533;animation:nm-name .5s var(--out) .3s backwards}
+.nms.d .ring .rname{left:190px;right:80px;top:20px;font-size:26px}
+.nms .ring .rname:focus-visible{outline-color:#fff}
+@keyframes nm-name{from{opacity:0;translate:0 -8px}}
+@keyframes nm-fly{from{translate:-50% 0 -900px;opacity:0}}
+.nms .ring .arrow{position:absolute;z-index:6;top:calc(48% - 24px);width:48px;height:48px;border-radius:50%;background:#ffffffeb;color:var(--deep);display:grid;place-items:center}
+.nms .ring .arrow.l{left:8px}.nms .ring .arrow.r{right:8px}
+/* Phone: the name across the top, What's new in the band below, the pause button in a bottom corner. */
+.nms.m .ring .rname{left:10px;right:10px;top:8px;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nms.m .ring .face{top:42px;height:calc(64% - 30px)}
+.nms.m .ring .rp{top:auto;bottom:8px}
+.nms.m .hband{justify-content:space-between}
+.nms.m .hband .wnp{position:static;box-shadow:none;flex:none}
+.nms.m .wnc{top:auto;bottom:8px}
+.nms .ring .rp{position:absolute;z-index:6;right:8px;top:8px;width:48px;height:48px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center}
+.nms .ring :is(.arrow,.rp):focus-visible{outline-color:#fff}
+.nms .hband{display:flex;align-items:center;justify-content:center;gap:10px;padding:4px 14px;min-height:50px;flex:none;color:#fff}
+.nms.d .hband{width:360px;flex-direction:column;align-items:flex-start;justify-content:center;gap:22px;padding:28px}
+.nms .hband .hint{font-size:17px;line-height:1.4;color:#e3eff8;margin:0}
+.nms .odo{display:flex;align-items:center;gap:8px;flex:none}
+.nms .odo b{display:flex;font:500 40px/1 "Noto Serif Tamil",serif}
+.nms.d .odo b{font-size:76px}
+.nms .odo .ot{font-size:15px;line-height:1.25;color:#e3eff8;max-width:7.5em}
+.nms.m .odo{gap:8px}.nms.m .odo .ot{max-width:6.5em}
+.nms.d .odo .ot{font-size:17px}
+.nms .dg{display:block;height:1em;overflow:hidden}
+.nms .dg>span{display:block;line-height:1;transform:translateY(calc(var(--d)*-1em));transition:transform 2s var(--out) calc(.5s + var(--i)*.18s)}
+@starting-style{.nms .dg>span{transform:translateY(0)}}
+.nms .wnp{position:absolute;left:8px;top:8px;z-index:6;min-height:48px;padding:0 14px;border-radius:24px;background:#fff;color:var(--kum);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 8px #0b253333}
+.nms .wnp .i{width:20px;height:20px}
+.nms .wnc{position:absolute;left:8px;right:8px;top:62px;z-index:7;background:#fff;border-radius:16px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;box-shadow:0 10px 24px #0b253355;transform-origin:30px 0;transition:opacity .35s,transform .55s var(--out),display .55s allow-discrete}
+.nms.d .wnc{right:auto;width:400px}
+.nms .wnc[hidden]{display:none;opacity:0;transform:translateY(-30px) scale(.3)}
+@starting-style{.nms .wnc{opacity:0;transform:translateY(-30px) scale(.3)}}
+.nms .wnc .wt{flex:1;display:flex;flex-direction:column;font-size:15px;line-height:1.3}
+.nms .wnc .wt b{color:var(--kum);font-weight:600}
+.nms .wnc .go{color:var(--deep);font-weight:600;white-space:nowrap;min-height:48px;display:inline-flex;align-items:center;padding:0 6px}
+.nms a.door.dp{flex-direction:row;justify-content:flex-start;align-items:stretch;gap:10px;padding:0 10px 0 0;overflow:hidden}
+.nms.m .door.dp{padding:0 8px 0 0;gap:8px}
+.nms .door.dp .im{position:relative;width:46px;flex:none;overflow:hidden;background:var(--s2)}
+.nms.d .door.dp .im{width:84px}
+.nms .door.dp .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+.nms .door.dp .dt{align-self:center;padding:6px 0;min-width:0}
+.nms.m .door.dp .t{font-size:15px}
+.nms .doors .door.dp{animation-name:nm-flip;transform-origin:50% 0}
+@keyframes nm-flip{from{opacity:0;transform:perspective(600px) rotateX(-75deg)}}
+.nms .hlow{display:grid;grid-template-columns:400px 1fr;gap:16px;flex:none}
+.nms .hcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.nms.d .hlow .doors{grid-template-columns:repeat(3,1fr);gap:12px}
+.nms.d .hlow .door.dp{min-height:80px}
+@media (max-height:760px){.nms.m .hr{min-height:200px}.nms.m .hband{min-height:44px;padding:2px 12px}.nms.m .odo b{font-size:34px}}
+/* Reduced motion: nothing moves; changes happen at once. */
+@media (prefers-reduced-motion:reduce){
+.nms,.nms *,.nms *::before,.nms *::after{animation:none!important;transition:none!important}
+}
