@@ -16,11 +16,11 @@ import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
   host: { style: 'display:contents' },
   template: `
     <ng-template #about><div class="card" style="display:flex;gap:12px;align-items:center"><span class="thumb" [style.width.px]="site.desktop() ? 140 : 88" [style.height.px]="site.desktop() ? 170 : 108"><img [src]="IMG + 'lin/az-' + a().key + '.jpg'" [alt]="a().name"></span><dl class="kv" style="flex:1;border:0;padding:0"><div><dt>{{ 'azhwar.bornIn' | transloco }}</dt><dd>{{ a().place }}</dd></div><div><dt>{{ 'azhwar.star' | transloco }}</dt><dd>{{ a().star }}</dd></div><div><dt>{{ 'azhwar.amsam' | transloco }}</dt><dd>{{ a().amsam }}</dd></div></dl></div></ng-template>
-    <ng-template #story><div class="card"><h2 style="font-size:18px">{{ 'azhwar.story' | transloco }}</h2><p class="sub">{{ a().about }}</p><p class="sub" style="margin-top:6px">{{ 'azhwar.fullStory' | transloco }}</p></div></ng-template>
+    <ng-template #story><nm-verse [prose]="true" vs="17px" [lines]="text()" [label]="'azhwar.story' | transloco"><h2 [class.vh]="!site.desktop()">{{ 'azhwar.story' | transloco }}</h2></nm-verse></ng-template>
     <ng-template #th><nm-verse [lines]="lines(a().thaniyan)" [meta]="'azhwar.thaniyan' | transloco" [label]="'azhwar.thaniyanText' | transloco" /></ng-template>
     <div><h1 class="h1" tabindex="-1">{{ a().name }}</h1><p class="serif" lang="ta" style="color:var(--deep);font-size:17px">{{ a().tamilName }}</p></div>
     @if (site.desktop()) {
-      <div class="cols"><div style="display:flex;flex-direction:column;gap:10px;min-height:0"><ng-container *ngTemplateOutlet="about" /><ng-container *ngTemplateOutlet="story" /></div><div style="display:flex;flex-direction:column;gap:10px;min-height:0"><ng-container *ngTemplateOutlet="th" /></div></div>
+      <div class="cols"><div style="display:flex;flex-direction:column;gap:10px;min-height:0"><ng-container *ngTemplateOutlet="about" /><ng-container *ngTemplateOutlet="th" /></div><div style="display:flex;flex-direction:column;gap:10px;min-height:0"><ng-container *ngTemplateOutlet="story" /></div></div>
     } @else {
       <nm-tabs [names]="[('azhwar.about' | transloco), ('azhwar.story' | transloco), ('azhwar.thaniyan' | transloco)]" [sel]="tab()" /><ng-container *ngTemplateOutlet="[about, story, th][tab()] || about" />
     }
@@ -35,4 +35,7 @@ export class AzhwarPage {
   lines = lines;
   i = computed(() => Math.max(0, Math.min(this.az(), this.c.az().length - 1)));
   a = computed(() => this.c.az()[this.i()]);
+  text = computed(() => this.c.stories()['az-' + this.a().key] ?? [this.a().about]);
+
+  constructor() { this.c.loadStories(); }
 }

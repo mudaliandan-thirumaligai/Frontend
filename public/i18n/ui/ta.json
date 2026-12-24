@@ -7,5 +7,8 @@
   "next": "அடுத்து",
   "verse": "பாசுரம்",
   "partOf": "பகுதி {{part}} / {{total}}",
-  "nextPart": "அடுத்து: பகுதி {{part}} / {{total}}"
+  "nextPart": "அடுத்து: பகுதி {{part}} / {{total}}",
+  "prevPart": "முந்தையது: பகுதி {{part}}",
+  "enlarge": "படத்தைப் பெரிதாகக் காண: {{name}}",
+  "close": "மூடு"
 }

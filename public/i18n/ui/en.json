@@ -7,5 +7,8 @@
   "next": "Next",
   "verse": "Verse",
   "partOf": "part {{part}} of {{total}}",
-  "nextPart": "Next: part {{part}} of {{total}}"
+  "nextPart": "Next: part {{part}} of {{total}}",
+  "prevPart": "Back: part {{part}}",
+  "enlarge": "See the picture large: {{name}}",
+  "close": "Close"
 }

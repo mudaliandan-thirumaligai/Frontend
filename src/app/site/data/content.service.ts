@@ -36,10 +36,23 @@ export class ContentService {
   readonly ga = computed(() => this.data().GA);
   readonly year = computed(() => this.data().YEAR);
 
+  /** The full stories, by picture name; empty until a page calls loadStories(). */
+  private storiesWanted = signal(false);
+  private storiesEn = signal<Record<string, string[]>>({});
+  private storiesTa = signal<Record<string, string[]>>({});
+  readonly stories = computed(() => (this.lang() === 'ta' ? { ...this.storiesEn(), ...this.storiesTa() } : this.storiesEn()));
+  loadStories() { this.storiesWanted.set(true); }
+
   /** A prayer list: h our house (oldest first), p Pothu Thaniyans, v Vaazhi Thirunaamam. */
   lib(k: 'h' | 'p' | 'v') { return k === 'h' ? this.ha() : k === 'p' ? this.pt() : this.vt(); }
 
   constructor() {
+    effect(() => {
+      if (!this.storiesWanted()) return;
+      const offline = () => { /* the short text, or the English, shows */ };
+      import('./stories.en').then(m => this.storiesEn.set(m.STORIES_EN)).catch(offline);
+      if (this.lang() === 'ta') import('./stories.ta').then(m => this.storiesTa.set(m.STORIES_TA)).catch(offline);
+    });
     effect(() => {
       if (this.lang() !== 'ta' || this.ta() || this.loading) return;
       this.loading = true;
