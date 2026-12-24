@@ -28,3 +28,10 @@ export interface Waiting { total: number; byKind: Record<RequestKind, number>; o
 export type DayKind = 'auto' | 'norm' | 'star' | 'big';
 /** The part of GET /today the admin uses: what visitors get, and whose thirunakshatram it is. */
 export interface Today { kind: Exclude<DayKind, 'auto'>; thirunakshatrams: { name: LocalizedText }[] }
+/** Where the site was opened. */
+export type Channel = 'app' | 'phone' | 'computer';
+export type PageCount = Partial<Record<Channel, number>>;
+/** Devices in one month ('YYYY-MM'); returned = came on two days or more. */
+export interface MonthCount extends PageCount { _id: string; devices: number; returned?: number; pages?: Record<string, PageCount> }
+/** GET /visitors/summary: different devices, not people. since = the first month counted. */
+export interface Usage { since: string | null; total: number; today: number; week: number; weekBefore: number; month: MonthCount; new: number; lastMonthSoFar: number; months: MonthCount[] }
