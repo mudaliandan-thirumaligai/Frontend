@@ -5,6 +5,7 @@ import { filter } from 'rxjs';
 import { SiteService, DayType } from '../site.service';
 import { IconComponent } from '../ui/icon.component';
 import { MENU, PREVIEW, TITLES, IMG } from '../data/site';
+import { CARD_ATTR } from '../motion';
 import { TranslocoPipe, translateObjectSignal } from '@jsverse/transloco';
 import { LanguageService } from '../../shared/services/language.service';
 
@@ -70,6 +71,16 @@ export class SiteLayoutComponent {
     });
     effect(() => document.title = this.site.page() === 'home' ? this.brand() : this.title() + ' · ' + this.brand());
     // First visit: offer Tamil once (D4). The site stays English until the visitor chooses.
+    // A tapped card (a door, an event, a card link, the ring's photo) grows into the next page (B27, motion.ts).
+    // Capture: links handle their own clicks before they would bubble here.
+    this.host.nativeElement.addEventListener('click', (e: MouseEvent) => {
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a.door, a.ev, a.card, a.today, a.face, a.bigc');
+      if (!a || a.target === '_blank' || !a.getAttribute('href')?.startsWith('/') || (a.matches('.face') && a.style.transform !== 'none')) return;
+      document.querySelectorAll<HTMLElement>(`[${CARD_ATTR}]`).forEach(x => { x.removeAttribute(CARD_ATTR); x.style.viewTransitionName = ''; });
+      a.setAttribute(CARD_ATTR, String(Date.now()));
+      a.style.viewTransitionName = 'nm-card';
+    }, true);
     afterNextRender(() => {
       if (!localStorage.getItem(ASKED) && this.language.lang() === 'en') this.notice()?.nativeElement.showModal();
     });
