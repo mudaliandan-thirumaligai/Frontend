@@ -6,6 +6,8 @@ import { DAILY } from '../../data/content';
 import { ContentService } from '../../data/content.service';
 import { MUD_PT } from '../../data/site';
 import { EventsStore, enText, homeAt, todayYmd } from '../../data/events.store';
+import { GalleryStore, VideosStore, thumb } from '../../data/media.store';
+import { videoEmbedUrl } from '../../data/video-embed';
 import { IconComponent } from '../../ui/icon.component';
 import { NotfoundPage } from '../notfound/notfound.page';
 import { LocalizedPipe, pick } from '../../../shared/i18n/localized';
@@ -43,6 +45,20 @@ import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
           <div class="today hi"><div class="eyebrow"><span class="tag t-t">{{ (over() ? 'event.hisThaniyan' : 'event.learnBefore') | transloco }}</span></div><h2 style="font-size:18px">{{ 'event.someoneThaniyan' | transloco: { name: c.th()[e.th].name } }}</h2><a class="btn kum" routerLink="/prayers/today" [queryParams]="{ step: DAILY.indexOf(e.th) || null }">{{ 'event.reciteHis' | transloco }}</a></div>
         }
       </ng-template>
+      <ng-template #media>
+        @if (vids().length) {
+          <div class="card evm"><h2>{{ 'event.videos' | transloco }}</h2>
+            @for (v of vids().slice(0, 2); track v.link) {<a class="ev" [href]="v.link" target="_blank" rel="noopener"><span class="thumb vid" style="width:88px;height:50px">@if (v.img) {<img [src]="v.img" alt="">}<span class="pl"><span><nm-icon name="play" /></span></span></span><span style="min-width:0"><span class="t" [attr.lang]="pick(v.name, lang()).lang">{{ v.name | localized }}</span></span></a>}
+            @if (vids().length > 2) {<a class="link more" routerLink="/videos">{{ 'event.allVideos' | transloco }}</a>}
+          </div>
+        }
+        @if (album(); as al) {
+          <div class="card evm"><h2>{{ 'event.photos' | transloco }}</h2>
+            <div class="pics" style="grid-template-columns:repeat(4,1fr)">@for (u of al.a.images.slice(0, 4); track $index) {<a [routerLink]="['/photos', al.k, $index]" [attr.aria-label]="'event.photoN' | transloco: { n: $index + 1 }"><img [src]="thumb(u)" alt=""></a>}</div>
+            @if (al.a.images.length > 4) {<a class="link more" [routerLink]="['/photos', al.k]">{{ 'event.allPhotos' | transloco: { n: al.a.images.length } }}</a>}
+          </div>
+        }
+      </ng-template>
       <ng-template #after>
         <div class="card"><div class="eyebrow"><span>{{ 'event.after' | transloco }}</span></div>
           @if (e.photos) {<p class="sub">{{ 'event.photosOfThis' | transloco }} <a class="link" [href]="e.photos" target="_blank" rel="noopener">{{ 'event.seePhotos' | transloco }}</a></p>}
@@ -52,12 +68,13 @@ import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
       <div><span class="tag" [class]="'t-' + e.type">{{ c.type()[e.type] }}</span><h1 class="h1" tabindex="-1" [attr.lang]="pick(e.name, lang()).lang">{{ e.name | localized }}</h1><nm-lang-tag [of]="e.name" /></div>
       @if (site.desktop()) {
-        <div class="cols"><div style="display:flex;flex-direction:column;gap:10px"><ng-container [ngTemplateOutlet]="info" /></div><div style="display:flex;flex-direction:column;gap:10px"><ng-container [ngTemplateOutlet]="th" /><ng-container [ngTemplateOutlet]="after" /></div></div>
+        <div class="cols"><div style="display:flex;flex-direction:column;gap:10px"><ng-container [ngTemplateOutlet]="info" /></div><div style="display:flex;flex-direction:column;gap:10px"><ng-container [ngTemplateOutlet]="th" /><ng-container [ngTemplateOutlet]="media" />@if (e.photos || !(vids().length || album())) {<ng-container [ngTemplateOutlet]="after" />}</div></div>
       } @else {
         <ng-container [ngTemplateOutlet]="info" />
+        <ng-container [ngTemplateOutlet]="media" />
         <div class="g2">
           @if (e.th === 'mud') {<a class="btn kum" [routerLink]="'/prayers/p/' + MUD_PT">{{ 'event.reciteHis' | transloco }}</a>} @else if (e.th) {<a class="btn kum" routerLink="/prayers/today" [queryParams]="{ step: DAILY.indexOf(e.th) || null }">{{ 'event.reciteHis' | transloco }}</a>}
-          @if (e.photos) {<a class="btn sec" [href]="e.photos" target="_blank" rel="noopener">{{ 'event.seePhotos' | transloco }}</a>} @else {<a class="btn sec" routerLink="/photos">{{ 'event.pastPhotos' | transloco }}</a>}
+          @if (e.photos) {<a class="btn sec" [href]="e.photos" target="_blank" rel="noopener">{{ 'event.seePhotos' | transloco }}</a>} @else if (!album()) {<a class="btn sec" routerLink="/photos">{{ 'event.pastPhotos' | transloco }}</a>}
         </div>
       }
     } @else {
@@ -71,6 +88,15 @@ export class EventPage {
   store = inject(EventsStore);
   ev = input('');
   e = computed(() => this.store.byId(this.ev()));
+  private gallery = inject(GalleryStore);
+  private videos = inject(VideosStore);
+  thumb = thumb;
+  /** The photos and videos linked to this utsavam. */
+  album = computed(() => this.gallery.ofEvent(this.e()?.key));
+  vids = computed(() => this.videos.ofEvent(this.e()?.key).filter(v => v.youtubeLink).map(v => {
+    const link = v.youtubeLink!.trim(), yt = videoEmbedUrl(link).match(/youtube\.com\/embed\/([\w-]{11})/)?.[1];
+    return { name: v.eventName, link: /^https?:\/\//i.test(link) ? link : 'https://' + link, img: yt ? `https://i.ytimg.com/vi/${yt}/mqdefault.jpg` : '' };
+  }));
   home = computed(() => homeAt(enText(this.e()?.place)));
   /** The utsavam has ended, so "before you go" no longer fits. */
   over = computed(() => (this.e()?.endYmd || '9') < todayYmd());

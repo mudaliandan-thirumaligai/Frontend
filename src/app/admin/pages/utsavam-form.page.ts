@@ -10,8 +10,8 @@ import { dayOf, dd, mon, span, timeOf, toIso, todayYmd } from '../data/dates';
 import { AdEvent, LEVELS, levelName, levelTag } from '../data/types';
 import { ChipsComponent } from '../ui/chips.component';
 import { FieldComponent } from '../ui/field.component';
-import { LangPickComponent, Nudge, NudgeComponent, TextComponent } from '../ui/lang.component';
-import { Mode, Two, changed, modeOf, pack, text, two, typed } from '../data/lang';
+import { TextComponent } from '../ui/lang.component';
+import { Two, changed, langErrors, pack, taOf, text, two, typed, withTa } from '../data/lang';
 import { Errors, focusFirstError, hasErrors } from '../ui/form';
 import { StateComponent } from '../ui/state.component';
 import { StepsComponent } from '../ui/steps.component';
@@ -19,7 +19,7 @@ import { CONTENT_EN } from '../../site/data/content.en';
 
 /** The text fields of the form and what the backend calls them. */
 const TEXT = { kind: 'eventLevel', invite: 'pathirikai', photos: 'googleDriveLink' } as const;
-/** The ones written in English, Tamil or both: { en, ta }. */
+/** The ones written in English and Tamil: { en, ta }. */
 const LOC = { name: 'name', place: 'location', about: 'description', month: 'tamilMonth', year: 'tamilYear' } as const;
 type Text = keyof typeof TEXT;
 type Loc = keyof typeof LOC;
@@ -28,8 +28,6 @@ type Values = Record<Field, string>;
 type Texts = Record<Loc, Two>;
 const EMPTY: Values = { kind: '', invite: '', photos: '', a: '', b: '', time: '', until: '' };
 const NONE = Object.fromEntries(Object.keys(LOC).map(k => [k, two('')])) as Texts;
-/** The phone step of each field. */
-const STEP: Record<Loc, number> = { name: 0, about: 1, place: 2, month: 3, year: 3 };
 const eq = (a?: Two, b?: Two) => !!a && !!b && a.en === b.en && a.ta === b.ta;
 
 const isDay = (d: string) => /^(19|20)\d\d-\d\d-\d\d$/.test(d);
@@ -43,16 +41,15 @@ const when = (v: Values) => (oneDay(v) ? [v.a, v.time, v.until] : [v.a, v.b]).jo
 /** addev() in docs/prototypes/admin.html: add an utsavam, or change one by its number. */
 @Component({
   selector: 'ad-utsavam-form',
-  imports: [NgTemplateOutlet, RouterLink, ChipsComponent, FieldComponent, LangPickComponent, TextComponent, NudgeComponent, StateComponent, StepsComponent, TranslocoPipe],
+  imports: [NgTemplateOutlet, RouterLink, ChipsComponent, FieldComponent, TextComponent, StateComponent, StepsComponent, TranslocoPipe],
   host: { style: 'display:contents' },
   template: `
     <h1 class="h1" tabindex="-1">{{ (number() ? 'admin.titles.changeUtsavam' : 'admin.titles.addUtsavam') | transloco }}</h1>
 
     <ng-template #what>
-      <ad-lang-pick [(value)]="mode" [saved]="saved()" />
       <ad-chips id="ad-kind" [label]="('admin.utsavamForm.kind' | transloco)" [options]="levels()" [(value)]="f.kind" [error]="err()['kind']" />
       @if (recent().length) { <ad-chips [label]="('admin.utsavamForm.sameAs' | transloco)" [options]="recent()" [value]="same()" (valueChange)="copy($event)" /> }
-      <ad-text key="name" [label]="('admin.common.name' | transloco)" [mode]="mode()" [value]="tx.name()" (valueChange)="named($event)" [options]="names()" [error]="err()['name']" [hint]="ui.desktop() ? '' : ('admin.utsavamForm.nameHint' | transloco)" />
+      <ad-text key="name" [label]="('admin.common.name' | transloco)" [value]="tx.name()" (valueChange)="named($event)" [options]="names()" [errs]="err()" [hint]="ui.desktop() ? '' : ('admin.utsavamForm.nameHint' | transloco)" />
     </ng-template>
     <ng-template #dates>
       <div class="g2" [style.grid-template-columns]="ui.desktop() && one() ? 'repeat(4,1fr)' : null">
@@ -68,11 +65,11 @@ const when = (v: Values) => (oneDay(v) ? [v.a, v.time, v.until] : [v.a, v.b]).jo
       @if (over()) { <p class="sub">{{ 'admin.utsavamForm.alreadyOver' | transloco }}</p> }
     </ng-template>
     <ng-template #where>
-      @if (mode() !== 'ta') { <ad-chips [label]="('admin.utsavamForm.atHome' | transloco)" [options]="homes" [value]="tx.place().en" (valueChange)="tx.place.set({ en: $event, ta: tx.place().ta })" /> }
-      <ad-text key="place" [label]="('admin.common.place' | transloco)" [mode]="mode()" [(value)]="tx.place" [error]="err()['place']" [hint]="ui.desktop() ? '' : ('admin.utsavamForm.placeHint' | transloco)" />
+      <ad-chips [label]="('admin.utsavamForm.atHome' | transloco)" [options]="homes" [value]="tx.place().en" (valueChange)="tx.place.set({ en: $event, ta: taOf($event, places()) })" />
+      <ad-text key="place" [label]="('admin.common.place' | transloco)" [value]="tx.place()" (valueChange)="tx.place.set(withTa($event, places()))" [errs]="err()" [hint]="ui.desktop() ? '' : ('admin.utsavamForm.placeHint' | transloco)" />
     </ng-template>
     <ng-template #about>
-      <ad-text key="about" [label]="('admin.utsavamForm.about' | transloco)" [mode]="mode()" [area]="true" [(value)]="tx.about" [hint]="copied() ? ('admin.utsavamForm.copied' | transloco) : ''" />
+      <ad-text key="about" [label]="('admin.utsavamForm.about' | transloco)" [area]="true" [(value)]="tx.about" [errs]="err()" [hint]="copied() ? ('admin.utsavamForm.copied' | transloco) : ''" />
     </ng-template>
     <ng-template #preview>
       <div class="pv">
@@ -92,7 +89,7 @@ const when = (v: Values) => (oneDay(v) ? [v.a, v.time, v.until] : [v.a, v.b]).jo
         <summary class="textlink" style="cursor:pointer">{{ 'admin.utsavamForm.more' | transloco }}</summary>
         <div class="col" style="padding-top:4px">
           <ad-field [label]="('admin.utsavamForm.folder' | transloco)" type="url" [(value)]="f.photos" [error]="err()['photos']" />
-          <div class="g2"><ad-text key="month" [label]="('admin.utsavamForm.month' | transloco)" [mode]="mode()" [(value)]="tx.month" /><ad-text key="year" [label]="('admin.utsavamForm.year' | transloco)" [mode]="mode()" [(value)]="tx.year" /></div>
+          <ad-text key="month" [label]="('admin.utsavamForm.month' | transloco)" [(value)]="tx.month" [errs]="err()" /><ad-text key="year" [label]="('admin.utsavamForm.year' | transloco)" [(value)]="tx.year" [errs]="err()" />
         </div>
       </details>
     </ng-template>
@@ -107,7 +104,7 @@ const when = (v: Values) => (oneDay(v) ? [v.a, v.time, v.until] : [v.a, v.b]).jo
           @if (ui.desktop()) {
             <div class="cols" style="grid-template-columns:1.4fr 1fr">
               <div class="card col"><ng-container [ngTemplateOutlet]="what" /><ng-container [ngTemplateOutlet]="dates" /><ng-container [ngTemplateOutlet]="where" /></div>
-              <div class="col"><ng-container [ngTemplateOutlet]="preview" /><ng-container [ngTemplateOutlet]="about" /><ng-container [ngTemplateOutlet]="extra" /><ad-nudge [n]="nudge" [busy]="busy()" /><ng-container [ngTemplateOutlet]="save" /><ng-container [ngTemplateOutlet]="del" /></div>
+              <div class="col"><ng-container [ngTemplateOutlet]="preview" /><ng-container [ngTemplateOutlet]="about" /><ng-container [ngTemplateOutlet]="extra" /><ng-container [ngTemplateOutlet]="save" /><ng-container [ngTemplateOutlet]="del" /></div>
             </div>
           } @else {
             <ad-steps [names]="steps()" [step]="step()" />
@@ -117,7 +114,6 @@ const when = (v: Values) => (oneDay(v) ? [v.a, v.time, v.until] : [v.a, v.b]).jo
               @case (2) { <ng-container [ngTemplateOutlet]="where" /> }
               @default { <ng-container [ngTemplateOutlet]="preview" /><ng-container [ngTemplateOutlet]="extra" /><ng-container [ngTemplateOutlet]="del" /> }
             }
-            <ad-nudge [n]="nudge" [busy]="busy()" />
             <div class="g2 mt">
               <button class="btn sec" type="button" [disabled]="busy()" (click)="back()">{{ 'admin.common.back' | transloco }}</button>
               @if (step() === 3) { <ng-container [ngTemplateOutlet]="save" /> } @else { <button class="btn pri" type="submit">{{ 'admin.common.next' | transloco }}</button> }
@@ -139,17 +135,18 @@ export class UtsavamFormPage implements OnInit {
   private loc = inject(AdminText).loc;
   levels = computed(() => LEVELS.map(([v, key]) => [v, this.t(key)] as const));
   steps = computed(() => ['What', 'When', 'Where', 'Check'].map(s => this.t('utsavamForm.step' + s)));
+  taOf = taOf;
+  withTa = withTa;
+  /** Places used before, for their Tamil. */
+  places = computed(() => (this.data.events.value() ?? []).map(e => e.location));
   homes = CONTENT_EN.HOMES.map(h => [`Thirumaligai, ${h.name}`, h.name] as const);
   dd = dd;
   mon = mon;
 
   f = Object.fromEntries(Object.keys(EMPTY).map(k => [k, signal('')])) as Record<Field, ReturnType<typeof signal<string>>>;
   private values = computed(() => Object.fromEntries(Object.entries(this.f).map(([k, s]) => [k, s()])) as Values);
-  /** The fields written in English, Tamil or both, and which of those the admin writes in. */
+  /** The fields written in English and Tamil. */
   tx = Object.fromEntries(Object.keys(LOC).map(k => [k, signal(two(''))])) as Record<Loc, WritableSignal<Two>>;
-  mode = signal<Mode>('en');
-  /** The languages of the stored utsavam; '' for a new one. */
-  saved = signal<Mode | ''>('');
   /** The fields as they came from the backend; only what differs is sent. */
   private was = signal(EMPTY);
   private wasTx = signal(NONE);
@@ -159,7 +156,6 @@ export class UtsavamFormPage implements OnInit {
   step = signal(0);
   more = signal(false);
   busy = signal<'' | 'save' | 'delete'>('');
-  nudge = new Nudge();
 
   /** The utsavam being changed: undefined when it is a new one, or was not found. */
   record = new Res<AdEvent | undefined>(async () => {
@@ -176,7 +172,7 @@ export class UtsavamFormPage implements OnInit {
   p = computed(() => {
     const v = this.values(), day = isDay(v.a) ? v.a : '', t = this.one() || !this.moved() ? v.time : '';
     return {
-      day, name: typed(this.mode(), this.tx.name()), place: typed(this.mode(), this.tx.place()).replace(/https?:\/\/\S+/g, '').trim(),
+      day, name: this.loc(this.tx.name()), place: this.loc(this.tx.place()).replace(/https?:\/\/\S+/g, '').trim(),
       tag: levelTag(v.kind), kind: v.kind === 'theerthem' ? 'enums.level.others' : levelName(v.kind),
       when: day && span(day, isDay(v.b) ? v.b : '') + (t ? ' · ' + (v.until ? this.t('time.range', { from: clock(t, this.t), to: clock(v.until, this.t) }) : clock(t, this.t)) : ''),
     };
@@ -190,7 +186,7 @@ export class UtsavamFormPage implements OnInit {
   /** The past utsavam the form was filled from, and what it filled in. */
   same = signal('');
   private filled = signal<{ kind?: string } & Partial<Texts>>({});
-  copied = computed(() => !!typed('both', this.tx.about()) && eq(this.tx.about(), this.filled().about));
+  copied = computed(() => !!typed(this.tx.about()) && eq(this.tx.about(), this.filled().about));
 
   ngOnInit() { this.data.events.load(); this.record.load(); }
 
@@ -200,9 +196,6 @@ export class UtsavamFormPage implements OnInit {
     const t = Object.fromEntries((Object.keys(LOC) as Loc[]).map(k => [k, two(e[LOC[k]])])) as Texts;
     for (const k of Object.keys(t) as Loc[]) this.tx[k].set(t[k]);
     this.wasTx.set(t);
-    const m = modeOf(Object.values(t));
-    this.mode.set(m);
-    this.saved.set(m);
     v.a = dayOf(e.startDate);
     v.b = dayOf(end) === v.a ? '' : dayOf(end);
     v.time = timeOf(e.startDate);
@@ -213,7 +206,7 @@ export class UtsavamFormPage implements OnInit {
 
   named(v: Two) {
     this.tx.name.set(v);
-    const name = this.mode() === 'ta' ? v.ta : v.en;
+    const name = typed(v);
     if (!this.number() && name !== this.same() && this.data.past().some(e => text(e.name) === name)) this.copy(name);
   }
   /** Fill in from the latest utsavam of that name, but never over something typed here. */
@@ -225,37 +218,37 @@ export class UtsavamFormPage implements OnInit {
     if (!kind || kind === before.kind || kind === level) { this.f.kind.set(level); now.kind = level; }
     for (const k of ['name', 'place', 'about'] as const) {
       const cur = this.tx[k](), t = two(e[LOC[k]]), v = { en: t.en.trim(), ta: t.ta.trim() };
-      if (typed('both', cur) && !eq(cur, before[k]) && !eq(cur, v)) continue;
+      if (typed(cur) && !eq(cur, before[k]) && !eq(cur, v)) continue;
       this.tx[k].set(v);
       now[k] = v;
     }
     this.filled.set(now);
-    // Show the languages the texts are now in, so a bilingual or Tamil-only copy keeps its Tamil boxes
-    if (now.name || now.place || now.about) this.mode.set(modeOf([this.tx.name(), this.tx.place(), this.tx.about()]));
   }
 
   /** The problems of one step. What was already missing in an old utsavam may stay missing. */
   private problems(step: number): Errors {
     const v = this.values(), w = this.was(), old = !!this.number();
     const need = (k: Field, say: string) => (v[k].trim() || (old && !w[k].trim()) ? undefined : say);
-    const write = (k: Loc, say: string) => (typed(this.mode(), this.tx[k]()) || (old && !typed('both', this.wasTx()[k])) ? undefined : say);
+    const write = (k: Loc, say = '', required = true) => langErrors(this.t, k, this.tx[k](), old ? this.wasTx()[k] : null, say, required);
     const link = (k: Field) => (v[k].trim() && v[k] !== w[k] && !isLink(v[k]) ? this.t('utsavamForm.wholeLink') : undefined);
-    if (step === 0) return { kind: need('kind', this.t('utsavamForm.chooseKind')), name: write('name', this.t('common.writeName')) };
+    if (step === 0) return { kind: need('kind', this.t('utsavamForm.chooseKind')), ...write('name', this.t('common.writeName')) };
     if (step === 1) {
-      if (old && !this.moved()) return {};
+      const about = write('about', this.t('utsavamForm.writeAbout'));
+      if (old && !this.moved()) return about;
       return {
+        ...about,
         a: !v.a ? this.t('common.chooseDay') : isDay(v.a) ? undefined : this.t('common.checkYear'),
         b: !v.b ? undefined : !isDay(v.b) ? this.t('common.checkYear') : v.a && v.b < v.a ? this.t('common.beforeFirst') : undefined,
         time: this.one() && v.until && !v.time ? this.t('utsavamForm.startToo') : undefined,
         until: this.one() && v.time && v.until && v.until < v.time ? this.t('utsavamForm.beforeStart') : undefined,
       };
     }
-    return step === 2 ? { place: write('place', this.t('common.writePlace')) } : { invite: link('invite'), photos: link('photos') };
+    return step === 2 ? write('place', this.t('common.writePlace')) : { invite: link('invite'), photos: link('photos'), ...write('month', '', false), ...write('year', '', false) };
   }
   private all(): Errors { return Object.assign({}, ...[0, 1, 2, 3].map(s => this.problems(s))); }
   private refuse(e: Errors) {
     this.tried.set(true);
-    if (e['photos']) this.more.set(true);
+    if (['photos', 'month', 'monthTa', 'year', 'yearTa'].some(k => e[k])) this.more.set(true);
     if (e['kind']) { this.ui.live.set(e['kind']); setTimeout(() => (document.querySelector('#ad-kind button') as HTMLElement | null)?.focus()); }
     else afterNextRender(focusFirstError, { injector: this.injector });
   }
@@ -274,9 +267,9 @@ export class UtsavamFormPage implements OnInit {
   }
 
   private body() {
-    const v = this.values(), w = this.was(), wt = this.wasTx(), m = this.mode(), out: Record<string, unknown> = {};
+    const v = this.values(), w = this.was(), wt = this.wasTx(), out: Record<string, unknown> = {};
     for (const k of Object.keys(TEXT) as Text[]) if (v[k] !== w[k]) out[TEXT[k]] = v[k].trim();
-    for (const k of Object.keys(LOC) as Loc[]) if (changed(m, this.tx[k](), wt[k])) out[LOC[k]] = pack(m, this.tx[k](), wt[k]);
+    for (const k of Object.keys(LOC) as Loc[]) if (changed(this.tx[k](), wt[k])) out[LOC[k]] = pack(this.tx[k]());
     if (this.moved()) {
       out['startDate'] = this.one() ? toIso(v.a, v.time) : v.a;
       out['endDate'] = this.one() ? (v.until ? toIso(v.a, v.until) : out['startDate']) : v.b;
@@ -288,8 +281,6 @@ export class UtsavamFormPage implements OnInit {
     const bad = [0, 1, 2, 3].findIndex(s => hasErrors(this.problems(s)));
     if (bad >= 0) { if (!this.ui.desktop()) this.step.set(bad); return this.refuse(this.all()); }
     this.tried.set(false);
-    const wt = this.wasTx(), k = this.nudge.ask(this.mode, Object.fromEntries((Object.keys(LOC) as Loc[]).map(k => [k, [this.tx[k](), wt[k]]])), () => this.save());
-    if (k) { if (k === 'month' || k === 'year') this.more.set(true); if (!this.ui.desktop()) this.step.set(STEP[k as Loc]); return; }
     const body = this.body(), n = this.number();
     if (n && !Object.keys(body).length) return this.leave(this.t('common.nothingChanged'));
     this.busy.set('save');

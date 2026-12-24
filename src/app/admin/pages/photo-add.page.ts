@@ -8,10 +8,10 @@ import { AdminText } from '../data/admin-text';
 import { dayOf } from '../data/dates';
 import { AdIconComponent } from '../ui/ad-icon.component';
 import { ChipsComponent } from '../ui/chips.component';
-import { LangPickComponent, NudgeComponent, TextComponent } from '../ui/lang.component';
-import { pack, text, two, typed } from '../data/lang';
+import { TextComponent } from '../ui/lang.component';
+import { langErrors, pack, text, two, typed } from '../data/lang';
 import { LocalizedPipe } from '../../shared/i18n/localized';
-import { focusFirstError } from '../ui/form';
+import { Errors, focusFirstError, hasErrors } from '../ui/form';
 import { StepsComponent } from '../ui/steps.component';
 import { PagerComponent, pageOf } from '../../site/ui/pager.component';
 import { EventPickComponent, PhotoForm, PhotoFormComponent } from './photo-details.page';
@@ -24,7 +24,7 @@ let n = 0;
 /** addph() in docs/prototypes/admin.html: what they are, then the files, then the upload. */
 @Component({
   selector: 'ad-photo-add',
-  imports: [NgTemplateOutlet, AdIconComponent, ChipsComponent, LangPickComponent, TextComponent, NudgeComponent, LocalizedPipe, StepsComponent, PagerComponent, PhotoFormComponent, EventPickComponent, TranslocoPipe],
+  imports: [NgTemplateOutlet, AdIconComponent, ChipsComponent, TextComponent, LocalizedPipe, StepsComponent, PagerComponent, PhotoFormComponent, EventPickComponent, TranslocoPipe],
   host: { style: 'display:contents' },
   template: `
     <h1 class="h1" tabindex="-1">{{ 'admin.titles.addPhotos' | transloco }}</h1>
@@ -32,10 +32,9 @@ let n = 0;
       <ad-chips [label]="('admin.photoAdd.from' | transloco)" [options]="[['yes', ('admin.photoAdd.yes' | transloco)], ['no', ('admin.photoAdd.no' | transloco)]]" [(value)]="from" />
       @if (from() === 'yes') {
         <ad-event-pick [(value)]="ev" [error]="evErr()" />
-        @if (event() && !hasPlace()) { <ad-lang-pick [(value)]="f.mode" /><ad-text key="place" [label]="('admin.photoAdd.where' | transloco)" [mode]="f.mode()" [hint]="('admin.photoAdd.noPlace' | transloco)" [(value)]="place" [error]="placeErr()" /> }
+        @if (event() && !hasPlace()) { <ad-text key="place" [label]="('admin.photoAdd.where' | transloco)" [hint]="('admin.photoAdd.noPlace' | transloco)" [(value)]="place" [errs]="placeErr()" /> }
         @else { <p class="sub">{{ 'admin.photoAdd.fromUtsavam' | transloco }}</p> }
       } @else { <ad-photo-form [f]="f" [label]="('admin.photoForm.whatMany' | transloco)" [whatFirst]="true" /> }
-      <ad-nudge [n]="f.nudge" />
     </ng-template>
     <ng-template #pick>
       <input #file type="file" accept="image/*" multiple hidden (change)="choose(file)">
@@ -107,7 +106,7 @@ export class PhotoAddPage {
   ev = signal('');
   evErr = signal('');
   place = signal(two(''));
-  placeErr = signal('');
+  placeErr = signal<Errors>({});
   f = new PhotoForm();
   picks = signal<Pick[]>([]);
   pickErr = signal('');
@@ -153,10 +152,8 @@ export class PhotoAddPage {
     if (!this.picks().length) this.pickErr.set(this.t('photoAdd.chooseOne'));
     if (!ok) return focusFirstError();
     if (!this.picks().length) return document.getElementById('ph-choose')?.focus();
-    const asks = this.from() === 'yes' ? !this.hasPlace() && !!this.f.nudge.ask(this.f.mode, { place: [this.place(), two('')] }, () => this.save()) : this.f.ask(() => this.save());
-    if (asks) { if (!this.ui.desktop()) this.step.set(0); return; }
-    const e = this.from() === 'yes' ? this.event() : undefined, when = this.f.when(), none = two('');
-    if (e) { this.up.start(this.picks(), { utsavamName: { en: two(e.name).en.slice(0, 120), ta: two(e.name).ta.slice(0, 120) }, year: +dayOf(e.startDate).slice(0, 4), location: this.hasPlace() ? e.location! : pack(this.f.mode(), this.place(), none)!, eventId: e._id }); }
+    const e = this.from() === 'yes' ? this.event() : undefined, when = this.f.when();
+    if (e) { this.up.start(this.picks(), { utsavamName: { en: two(e.name).en.slice(0, 120), ta: two(e.name).ta.slice(0, 120) }, year: +dayOf(e.startDate).slice(0, 4), location: this.hasPlace() ? e.location! : pack(this.place())!, eventId: e._id }); }
     else {
       const { location, about } = this.f.texts();
       this.up.start(this.picks(), { utsavamName: { en: (about.en ?? '').slice(0, 120), ta: (about.ta ?? '').slice(0, 120) }, year: when.year ?? +when.takenOn!.slice(0, 4), location, takenOn: when.takenOn, about });
@@ -170,12 +167,12 @@ export class PhotoAddPage {
     if (this.from() === 'yes') {
       const e = this.event();
       this.evErr.set(e ? '' : this.t('common.chooseUtsavam'));
-      this.placeErr.set(!e || this.hasPlace() || typed(this.f.mode(), this.place()) ? '' : this.t('common.writePlace'));
-      return !this.evErr() && !this.placeErr();
+      this.placeErr.set(!e || this.hasPlace() ? {} : langErrors(this.t, 'place', this.place(), null, this.t('common.writePlace')));
+      return !this.evErr() && !hasErrors(this.placeErr());
     }
     const ok = this.f.check();
     // The server names the folder after this: it needs a letter or a number (Tamil is fine)
-    const about = typed(this.f.mode(), this.f.about());
+    const about = typed(this.f.about());
     if (about && !/[\p{L}\p{N}]/u.test(about)) { this.f.err.update(x => ({ ...x, about: this.t('photoForm.sayWhat') })); return false; }
     return ok;
   }

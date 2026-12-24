@@ -10,18 +10,20 @@ import { AdIconComponent } from '../ui/ad-icon.component';
 import { FieldComponent } from '../ui/field.component';
 import { StateComponent } from '../ui/state.component';
 import { PagerComponent, pageOf } from '../../site/ui/pager.component';
-import { SegTabsComponent } from '../../site/ui/seg-tabs.component';
 import { LocalizedPipe } from '../../shared/i18n/localized';
-import { words } from '../data/lang';
+import { halfDone, words } from '../data/lang';
 
 /** events() in docs/prototypes/admin.html, with the finished ones under a second tab. */
 @Component({
   selector: 'ad-utsavams',
-  imports: [RouterLink, AdIconComponent, FieldComponent, StateComponent, PagerComponent, SegTabsComponent, LocalizedPipe, TranslocoPipe],
+  imports: [RouterLink, AdIconComponent, FieldComponent, StateComponent, PagerComponent, LocalizedPipe, TranslocoPipe],
   host: { style: 'display:contents' },
   template: `
     <div class="row sp"><h1 class="h1" tabindex="-1">{{ 'admin.utsavams.title' | transloco }}</h1><a class="btn pri" routerLink="/admin/utsavams/new"><ad-icon name="plus" />{{ 'admin.utsavams.add' | transloco }}</a></div>
-    <nm-tabs [names]="[('admin.utsavams.coming' | transloco), ('admin.utsavams.past' | transloco)]" [sel]="tab()" [label]="('admin.utsavams.title' | transloco)" />
+    <nav class="seg" style="display:grid" [attr.aria-label]="('admin.utsavams.title' | transloco)">
+      @for (n of ['coming', 'past']; track n) { <a [class.on]="$index === tab()" [attr.aria-current]="$index === tab() ? 'page' : null" routerLink="/admin/utsavams" [queryParams]="{ tab: $index || null }" replaceUrl>{{ 'admin.utsavams.' + n | transloco }}</a> }
+      <a routerLink="/admin/utsavams/plan">{{ 'admin.nav.plan' | transloco }}</a>
+    </nav>
     <ad-state [of]="data.events">
       @if (tab()) { <ad-field [label]="('admin.utsavams.searchName' | transloco)" type="search" [value]="q()" (valueChange)="search($event)" /> }
       @else if (list().length) { <p class="sub">{{ 'admin.utsavams.soonest' | transloco }}</p> }
@@ -72,7 +74,7 @@ export class AdminUtsavamsPage {
   /** What visitors still miss. A time is only expected when it is one day. */
   missing(e: AdEvent) {
     const one = dayOf(e.startDate) === dayOf(e.endDate || e.startDate);
-    return [one && !timeOf(e.startDate) ? this.t('utsavams.noTime') : '', e.pathirikai ? '' : this.t('utsavams.noInvite')].filter(Boolean);
+    return [one && !timeOf(e.startDate) ? this.t('utsavams.noTime') : '', e.pathirikai ? '' : this.t('utsavams.noInvite'), halfDone('ta', [e.name, e.location, e.description]) ? this.t('entry.taMissing') : ''].filter(Boolean);
   }
   search(q: string) {
     this.q.set(q);

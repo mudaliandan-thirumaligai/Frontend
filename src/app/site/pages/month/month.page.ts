@@ -60,6 +60,9 @@ export class MonthPage {
   count = computed(() => this.albs().reduce((n, x) => n + x.a.images.length, 0));
   /** The first photos across the month's albums, each with its album k and place i. */
   pics = computed(() => this.albs().flatMap(x => x.a.images.map((url, i) => ({ k: x.k, i, url }))).slice(0, this.d() ? 6 : 4));
-  /** Videos only carry an event name, so they are counted by the names of this month's utsavams. */
-  vids = computed(() => { const n = new Set(this.events().map(e => enText(e.name).toLowerCase())); return this.videos.all().filter(v => n.has(enText(v.eventName).trim().toLowerCase())).length; });
+  /** The videos linked to this month's utsavams; one that is not linked is counted when it has the name of one of them. */
+  vids = computed(() => {
+    const ids = new Set(this.events().map(e => e.key)), names = new Set(this.events().map(e => enText(e.name).toLowerCase()));
+    return this.videos.all().filter(v => (v.eventId ? ids.has(v.eventId) : names.has(enText(v.eventName).trim().toLowerCase()))).length;
+  });
 }

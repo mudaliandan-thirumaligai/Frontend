@@ -11,14 +11,13 @@ import { focusFirstError } from '../ui/form';
 import { text } from '../data/lang';
 import { StateComponent } from '../ui/state.component';
 import { PagerComponent, pageOf } from '../../site/ui/pager.component';
-import { NudgeComponent } from '../ui/lang.component';
 import { EventPickComponent, PhotoForm, PhotoFormComponent, PhotoViewComponent, saveDetails } from './photo-details.page';
 import { albumsOf, nPhotos, photosChanged, sized } from './photos.page';
 
 /** One album: choose photos, then change their details, link them to an utsavam or delete them. */
 @Component({
   selector: 'ad-photo-album',
-  imports: [RouterLink, StateComponent, NudgeComponent, PagerComponent, PhotoFormComponent, EventPickComponent, PhotoViewComponent, TranslocoPipe],
+  imports: [RouterLink, StateComponent, PagerComponent, PhotoFormComponent, EventPickComponent, PhotoViewComponent, TranslocoPipe],
   host: { style: 'display:contents' },
   template: `
     <h1 class="h1" tabindex="-1" [class.clamp]="!ui.desktop()" style="-webkit-line-clamp:2;flex-shrink:0">{{ title() }}</h1>
@@ -35,7 +34,6 @@ import { albumsOf, nPhotos, photosChanged, sized } from './photos.page';
             <div class="card col" style="flex-shrink:0;width:100%;max-width:640px">
               <h2 style="font-size:20px" tabindex="-1" id="al-h">{{ 'admin.album.changeDetails' | transloco:{ photos: nPhotos(chosen().length) } }}</h2>
               <ad-photo-form [f]="f" [label]="(chosen().length === 1 ? 'admin.photoForm.whatOne' : 'admin.photoForm.whatMany') | transloco" />
-              <ad-nudge [n]="f.nudge" [busy]="busy()" />
               <div class="g2"><button class="btn sec" type="button" [disabled]="!!busy()" (click)="close()">{{ 'admin.common.cancel' | transloco }}</button><button class="btn pri" type="button" [disabled]="!!busy()" (click)="saveForm()">{{ busy() || ('admin.common.save' | transloco) }}</button></div>
             </div>
           }
@@ -137,7 +135,6 @@ export class PhotoAlbumPage {
 
   saveForm() {
     if (!this.f.check()) return focusFirstError();
-    if (this.f.ask(() => this.saveForm())) return;
     this.change(this.t('common.saving'), ids => saveDetails(this.api, this.data, ids, this.f), photos => this.t('album.savedFor', { photos }));
   }
   link() {
