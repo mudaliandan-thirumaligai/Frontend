@@ -429,7 +429,6 @@
     "confirmDelete": "“{{name}}” நீக்கவா?"
   },
   "videos": {
-    "intro": "[TA] Videos play from YouTube.",
     "all": "அனைத்துக் காணொளிகள்",
     "openNamed": "{{name}} YouTube இல் திற",
     "noMatch": "“{{q}}” உடன் பொருந்தும் காணொளி இல்லை.",

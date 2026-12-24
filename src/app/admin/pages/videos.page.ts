@@ -16,39 +16,39 @@ import { LocalizedPipe } from '../../shared/i18n/localized';
 import { Errors, focusFirstError, hasErrors } from '../ui/form';
 import { StateComponent } from '../ui/state.component';
 import { StepsComponent } from '../ui/steps.component';
+import { VideoCoverComponent } from '../ui/video-cover.component';
 import { num } from '../../site/data/site';
 import { PagerComponent, pageOf } from '../../site/ui/pager.component';
 import { EventPickComponent } from './photo-details.page';
 
-/** Videos: the list, and a form to change the chosen one (?id=). On a phone the form takes the place of the list. New ones: video-new.page.ts. */
+/** Videos as cards, and a form that takes their place to change the chosen one (?id=). New ones: video-new.page.ts. */
 @Component({
   selector: 'ad-videos',
-  imports: [NgTemplateOutlet, AdIconComponent, RouterLink, FieldComponent, TextComponent, StateComponent, StepsComponent, PagerComponent, EventPickComponent, LocalizedPipe, TranslocoPipe],
+  imports: [NgTemplateOutlet, AdIconComponent, RouterLink, FieldComponent, TextComponent, StateComponent, StepsComponent, VideoCoverComponent, PagerComponent, EventPickComponent, LocalizedPipe, TranslocoPipe],
   host: { style: 'display:contents' },
   template: `
     <div class="row sp"><h1 class="h1" tabindex="-1">{{ 'admin.titles.videos' | transloco }}</h1>@if (ui.desktop() || !cur()) { <a class="btn pri" routerLink="/admin/videos/new"><ad-icon name="up" />{{ 'admin.videos.add' | transloco }}</a> }</div>
-    @if (ui.desktop()) {
-      <p class="sub">{{ 'admin.videos.intro' | transloco }}</p>
-      @if (cur()) { <div class="cols"><div class="col" style="gap:8px"><ng-container *ngTemplateOutlet="rows" /></div><div class="card"><ng-container *ngTemplateOutlet="form" /></div></div> }
-      @else { <ng-container *ngTemplateOutlet="rows" /> }
-    } @else if (cur()) {
+    @if (cur(); as v) {
       <button class="btn sec" type="button" style="align-self:flex-start" [disabled]="busy()" (click)="close()"><ad-icon name="back" />{{ 'admin.videos.all' | transloco }}</button>
-      <ng-container *ngTemplateOutlet="form" />
-    } @else { <ng-container *ngTemplateOutlet="rows" /> }
+      @if (ui.desktop()) { <div class="cols"><div class="card"><ng-container *ngTemplateOutlet="form" /></div><ad-video-cover [id]="idOf(v.youtubeLink)" /></div> }
+      @else { <ng-container *ngTemplateOutlet="form" /> }
+    } @else {
+      <ng-container *ngTemplateOutlet="rows" />
+    }
 
     <ng-template #rows>
       <ad-state [of]="list">
         @if (list.value()?.length) {
           <ad-field [label]="('admin.common.search' | transloco)" type="search" [value]="q()" (valueChange)="search($event)" />
-          @for (v of shown(); track v._id) {
-            <div class="ev" [class.sel]="v === cur()">
-              <button type="button" [attr.data-id]="v._id" [attr.aria-pressed]="ui.desktop() ? v === cur() : null" style="display:flex;gap:12px;align-items:center;text-align:left;flex:1;min-width:0;min-height:48px" (click)="open(v)">
-                <span class="thumb" style="width:72px;height:44px">@if (idOf(v.youtubeLink); as i) { <img [src]="'https://i.ytimg.com/vi/' + i + '/default.jpg'" alt=""> }</span>
-                <span style="min-width:0;overflow-wrap:anywhere"><span class="t">{{ v.eventName | localized }}</span><span class="x one">{{ v.description | localized }}</span>@if (eventOf(v); as e) { <span class="lk"><ad-icon name="ok" />{{ e }}</span> }@if (halfDone('ta', [v.eventName, v.description])) { <span class="flag">{{ 'admin.entry.taMissing' | transloco }}</span> }</span>
-              </button>
-              <a class="textlink" [href]="full(v.youtubeLink)" target="_blank" rel="noopener" [attr.aria-label]="'admin.videos.openNamed' | transloco:{ name: (v.eventName | localized) }">{{ 'admin.common.open' | transloco }}</a>
-            </div>
-          } @empty { <p class="sub">{{ 'admin.videos.noMatch' | transloco:{ q: q() } }}</p> }
+          <div class="vcards">
+            @for (v of shown(); track v._id) {
+              <div class="card vcard">
+                <button type="button" [attr.data-id]="v._id" (click)="open(v)"><ad-video-cover [id]="idOf(v.youtubeLink)" /><span class="t">{{ v.eventName | localized }}</span></button>
+                @if (eventOf(v); as e) { <span class="lk"><ad-icon name="ok" /><span class="one">{{ e }}</span></span> }
+                <span class="vfoot">@if (halfDone('ta', [v.eventName, v.description])) { <span class="flag">{{ 'admin.entry.taMissing' | transloco }}</span> }<a class="textlink" [href]="full(v.youtubeLink)" target="_blank" rel="noopener" [attr.aria-label]="'admin.videos.openNamed' | transloco:{ name: (v.eventName | localized) }">{{ 'admin.common.open' | transloco }}</a></span>
+              </div>
+            } @empty { <p class="sub">{{ 'admin.videos.noMatch' | transloco:{ q: q() } }}</p> }
+          </div>
           <nm-pager [total]="found().length" [per]="per()" [page]="page()" />
         } @else { <p class="sub">{{ 'admin.videos.none' | transloco }}</p> }
       </ad-state>
@@ -83,7 +83,7 @@ export class AdminVideosPage {
   halfDone = halfDone;
   id = input<string>();
   page = input(0, { transform: num });
-  per = computed(() => (this.ui.desktop() ? 6 : 5));
+  per = computed(() => (this.ui.desktop() ? 8 : 4));
   full = full;
   idOf = videoId;
 
@@ -112,7 +112,7 @@ export class AdminVideosPage {
   /** The utsavam a video is linked to. */
   eventOf(v: Video) { return v.eventId ? this.loc(this.data.events.value()?.find(e => e._id === v.eventId)?.name) : ''; }
   search(q: string) { this.q.set(q); if (this.page()) this.go({ page: null }); }
-  open(v: Video) { if (this.busy()) return; this.go({ id: v._id }, !this.ui.desktop()); this.focus('#ad-form'); }
+  open(v: Video) { if (this.busy()) return; this.go({ id: v._id }, true); this.focus('#ad-form'); }
   close() { const id = this.id(); this.go({ id: null }); this.focus(`[data-id="${id}"]`); }
 
   async save() {

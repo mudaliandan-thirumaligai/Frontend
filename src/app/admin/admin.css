@@ -150,3 +150,21 @@
 .nms.ad:not(.d) .main4 .door .x{display:none}
 .nms.ad:not(.d) .main4 .door .t{line-height:1.25}
 .nms.ad:not(.d) .seg a{font-size:15px;padding:0 2px;line-height:1.2;text-align:center}
+.nms.ad .vcards{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.nms.ad.d .vcards{grid-template-columns:repeat(4,1fr);gap:14px}
+.nms.ad .vcards>*{min-width:0}
+.nms.ad .vcards>p{grid-column:1/-1}
+.nms.ad .vcard{padding:8px;display:flex;flex-direction:column;gap:4px}
+.nms.ad .vcard>button{display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;min-width:0}
+.nms.ad .vcard .t{font-weight:600;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.nms.ad .vcard .one{min-width:0;max-width:100%}
+.nms.ad .vfoot{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.nms.ad .vfoot a{margin-left:auto}
+.nms.ad .vcover{display:flex;align-items:center;justify-content:center;position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--s2);color:var(--deep)}
+.nms.ad:not(.d) .vcard .vcover{aspect-ratio:auto;height:72px}
+.nms.ad:not(.d) .vfoot{gap:0 4px}
+.nms.ad:not(.d) .vfoot .flag{padding:2px 4px;font-size:14px}
+.nms.ad.d .vcard .vcover{aspect-ratio:auto;height:124px}
+.nms.ad .vcover svg.i{width:32px;height:32px}
+.nms.ad .vcover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nms.ad .vcover img[hidden]{display:none}
