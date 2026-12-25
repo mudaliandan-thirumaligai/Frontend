@@ -3,6 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { SiteService } from '../../site.service';
 import { ContentService } from '../../data/content.service';
 import { Lib, lines, num } from '../../data/site';
+import { TodayStore } from '../../data/today.store';
 import { IconComponent } from '../../ui/icon.component';
 import { PnavComponent } from '../../ui/pnav.component';
 import { VerseComponent } from '../../ui/verse.component';
@@ -42,6 +43,8 @@ export class ReaderPage {
   bar = signal(false);
 
   constructor() {
+    const today = inject(TodayStore);
+    effect(() => { if (this.k() === 'h') { const page = '/prayers/h/' + this.i(); untracked(() => today.recite(page)); } });
     // Previous / Next stop the player, as data-set did.
     effect(() => { this.k(); this.i(); untracked(() => this.site.playing.set(false)); });
     effect(() => {

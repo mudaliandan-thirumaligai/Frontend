@@ -60,9 +60,9 @@ import { TranslocoPipe, provideTranslocoScope, TranslocoService, translateObject
           }
         }
         @default {
-          @if (monthly()[0]; as a) {
-            <!-- A monthly thirunakshatram of an Azhwar or the guru parampara (B32, option 1A) -->
-            <div class="today hi starday"><div class="sdh">@if (a.img) {<span class="ph"><img [src]="a.img" alt=""></span>}<div class="sdt"><div class="eyebrow"><span>{{ dateText }}@if (site.desktop() && now.tamil()) { · {{ now.tamil() }}}</span></div><h2 [attr.lang]="pick(a.name, lang()).lang">{{ 'home.monthlyOf' | transloco: { name: pick(a.name, lang()).text } }}</h2>@if (monthly().length > 1 && site.desktop()) {<p class="sub">{{ 'home.alsoToday' | transloco }} @for (o of monthly().slice(1); track $index) {<a class="link" style="display:inline" [routerLink]="o.thaniyan" [queryParams]="o.tq" [attr.lang]="pick(o.name, lang()).lang">{{ o.name | localized }}</a>{{ $last ? '' : ', ' }}}</p>}</div></div><div class="row"><a class="btn kum" [routerLink]="a.thaniyan" [queryParams]="a.tq">{{ 'home.reciteThe' | transloco }}</a>@if (a.story) {<a class="btn sec" [routerLink]="a.story" [queryParams]="a.sq">{{ 'home.readStory' | transloco }}</a>}</div></div>
+          @if (ranked()[0]; as a) {
+            <!-- Whose star it is (B32, option 1A): our house first, then the Azhwars and the guru parampara -->
+            <div class="today hi starday"><div class="sdh">@if (a.img) {<span class="ph"><img [src]="a.img" alt=""></span>}<div class="sdt"><div class="eyebrow"><span>{{ dateText }}@if (site.desktop() && now.tamil()) { · {{ now.tamil() }}}</span></div><h2 [attr.lang]="pick(a.name, lang()).lang">{{ (a.yearly ? 'home.yearlyOf' : 'home.monthlyOf') | transloco: { name: pick(a.name, lang()).text } }}</h2>@if (ranked().length > 1 && site.desktop()) {<p class="sub">{{ 'home.alsoToday' | transloco }} @for (o of ranked().slice(1); track $index) {<a class="link" style="display:inline" [routerLink]="o.thaniyan" [queryParams]="o.tq" [attr.lang]="pick(o.name, lang()).lang">{{ o.name | localized }}</a>{{ $last ? '' : ', ' }}}</p>}</div></div><div class="row"><a class="btn kum" [routerLink]="a.thaniyan" [queryParams]="a.tq">{{ 'home.reciteThe' | transloco }}</a>@if (a.story) {<a class="btn sec" [routerLink]="a.story" [queryParams]="a.sq">{{ (a.house ? 'home.whoWasHe' : 'home.readStory') | transloco }}</a>}</div></div>
           } @else {
           <div class="today"><div class="eyebrow"><span>{{ dateText }}@if (now.tamil(); as t) { · {{ t }}}</span>@if (site.desktop() || !now.tamil()) {<span>{{ 'home.about3Min' | transloco }}</span>}</div><h2>{{ 'home.todaysPrayers' | transloco }}</h2>@if (stars().length) {<p class="sub" style="margin-bottom:8px">{{ 'home.starToday' | transloco }}: @for (a of stars(); track a.name) {<a class="link" style="display:inline" [routerLink]="a.thaniyan" [attr.lang]="pick(a.name, lang()).lang">{{ a.name | localized }}</a>{{ $last ? '' : ', ' }}}</p>}<div class="row"><a class="btn pri" routerLink="/prayers/today">{{ 'home.reciteNow' | transloco }}</a><a class="btn sec" routerLink="/prayers/today" [queryParams]="{ play: 1 }">{{ 'home.listen' | transloco }}</a></div></div>
           }
@@ -91,7 +91,7 @@ import { TranslocoPipe, provideTranslocoScope, TranslocoService, translateObject
     @if (opening) {<nm-opening />}
     <ng-container [ngTemplateOutlet]="hero" />
     @if (site.desktop()) {
-      <div class="hlow"><div class="hcol"><ng-container [ngTemplateOutlet]="today" />@if (taD() && day() === 'big' && !event()) {<ng-container [ngTemplateOutlet]="learn" />} @else if (!(taD() && day() === 'norm' && monthly().length)) {<ng-container [ngTemplateOutlet]="isNew" />}</div><div class="doors"><ng-container [ngTemplateOutlet]="doors" /></div></div>
+      <div class="hlow"><div class="hcol"><ng-container [ngTemplateOutlet]="today" />@if (taD() && day() === 'big' && !event()) {<ng-container [ngTemplateOutlet]="learn" />} @else if (!(taD() && day() === 'norm' && ranked().length)) {<ng-container [ngTemplateOutlet]="isNew" />}</div><div class="doors"><ng-container [ngTemplateOutlet]="doors" /></div></div>
     } @else {
       <ng-container [ngTemplateOutlet]="today" />
       <div class="doors"><ng-container [ngTemplateOutlet]="doors" /></div>
@@ -114,13 +114,15 @@ export class HomePage {
   now = inject(TodayStore);
   /** Whose thirunakshatram it is today, by the Tamil calendar. */
   stars = computed(() => (this.preview() ? [] : this.now.stars()));
-  /** Azhwars and guru parampara Acharyas whose monthly thirunakshatram it is (B32). */
-  monthly = computed(() => (this.preview() ? [] : this.now.monthly()));
+  /** Everyone whose star it is, our house first until his thaniyan has been opened (B32). */
+  ranked = computed(() => (this.preview() ? [] : this.now.ranked()));
   /** The story read most recently and not finished (B33, 6A). */
   story = inject(StoryProgress).latest;
   private kind = computed(() => (this.preview() ? this.site.day() : this.now.kind()));
   /** The kind of day. A great day needs an event listed for today, a thirunakshatram an event or an Acharya; without them it is a normal day. */
-  day = computed(() => (this.preview() || this.event() || (this.kind() === 'star' && this.stars().length) ? this.kind() : 'norm'));
+  day = computed(() => (this.kind() === 'star' && this.houseDone() ? 'norm' : this.preview() || this.event() || (this.kind() === 'star' && this.stars().length) ? this.kind() : 'norm'));
+  /** Our house's thaniyan of the day has been opened, and an Azhwar or another Acharya is next: the card is his now. */
+  private houseDone = computed(() => { const first = this.ranked()[0]; return !!first && !first.house && this.stars().some(s => s.house); });
   /** Today's event behind that choice. */
   event = computed(() => {
     const kind = this.kind();

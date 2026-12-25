@@ -1,10 +1,11 @@
-import { Component, ElementRef, OnInit, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { SiteService } from '../../site.service';
 import { DAILY } from '../../data/content';
 import { ContentService } from '../../data/content.service';
 import { lines, num } from '../../data/site';
+import { TodayStore } from '../../data/today.store';
 import { IconComponent } from '../../ui/icon.component';
 import { VerseComponent } from '../../ui/verse.component';
 import { RemindComponent } from '../../ui/remind.component';
@@ -62,6 +63,9 @@ export class PrayPage implements OnInit {
   bar = signal(false);
 
   constructor() {
+    const today = inject(TodayStore);
+    // DAILY says 22A where the list of our house says 22(A)
+    effect(() => { if (!this.last()) { const i = this.c.ha().findIndex(a => a.no!.replace(/[()]/g, '') === DAILY[this.s()]); untracked(() => today.recite('/prayers/h/' + i)); } });
     effect(() => {
       if (this.site.playing()) requestAnimationFrame(() => this.bar.set(true));
       else this.bar.set(false);

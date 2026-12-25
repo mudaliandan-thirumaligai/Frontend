@@ -54,18 +54,29 @@ function houseDay(a: Acharya): StarDay {
   return { name: a.name, thaniyan: s.thaniyan, story: s.about, img: img && IMG + img };
 }
 
-/** The one a day is about: a yearly thirunakshatram first (our house, then the others), else a monthly one, with a story if there is one. */
-export function mainStar(t: { thirunakshatrams: Acharya[]; monthly?: Monthly[] } | null | undefined): (StarDay & { yearly: boolean }) | undefined {
-  const house = t?.thirunakshatrams.find(a => a.list === 'house');
-  if (house) return { ...houseDay(house), yearly: true };
-  return (t?.monthly ?? []).map(m => ({ ...toDay(m), yearly: m.yearly })).sort((a, b) => +b.yearly - +a.yearly || +!!b.story - +!!a.story)[0];
+type Stars = { thirunakshatrams: Acharya[]; monthly?: Monthly[] } | null | undefined;
+export type RankedStar = StarDay & { yearly: boolean; house: boolean };
+/** Everyone whose star it is, the most important first: our house, then the other yearly thirunakshatrams, then the monthly ones, those with a story first. */
+export function rankedStars(t: Stars): RankedStar[] {
+  return [
+    ...(t?.thirunakshatrams ?? []).filter(a => a.list === 'house').map(a => ({ ...houseDay(a), yearly: true, house: true })),
+    ...(t?.monthly ?? []).map(m => ({ ...toDay(m), yearly: m.yearly, house: false })).sort((a, b) => +b.yearly - +a.yearly || +!!b.story - +!!a.story),
+  ];
 }
+/** The one a day is about. */
+export const mainStar = (t: Stars): RankedStar | undefined => rankedStars(t)[0];
 /** One day of GET /today/coming. */
 export interface ComingDay { date: string; thirunakshatrams: Acharya[]; monthly: Monthly[] }
 
 const SAVED = 'nms_today';
 function readSaved(): Today | null {
   try { const v = JSON.parse(localStorage.getItem(SAVED) || 'null'); return v?.date === todayYmd() ? v : null; } catch { return null; }
+}
+
+/** The house thaniyans opened today on this device, by their page. */
+const RECITED = 'nms_recited';
+function readRecited(): string[] {
+  try { const v = JSON.parse(localStorage.getItem(RECITED) || 'null'); return v?.day === todayYmd() && Array.isArray(v.pages) ? v.pages : []; } catch { return []; }
 }
 
 /** What the backend says about today. What it said earlier today shows at once; without an answer it is a normal day. */
@@ -79,11 +90,22 @@ export class TodayStore {
   /** "Margazhi 7 · Rohini" */
   readonly tamil = computed(() => { const t = this.info()?.tamil; return t ? `${pick(t.month, this.lang()).text} ${t.day} · ${pick(t.star, this.lang()).text}` : ''; });
   readonly stars = computed(() => (this.info()?.thirunakshatrams ?? []).map(toStar));
-  /** Monthly thirunakshatrams that are not also today's yearly ones; those with a story first. */
-  readonly monthly = computed(() => (this.info()?.monthly ?? []).filter(m => !m.yearly).map(toDay).sort((a, b) => +!!b.story - +!!a.story));
+  private recited = signal(readRecited());
+  /** Whose star it is, for Home: an Acharya of our house is first until his thaniyan has been opened; then the Azhwars and the others come. */
+  readonly ranked = computed(() => {
+    const all = rankedStars(this.info()), left = all.filter(s => !(s.house && this.recited().includes(s.thaniyan)));
+    return left.length ? left : all;
+  });
 
   /** The one the opening card is about. */
   readonly main = computed(() => mainStar(this.info()));
+
+  /** A house thaniyan was opened, by its page ('/prayers/h/3'). */
+  recite(page: string) {
+    if (this.recited().includes(page)) return;
+    this.recited.update(p => [...p, page]);
+    try { localStorage.setItem(RECITED, JSON.stringify({ day: todayYmd(), pages: this.recited() })); } catch { /* storage full or blocked */ }
+  }
 
   constructor() {
     inject(HttpClient).get<Today>(environment.apiUrl + '/today', { context: new HttpContext().set(QUIET, true) }).subscribe({
