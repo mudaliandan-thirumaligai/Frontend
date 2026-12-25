@@ -9,6 +9,10 @@ import { SignedIn, session } from '../data/session';
 import { FieldComponent } from '../ui/field.component';
 import { Errors, focusFirstError, hasErrors } from '../ui/form';
 
+/** Chrome, Edge and Android browsers; not in TypeScript's own types. */
+type PasswordCredentialType = new (data: { id: string; password: string }) => Credential;
+const PasswordCredential = (window as { PasswordCredential?: PasswordCredentialType }).PasswordCredential;
+
 /** Sign in with a username and password, then on to the page that was asked for. */
 @Component({
   selector: 'ad-sign-in',
@@ -22,6 +26,7 @@ import { Errors, focusFirstError, hasErrors } from '../ui/form';
       <ad-field [label]="('admin.common.username' | transloco)" autocomplete="username" [(value)]="username" [error]="err()['username']" />
       <ad-field [label]="('admin.common.password' | transloco)" [type]="show() ? 'text' : 'password'" autocomplete="current-password" [(value)]="password" [error]="err()['password']" />
       <button class="textlink" type="button" style="align-self:flex-start" (click)="show.set(!show())">{{ (show() ? 'admin.signIn.hide' : 'admin.signIn.show') | transloco }}</button>
+      @if (canSave) { <label class="row" style="flex-wrap:nowrap;gap:10px;min-height:44px;cursor:pointer"><input class="chk" type="checkbox" [checked]="save()" (change)="save.set(!save())"><span>{{ 'admin.signIn.save' | transloco }}<span class="hint" style="display:block">{{ 'admin.signIn.saveHint' | transloco }}</span></span></label> }
       @if (problem()) { <p class="err" role="alert">{{ problem() }}</p> }
       <button class="btn pri big" [disabled]="busy()">{{ (busy() ? 'admin.signIn.busy' : 'admin.common.signIn') | transloco }}</button>
       @if (slow()) { <p class="sub">{{ 'admin.signIn.slow' | transloco }}</p> }
@@ -40,6 +45,9 @@ export class SignInPage {
   username = signal('');
   password = signal('');
   show = signal(false);
+  /** Save password: the browser's own password manager keeps it, never the site. Browsers without this ask by themselves. */
+  canSave = !!PasswordCredential;
+  save = signal(false);
   err = signal<Errors>({});
   problem = signal('');
   busy = signal(false);
@@ -64,6 +72,8 @@ export class SignInPage {
       const s = await this.api.post<SignedIn>('/auth/signin', { username, password: this.password() });
       if (s.role === 'admin') {
         session.start(s);
+        // Not awaited: the browser asks the person to confirm, and signing in goes on meanwhile
+        if (PasswordCredential && this.save()) navigator.credentials.store(new PasswordCredential({ id: username, password: this.password() })).catch(() => { /* not saved */ });
         const next = this.next() || '';
         await this.router.navigateByUrl(next.startsWith('/admin') ? next : '/admin', { replaceUrl: true });
         return;

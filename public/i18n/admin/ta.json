@@ -159,7 +159,9 @@
     "backToSite": "தளத்துக்குத் திரும்பு",
     "writePassword": "உங்கள் கடவுச்சொல்லை எழுதவும்",
     "notAdmin": "[TA] This account can't open the admin pages. Please use an admin's username.",
-    "wrong": "[TA] The username or password is not right."
+    "wrong": "[TA] The username or password is not right.",
+    "save": "கடவுச்சொல்லைச் சேமி",
+    "saveHint": "[TA] Your browser keeps it. Not on a shared computer."
   },
   "forgot": {
     "title": "கடவுச்சொல் மறந்துவிட்டது",

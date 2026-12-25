@@ -159,7 +159,9 @@
     "backToSite": "Back to the site",
     "writePassword": "Please write your password",
     "notAdmin": "This account can't open the admin pages. Please use an admin's username.",
-    "wrong": "The username or password is not right."
+    "wrong": "The username or password is not right.",
+    "save": "Save password",
+    "saveHint": "Your browser keeps it. Not on a shared computer."
   },
   "forgot": {
     "title": "Forgot password",
