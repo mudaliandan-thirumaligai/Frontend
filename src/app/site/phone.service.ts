@@ -168,7 +168,7 @@ export class PhoneService {
         const say = star.thought?.text;
         title = this.t(star.yearly ? 'yearly' : 'monthly', { name: pick(star.name, l).text });
         body = say ? pick(say, l).text : this.t('recite');
-        url = this.router.serializeUrl(this.router.createUrlTree([star.thaniyan], { queryParams: star.tq }));
+        url = this.router.serializeUrl(this.router.createUrlTree([star.thaniyan]));
       } else if (story) {
         title = story.name;
         body = this.t('goOn', { part: story.part, n: story.n });

@@ -25,15 +25,22 @@ export class VisitCounter {
   private http = inject(HttpClient);
   private router = inject(Router);
 
+  /** Only the app and the real website count, not test copies of the site. */
+  private on = Capacitor.isNativePlatform() || /(^|\.)mudaliandan\.org$/.test(location.hostname);
+
   constructor() {
-    // Only the app and the real website count, not test copies of the site
-    if (!Capacitor.isNativePlatform() && !/(^|\.)mudaliandan\.org$/.test(location.hostname)) return;
+    if (!this.on) return;
     this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => {
       try { this.count(); } catch { /* storage is blocked: this visit is not counted */ }
     });
   }
 
-  private count() {
+  /** Today's prayers were finished: counted once a day, like a page. */
+  prayed() {
+    if (this.on) try { this.count('prayed'); } catch { /* storage is blocked */ }
+  }
+
+  private count(what?: string) {
     if (this.router.url.startsWith('/admin')) {
       if (sessionStorage.getItem('token')) localStorage.setItem(ADMIN, '1');
       return;
@@ -41,7 +48,7 @@ export class VisitCounter {
     if (localStorage.getItem(ADMIN)) return;
     let snap = this.router.routerState.snapshot.root;
     while (snap.firstChild) snap = snap.firstChild;
-    const page = snap.data['key'] as string, day = today();
+    const page = what ?? (snap.data['key'] as string), day = today();
     if (this.sent(day).includes(page)) return;
 
     let id = localStorage.getItem(ID);

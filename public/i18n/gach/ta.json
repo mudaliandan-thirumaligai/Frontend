@@ -6,15 +6,10 @@
   "firstAcharya": "[TA] Acharya 1 of our house. Swamy is from his line.",
   "houseAcharyas": "நம் திருமாளிகையின் ஆசார்யர்கள்",
   "story": "அவரது சரிதம்",
-  "hisPrayers": "அவரது ஸ்தோத்ரங்கள்",
   "thaniyan": "அவரது தனியன்",
   "vaazhi": "அவரது வாழித் திருநாமம்",
-  "noPrayers": "[TA] Not in the prayer pages yet.",
   "parampara": "குரு பரம்பரை",
   "count": "{{i}} / {{n}}",
-  "about": "அறிமுகம்",
-  "prayers": "ஸ்தோத்ரங்கள்",
   "temple-pachai": "பச்சை வாரணப் பெருமாள் கோயில்",
-  "temple-singaperumal": "சிங்கப்பெருமாள் கோயில்",
-  "backToStory": "அவரது சரிதத்திற்குத் திரும்பு"
+  "temple-singaperumal": "சிங்கப்பெருமாள் கோயில்"
 }

@@ -13,7 +13,7 @@ export const SITE_ROUTES: Routes = [{
     { path: 'swamy/wedding', data: { key: 'wedding' }, loadComponent: () => import('./pages/wedding/wedding.page').then(m => m.WeddingPage) },
     { path: 'swamy/travels', data: { key: 'travels' }, loadComponent: () => import('./pages/travels/travels.page').then(m => m.TravelsPage) },
     { path: 'acharyas-of-our-house', data: { key: 'lineage' }, loadComponent: () => import('./pages/lineage/lineage.page').then(m => m.LineagePage) },
-    { path: 'acharyas-of-our-house/:ha/life', data: { key: 'hachlife' }, loadComponent: () => import('./pages/read/read.page').then(m => m.ReadPage) },
+    { path: 'acharyas-of-our-house/:ha/life', redirectTo: '/acharyas-of-our-house/:ha?tab=1' },
     { path: 'acharyas-of-our-house/:ha', data: { key: 'hach' }, loadComponent: () => import('./pages/hach/hach.page').then(m => m.HachPage) },
     { path: 'thirumaligai', data: { key: 'thirumaligai' }, loadComponent: () => import('./pages/thirumaligai/thirumaligai.page').then(m => m.ThirumaligaiPage) },
     { path: 'thirumaligais', data: { key: 'homes' }, loadComponent: () => import('./pages/homes/homes.page').then(m => m.HomesPage) },

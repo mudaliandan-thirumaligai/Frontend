@@ -9,6 +9,7 @@ import { TodayStore } from '../../data/today.store';
 import { IconComponent } from '../../ui/icon.component';
 import { VerseComponent } from '../../ui/verse.component';
 import { RemindComponent } from '../../ui/remind.component';
+import { VisitCounter } from '../../../shared/services/visit-counter.service';
 import { PhoneService } from '../../phone.service';
 import { TranslocoPipe, provideTranslocoScope, TranslocoService } from '@jsverse/transloco';
 
@@ -63,9 +64,10 @@ export class PrayPage implements OnInit {
   bar = signal(false);
 
   constructor() {
-    const today = inject(TodayStore);
+    const today = inject(TodayStore), visits = inject(VisitCounter);
+    effect(() => { if (this.last()) untracked(() => visits.prayed()); });
     // DAILY says 22A where the list of our house says 22(A)
-    effect(() => { if (!this.last()) { const i = this.c.ha().findIndex(a => a.no!.replace(/[()]/g, '') === DAILY[this.s()]); untracked(() => today.recite('/prayers/h/' + i)); } });
+    effect(() => { if (!this.last()) { const i = this.c.ha().findIndex(a => a.no!.replace(/[()]/g, '') === DAILY[this.s()]); untracked(() => today.recite(i)); } });
     effect(() => {
       if (this.site.playing()) requestAnimationFrame(() => this.bar.set(true));
       else this.bar.set(false);

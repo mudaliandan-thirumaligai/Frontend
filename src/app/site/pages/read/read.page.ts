@@ -5,13 +5,12 @@ import { TranslocoPipe, TranslocoService, provideTranslocoScope, translateObject
 import { SiteService } from '../../site.service';
 import { ContentService } from '../../data/content.service';
 import { StoryRef } from '../../data/story-progress';
-import { DOOR_PICS, IMG, KRAMAM_PDF, PORTRAITS, num } from '../../data/site';
+import { DOOR_PICS, IMG, KRAMAM_PDF, PORTRAITS } from '../../data/site';
 import { VerseComponent } from '../../ui/verse.component';
 
 /**
  * A long text from the first site, read in parts: Samashrayanam in full (/samashrayanam/in-full)
- * and the lives of the Acharyas of our house (/swamy/life, /acharyas-of-our-house/:ha/life).
- * The text is the story `story` (route data), or 'acharya-' + his number when `ha` is given.
+ * and Swamy's life (/swamy/life). The text is the story `story` (route data).
  */
 @Component({
   selector: 'nm-read-page',
@@ -40,12 +39,9 @@ export class ReadPage {
   KRAMAM_PDF = KRAMAM_PDF;
   /** Route data: the story to show. */
   story = input('');
-  /** Route param: an Acharya of our house, by his place in HA. */
-  ha = input<unknown>(undefined);
-  /** The Acharya of our house, when this is his life: from ha, or from the story 'acharya-<no>'. */
+  /** The Acharya of our house, when this is his life: the story 'acharya-<no>'. */
   x = computed(() => {
     const ha = this.c.ha();
-    if (this.ha() != null) return ha[Math.max(0, Math.min(num(this.ha()), ha.length - 1))];
     const no = this.story().startsWith('acharya-') ? this.story().slice(8) : '';
     return no ? ha.find(a => a.no === no) : undefined;
   });

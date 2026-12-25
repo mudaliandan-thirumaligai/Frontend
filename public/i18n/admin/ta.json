@@ -730,7 +730,10 @@
       "docs": "ஆவணங்கள்",
       "notfound": "பக்கம் கிடைக்கவில்லை",
       "reminder": "தினசரி நினைவூட்டல்"
-    }
+    },
+    "prayed": "[TA] finished today's prayers this month",
+    "appPhones": "[TA] of {{n}} phones with the app used it in 30 days",
+    "appPhone": "[TA] of 1 phone with the app used it in 30 days"
   },
   "plan": {
     "onSite": "தளத்தில் உள்ளது",

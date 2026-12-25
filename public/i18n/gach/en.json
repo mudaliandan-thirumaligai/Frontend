@@ -6,15 +6,10 @@
   "firstAcharya": "Acharya 1 of our house. Swamy is from his line.",
   "houseAcharyas": "Acharyas of our house",
   "story": "His story",
-  "hisPrayers": "His prayers",
   "thaniyan": "His thaniyan",
   "vaazhi": "His Vaazhi Thirunaamam",
-  "noPrayers": "Not in the prayer pages yet.",
   "parampara": "The great guru parampara",
   "count": "{{i}} of {{n}}",
-  "about": "About",
-  "prayers": "Prayers",
   "temple-pachai": "Pachai Varana Perumal temple",
-  "temple-singaperumal": "Singaperumal Koil temple",
-  "backToStory": "Back to his story"
+  "temple-singaperumal": "Singaperumal Koil temple"
 }

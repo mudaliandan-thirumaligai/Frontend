@@ -10,5 +10,7 @@
   "nextPart": "Next: part {{part}} of {{total}}",
   "prevPart": "Back: part {{part}}",
   "enlarge": "See the picture large: {{name}}",
-  "close": "Close"
+  "close": "Close",
+  "readMore": "Read more",
+  "showLess": "Show less"
 }

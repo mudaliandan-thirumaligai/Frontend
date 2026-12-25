@@ -10,6 +10,8 @@ import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
  * so their own Next button moves through the parts first.
  * Project the heading (h1 or h2) as content.
  * prose: a story, with space between paragraphs, "## " lines as headings, "!! " lines as pictures, and a button back to the part before.
+ * whole: all of it at once, for a page that scrolls.
+ * hi: stands out from the cards around it.
  * remember: the story opens at the part where it was left, and Home can offer to continue it (StoryProgress).
  */
 @Component({
@@ -18,7 +20,7 @@ import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
   viewProviders: [provideTranslocoScope('ui')],
   host: { style: 'display:contents' },
   template: `
-    <div class="verse vpaged" [class.prose]="prose()" #box tabindex="0" role="region" [attr.aria-label]="label() || ('ui.verse' | transloco)" [style.--vs]="vs()">
+    <div class="verse vpaged" [class.prose]="prose()" [class.whole]="whole()" [class.hi]="hi()" #box tabindex="0" role="region" [attr.aria-label]="label() || ('ui.verse' | transloco)" [style.--vs]="vs()">
       <ng-content />
       @if (meta() || n() > 1) {<div class="m">{{ meta() }}@if (n() > 1) {{{ meta() ? ' · ' : '' }}{{ 'ui.partOf' | transloco: { part: p() + 1, total: n() } }}}</div>}
       <div class="vtext" #shown>@for (l of shownLines(); track $index) {<ng-container [ngTemplateOutlet]="line" [ngTemplateOutletContext]="{ l, show: true }" />}</div>
@@ -40,6 +42,8 @@ export class VerseComponent implements OnDestroy {
   vs = input('19px');
   label = input('');
   prose = input(false);
+  whole = input(false);
+  hi = input(false);
   remember = input<StoryRef | null>(null);
   private progress = inject(StoryProgress);
   /** The story and text whose saved place has been restored; until then nothing is saved over it. */
@@ -79,7 +83,7 @@ export class VerseComponent implements OnDestroy {
     // A new verse starts at part 1. (Keyed on the text, as parents pass a new array on every check.)
     effect(() => { this.key(); untracked(() => { this.anchor = null; this.p.set(0); }); });
     // Re-split when the verse or the text size changes.
-    effect(() => { this.key(); this.vs(); this.box(); untracked(() => this.later()); });
+    effect(() => { this.key(); this.vs(); this.box(); this.whole(); untracked(() => this.later()); });
     effect(() => { const b = this.box().nativeElement; untracked(() => { this.ro.disconnect(); this.ro.observe(b); }); });
     document.fonts?.ready.then(() => this.later());
     // Keep the place: once someone has moved past the first part, and from then on.
@@ -108,7 +112,7 @@ export class VerseComponent implements OnDestroy {
     const h = rows.map(r => r.getBoundingClientRect().height);
     const all = h.reduce((a, b) => a + b, 0);
     let starts = [0];
-    if (all > room + 1) {
+    if (!this.whole() && all > room + 1) {
       const avail = room - (this.prose() ? 50 : 52); // the "Next: part" button
       let used = 0;
       h.forEach((x, i) => {

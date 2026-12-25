@@ -7,7 +7,7 @@ import { CONTENT_EN } from './content.en';
 import { todayYmd } from './events.store';
 import { LocalizedText, pick } from '../../shared/i18n/localized';
 import { LanguageService } from '../../shared/services/language.service';
-import { IMG, PORTRAITS } from './site';
+import { GA_PT, IMG, PORTRAITS } from './site';
 import { THOUGHTS, Thought } from './thoughts';
 
 interface Name { en: string; ta: string }
@@ -19,31 +19,31 @@ interface Monthly { list: 'azhwar' | 'pothu'; id: string; name: LocalizedText; y
 interface Today { date: string; kind: DayType; tamil: { month: Name; day: number; star: Name }; thirunakshatrams: Acharya[]; monthly?: Monthly[] }
 
 /** An Acharya whose thirunakshatram it is, with the pages about him. */
-export interface Star { name: LocalizedText; house: boolean; thaniyan: string; about?: string }
+export interface Star { name: LocalizedText; house: boolean; thaniyan: string; about: boolean }
+
+/** The page of an Acharya of our house, by his place in HA. */
+const housePage = (i: number) => '/acharyas-of-our-house/' + i;
 
 function toStar(a: Acharya): Star {
   // Matched on the English list: the ids are English. HA is HT oldest first.
   const house = a.list === 'house', i = house ? CONTENT_EN.HT.slice().reverse().findIndex(x => x.no === a.id) : CONTENT_EN.PT.findIndex(x => x.name === a.id);
-  return { name: a.name, house, thaniyan: i < 0 ? '/prayers' : `/prayers/${house ? 'h' : 'p'}/${i}`, about: house && i >= 0 ? '/acharyas-of-our-house/' + i : undefined };
+  // One of our house has his thaniyan on his own page.
+  return { name: a.name, house, thaniyan: i < 0 ? '/prayers' : house ? housePage(i) : '/prayers/p/' + i, about: house && i >= 0 };
 }
 
 /** A monthly thirunakshatram, with where to recite his thaniyan and read his story. */
-export interface StarDay { name: LocalizedText; img?: string; thaniyan: string; tq?: Record<string, number>; story?: string; sq?: Record<string, number>; thought?: Thought }
-
-/** The last word of an Acharya's name, as the Acharya page matches him to his prayers. */
-const lastWord = (n: string) => n.replace(/\(.*\)/, '').trim().split(' ').pop()!.toLowerCase();
+export interface StarDay { name: LocalizedText; img?: string; thaniyan: string; story?: string; sq?: Record<string, number>; thought?: Thought }
 
 function toDay(m: Monthly): StarDay {
   if (m.list === 'azhwar') {
     const i = CONTENT_EN.AZ.findIndex(a => a.key === m.id);
     if (i < 0) return { name: m.name, thaniyan: '/azhwars' };
-    return { name: m.name, img: IMG + 'lin/az-' + m.id + '.jpg', thaniyan: '/azhwars/' + i, tq: { tab: 2 }, story: '/azhwars/' + i, sq: { tab: 1 }, thought: THOUGHTS['az-' + m.id] };
+    return { name: m.name, img: IMG + 'lin/az-' + m.id + '.jpg', thaniyan: '/azhwars/' + i, story: '/azhwars/' + i, sq: { tab: 1 }, thought: THOUGHTS['az-' + m.id] };
   }
   const p = CONTENT_EN.PT.findIndex(x => x.name === m.id);
-  const pt = p < 0 ? '' : (CONTENT_EN.PT[p].name + ' ' + (CONTENT_EN.PT[p].alias ?? '')).toLowerCase();
-  const g = pt ? CONTENT_EN.GA.findIndex(a => pt.includes(lastWord(a.name))) : -1;
+  const g = p < 0 ? -1 : GA_PT.indexOf(p);
   return {
-    name: m.name, thaniyan: p < 0 ? '/prayers' : '/prayers/p/' + p,
+    name: m.name, thaniyan: g >= 0 ? '/aacharyas/' + g : p < 0 ? '/prayers' : '/prayers/p/' + p,
     ...(g < 0 ? {} : { img: IMG + 'lin/' + CONTENT_EN.GA[g].key + '.jpg', story: '/aacharyas/' + g, sq: { tab: 1 }, thought: THOUGHTS[CONTENT_EN.GA[g].key] }),
   };
 }
@@ -51,7 +51,7 @@ function toDay(m: Monthly): StarDay {
 /** An Acharya of our house on his yearly day, the same way. */
 function houseDay(a: Acharya): StarDay {
   const s = toStar(a), img = PORTRAITS.find(p => p.no === a.id)?.img;
-  return { name: a.name, thaniyan: s.thaniyan, story: s.about, img: img && IMG + img };
+  return { name: a.name, thaniyan: s.thaniyan, ...(s.about && { story: s.thaniyan, sq: { tab: 1 } }), img: img && IMG + img };
 }
 
 type Stars = { thirunakshatrams: Acharya[]; monthly?: Monthly[] } | null | undefined;
@@ -73,7 +73,7 @@ function readSaved(): Today | null {
   try { const v = JSON.parse(localStorage.getItem(SAVED) || 'null'); return v?.date === todayYmd() ? v : null; } catch { return null; }
 }
 
-/** The house thaniyans opened today on this device, by their page. */
+/** The Acharyas of our house whose thaniyan was opened today on this device, by their page. */
 const RECITED = 'nms_recited';
 function readRecited(): string[] {
   try { const v = JSON.parse(localStorage.getItem(RECITED) || 'null'); return v?.day === todayYmd() && Array.isArray(v.pages) ? v.pages : []; } catch { return []; }
@@ -100,8 +100,9 @@ export class TodayStore {
   /** The one the opening card is about. */
   readonly main = computed(() => mainStar(this.info()));
 
-  /** A house thaniyan was opened, by its page ('/prayers/h/3'). */
-  recite(page: string) {
+  /** The thaniyan of an Acharya of our house was opened, by his place in HA. */
+  recite(i: number) {
+    const page = housePage(i);
     if (this.recited().includes(page)) return;
     this.recited.update(p => [...p, page]);
     try { localStorage.setItem(RECITED, JSON.stringify({ day: todayYmd(), pages: this.recited() })); } catch { /* storage full or blocked */ }

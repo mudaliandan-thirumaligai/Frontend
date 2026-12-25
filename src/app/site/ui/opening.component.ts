@@ -35,7 +35,7 @@ interface News { key: string; name: LocalizedText; n?: number; link: string; img
       @if (star(); as s) {
         <div class="oph">@if (s.img) {<img [src]="s.img" alt="">}<div><p class="sub">{{ (s.yearly ? 'home.open.yearly' : 'home.open.monthly') | transloco }}</p><h2 id="op-h" tabindex="-1" autofocus [attr.lang]="t(s.name).lang">{{ t(s.name).text }}</h2></div><button class="ib" (click)="box.close()" [attr.aria-label]="'home.open.close' | transloco"><nm-icon name="x" /></button></div>
         @if (s.thought; as th) {<blockquote [attr.lang]="t(th.text).lang">{{ t(th.text).text }}</blockquote>@if (th.by; as by) {<p class="sub">{{ t(by).text }}</p>}}
-        <div class="row"><a class="btn kum" [routerLink]="s.thaniyan" [queryParams]="s.tq">{{ 'home.open.recite' | transloco }}</a>@if (s.story) {<a class="btn sec" [routerLink]="s.story" [queryParams]="s.sq">{{ 'home.open.story' | transloco }}</a>}</div>
+        <div class="row"><a class="btn kum" [routerLink]="s.thaniyan">{{ 'home.open.recite' | transloco }}</a>@if (s.story) {<a class="btn sec" [routerLink]="s.story" [queryParams]="s.sq">{{ 'home.open.story' | transloco }}</a>}</div>
       } @else {
         <div class="oph">@if (news()[0]?.img; as i) {<img [src]="i" alt="">}<div><h2 id="op-h" tabindex="-1" autofocus>{{ (news().length ? 'home.open.new' : 'home.open.alert') | transloco }}</h2></div><button class="ib" (click)="box.close()" [attr.aria-label]="'home.open.close' | transloco"><nm-icon name="x" /></button></div>
         @if (!news().length) {<ng-container *ngTemplateOutlet="msg" />}

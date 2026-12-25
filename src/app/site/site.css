@@ -160,6 +160,11 @@
 .nms .vbig button{display:block;padding:0;cursor:zoom-out}
 .nms .vbig img{display:block;max-width:96vw;max-height:94vh}
 .nms .prose figcaption{font-size:14px;line-height:1.4;padding-top:4px}
+.nms .verse.hi{background:#fff5f2;border:2px solid var(--kum)}
+.nms .verse.hi .m{color:var(--kum);font-weight:600}
+.nms .verse.hi .vtext{font-weight:500}
+.nms .verse.whole{flex:none;overflow:visible}
+.nms.d .verse.whole .vtext{max-width:75ch}
 .nms .vfoot{margin-top:auto;display:flex;justify-content:space-between;gap:12px}
 .nms .vmeasure{position:absolute;left:16px;right:16px;top:0;height:0;overflow:hidden;visibility:hidden}
 .nms .steps{display:flex;gap:4px}

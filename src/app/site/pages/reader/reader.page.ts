@@ -44,7 +44,7 @@ export class ReaderPage {
 
   constructor() {
     const today = inject(TodayStore);
-    effect(() => { if (this.k() === 'h') { const page = '/prayers/h/' + this.i(); untracked(() => today.recite(page)); } });
+    effect(() => { if (this.k() === 'h') { const i = this.i(); untracked(() => today.recite(i)); } });
     // Previous / Next stop the player, as data-set did.
     effect(() => { this.k(); this.i(); untracked(() => this.site.playing.set(false)); });
     effect(() => {

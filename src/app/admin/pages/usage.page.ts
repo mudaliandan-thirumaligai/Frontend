@@ -13,6 +13,7 @@ import { PagerComponent, pageOf } from '../../site/ui/pager.component';
 import { SegTabsComponent } from '../../site/ui/seg-tabs.component';
 
 const CHANNELS: Channel[] = ['app', 'phone', 'computer'];
+const sum = (by: PageCount) => CHANNELS.reduce((s, c) => s + (by[c] ?? 0), 0);
 
 /** How many devices use the site and app, as charts or as tables. docs/prototypes/usage.html. */
 @Component({
@@ -49,6 +50,10 @@ const CHANNELS: Channel[] = ['app', 'phone', 'computer'];
             <div class="card"><b>{{ u.today }}</b><span>{{ 'admin.usage.today' | transloco }}</span></div>
             <div class="card"><b>{{ u.week }}</b><span>{{ (u.weekBefore ? 'admin.usage.weekWas' : 'admin.usage.week') | transloco:{ n: u.weekBefore } }}</span></div>
             <div class="card"><b>{{ u.month.returned || 0 }}</b><span>{{ 'admin.usage.returned' | transloco }}</span></div>
+          </div>
+          <div class="g2 trio">
+            <div class="card"><b>{{ prayed() }}</b><span>{{ 'admin.usage.prayed' | transloco }}</span></div>
+            <div class="card"><b>{{ u.app.recent }}</b><span>{{ (u.app.phones === 1 ? 'admin.usage.appPhone' : 'admin.usage.appPhones') | transloco:{ n: u.app.phones } }}</span></div>
           </div>
         </ng-template>
 
@@ -142,9 +147,11 @@ export class UsagePage {
     const m = this.use.value()?.month, rows = CHANNELS.map(key => ({ key, n: m?.[key] ?? 0 })), top = Math.max(1, ...rows.map(r => r.n));
     return rows.map(r => ({ ...r, pct: (r.n / top) * 100 }));
   });
+  /** Devices that finished Today's prayers this month. */
+  prayed = computed(() => sum(this.use.value()?.month.pages?.['prayed'] ?? {}));
   /** This month's pages, most opened first. */
   allPages = computed(() => {
-    const rows = Object.entries(this.use.value()?.month.pages ?? {}).map(([key, by]: [string, PageCount]) => ({ key, by, n: CHANNELS.reduce((s, c) => s + (by[c] ?? 0), 0) })).sort((a, b) => b.n - a.n);
+    const rows = Object.entries(this.use.value()?.month.pages ?? {}).filter(([key]) => key !== 'prayed').map(([key, by]: [string, PageCount]) => ({ key, by, n: sum(by) })).sort((a, b) => b.n - a.n);
     return rows.map(r => ({ ...r, pct: (r.n / rows[0].n) * 100 }));
   });
   pageRows = computed(() => pageOf(this.allPages(), 5, this.page()));

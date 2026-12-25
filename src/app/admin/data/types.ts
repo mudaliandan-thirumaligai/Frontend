@@ -33,8 +33,8 @@ export type Channel = 'app' | 'phone' | 'computer';
 export type PageCount = Partial<Record<Channel, number>>;
 /** Devices in one month ('YYYY-MM'); returned = came on two days or more. */
 export interface MonthCount extends PageCount { _id: string; devices: number; returned?: number; pages?: Record<string, PageCount> }
-/** GET /visitors/summary: different devices, not people. since = the first month counted. */
-export interface Usage { since: string | null; total: number; today: number; week: number; weekBefore: number; month: MonthCount; new: number; lastMonthSoFar: number; months: MonthCount[] }
+/** GET /visitors/summary: different devices, not people. since = the first month counted. app: phones that ever opened the app, and in the last 30 days. */
+export interface Usage { since: string | null; total: number; today: number; week: number; weekBefore: number; month: MonthCount; new: number; lastMonthSoFar: number; months: MonthCount[]; app: { phones: number; recent: number } }
 /** GET /alerts: messages sent to everyone. phones = whether they reached the phones; the outer one, whether Firebase is set up. */
 export interface SentAlert { _id: string; text: LocalizedText; link: string; phones: 'sending' | 'sent' | 'failed' | 'off'; sentBy?: string; createdAt: string }
 export interface SentAlerts { phones: boolean; alerts: SentAlert[] }

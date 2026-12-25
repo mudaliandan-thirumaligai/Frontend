@@ -17,6 +17,8 @@ export const MUD_1000 = '2027-05-11';
 export const PORTRAITS: { no: string; img: string }[] = [
   { no: '1', img: 'ach-1.jpg' }, { no: '22', img: 'ach-22.jpg' }, { no: '22(A)', img: 'ach-22A.jpg' }, { no: '23', img: 'ach-23.jpg' }, { no: '24', img: 'ach-24.jpg' },
 ];
+/** Acharyas of our house (by number) whose story and picture are with the guru parampara's (GA key). */
+export const HOUSE_STORIES: Record<string, string> = { '1': 'ac-mudaliandan', '2': 'ac-kandadai-aandan', '3': 'ac-kandadai-thozhappar', '10': 'ac-annavilappan' };
 /** The photo on each Home button, in images/site/. */
 export const DOOR_PICS = {
   utsavams: 'door-utsavams.jpg', swamy: 'door-swamy.jpg', prayers: 'door-prayers.jpg', samashrayanam: 'door-sam.jpg', photos: 'door-photos.jpg',
@@ -41,6 +43,11 @@ export const KRAMAM_PDF = 'https://drive.google.com/file/d/1cfINNYLXEcdC5C-z2HEj
 export const MUD_PT = CONTENT_EN.PT.findIndex(x => x.name === 'Sri Mudaliandan');
 export const MUD_VT = CONTENT_EN.VT.findIndex(x => x.name === 'Sri Mudaliandan');
 export const MUD_GA = CONTENT_EN.GA.findIndex(x => /Mudaliandan/.test(x.name));
+
+/** The last word of an Acharya's English name, which finds him in the prayer lists. */
+export const lastWord = (n: string) => n.replace(/\(.*\)/, '').trim().split(' ').pop()!.toLowerCase();
+/** Where the thaniyan of each guru parampara Acharya (GA) is in the Pothu Thaniyans; -1 when it isn't there. */
+export const GA_PT = CONTENT_EN.GA.map(a => CONTENT_EN.PT.findIndex(x => (x.name + ' ' + x.alias).toLowerCase().includes(lastWord(a.name))));
 
 /** Split prayer text into lines (the prototype turns each newline into <br>). */
 export const lines = (t: string) => t.split('\n');

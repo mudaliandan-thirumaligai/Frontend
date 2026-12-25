@@ -8,5 +8,6 @@
   "alt": "Photo {{i}}",
   "altFrom": "Photo {{i}} from {{name}}",
   "downloadNote": "The photo downloads to your phone",
-  "download": "Download this photo"
+  "download": "Download this photo",
+  "aboutUtsavam": "About this utsavam"
 }

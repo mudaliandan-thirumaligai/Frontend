@@ -730,7 +730,10 @@
       "docs": "Documents",
       "notfound": "Page not found",
       "reminder": "Daily reminder"
-    }
+    },
+    "prayed": "finished today's prayers this month",
+    "appPhones": "of {{n}} phones with the app used it in 30 days",
+    "appPhone": "of 1 phone with the app used it in 30 days"
   },
   "plan": {
     "onSite": "On the site",
